@@ -105,3 +105,4 @@ except Exception:
 if __name__ == "__main__":
     is_debug = os.environ.get("FLASK_ENV") != "production"
     app.run(debug=is_debug, host="127.0.0.1", port=5000)
+app = create_app()
