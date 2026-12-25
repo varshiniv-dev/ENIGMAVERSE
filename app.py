@@ -97,3 +97,14 @@ app = create_app()
 if __name__ == "__main__":
     is_debug = os.environ.get("FLASK_ENV") != "production"
     app.run(debug=is_debug, host="127.0.0.1", port=5000)
+try:
+    app = create_app()
+except Exception as boot_exc:
+    import traceback
+    err_trace = traceback.format_exc()
+    app = Flask(__name__)
+
+    @app.route("/", defaults={"path": ""})
+    @app.route("/<path:path>")
+    def boot_error(path):
+        return f"<pre style='background:#111;color:#ff6b6b;padding:20px'>{err_trace}</pre>", 500
