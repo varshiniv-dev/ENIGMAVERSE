@@ -1,4 +1,5 @@
 import os
+import traceback
 from flask import Flask, render_template, send_from_directory, session
 from flask_wtf.csrf import CSRFProtect
 from config import Config
@@ -29,7 +30,6 @@ def create_app(config_class=Config) -> Flask:
             seed_all(db)
         seed_programming_challenges(db)
 
-    # Register Blueprints
     from blueprints.admin.routes import admin_bp
     from blueprints.auth.routes import auth_bp
     from blueprints.game.routes import game_bp
@@ -59,7 +59,6 @@ def create_app(config_class=Config) -> Flask:
             "level_info": get_level_progress(user_dict["total_xp"]),
         }
 
-    # PWA Root Assets
     @app.route("/manifest.json")
     def manifest():
         return send_from_directory(
@@ -72,7 +71,6 @@ def create_app(config_class=Config) -> Flask:
             app.root_path, "service-worker.js", mimetype="application/javascript"
         )
 
-    # Custom Error Handlers
     @app.errorhandler(400)
     def bad_request(e):
         return render_template("errors/403.html"), 400
@@ -92,19 +90,18 @@ def create_app(config_class=Config) -> Flask:
     return app
 
 
-app = create_app()
-
-if __name__ == "__main__":
-    is_debug = os.environ.get("FLASK_ENV") != "production"
-    app.run(debug=is_debug, host="127.0.0.1", port=5000)
 try:
     app = create_app()
-except Exception as boot_exc:
-    import traceback
-    err_trace = traceback.format_exc()
+except Exception:
+    boot_trace = traceback.format_exc()
     app = Flask(__name__)
 
     @app.route("/", defaults={"path": ""})
     @app.route("/<path:path>")
-    def boot_error(path):
-        return f"<pre style='background:#111;color:#ff6b6b;padding:20px'>{err_trace}</pre>", 500
+    def show_boot_error(path):
+        return f"<pre style='background:#111;color:#ff6b6b;padding:20px;white-space:pre-wrap'>{boot_trace}</pre>", 500
+
+
+if __name__ == "__main__":
+    is_debug = os.environ.get("FLASK_ENV") != "production"
+    app.run(debug=is_debug, host="127.0.0.1", port=5000)
