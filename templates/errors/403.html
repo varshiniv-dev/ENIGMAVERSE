@@ -1,0 +1,10 @@
+<!-- templates/errors/403.html -->
+{% extends "base.html" %}
+{% block body %}
+<div class="container py-5 text-center">
+  <div class="font-mono-code text-crimson">ERROR 403 // CLEARANCE DENIED</div>
+  <h1 class="display-4 fw-bold">Classified Sector</h1>
+  <p class="text-muted-noir">You do not possess sufficient clearance or prerequisite stage unlocks to view this file.</p>
+  <a href="{{ url_for('main.dashboard') }}" class="btn btn-gold">Return to Headquarters</a>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="hq-wrapper">
+  <aside class="hq-sidebar p-3">
+    <div class="font-mono-code small text-crimson">DIRECTOR CLEARANCE</div>
+    <div class="h4 font-serif-noir text-gold mb-4">ENIGMAVERSE ADMIN</div>
+    <nav class="flex-grow-1">
+      <a class="hq-nav-link {% if request.endpoint == 'admin.overview' %}active{% endif %}" href="{{ url_for('admin.overview') }}"><i class="bi bi-speedometer2"></i> Overview</a>
+      <a class="hq-nav-link {% if request.endpoint == 'admin.users' %}active{% endif %}" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> User Management</a>
+      <a class="hq-nav-link {% if request.endpoint == 'admin.challenges' %}active{% endif %}" href="{{ url_for('admin.challenges') }}"><i class="bi bi-puzzle"></i> Challenge Management</a>
+      <a class="hq-nav-link {% if request.endpoint == 'admin.categories' %}active{% endif %}" href="{{ url_for('admin.categories') }}"><i class="bi bi-tags"></i> Category Management</a>
+      <a class="hq-nav-link {% if request.endpoint == 'admin.hints' %}active{% endif %}" href="{{ url_for('admin.hints') }}"><i class="bi bi-lightbulb"></i> Hint Management</a>
+      <a class="hq-nav-link {% if request.endpoint == 'admin.vaults' %}active{% endif %}" href="{{ url_for('admin.vaults') }}"><i class="bi bi-safe2"></i> Escape Room Vaults</a>
+      <a class="hq-nav-link {% if request.endpoint == 'main.leaderboard' %}active{% endif %}" href="{{ url_for('main.leaderboard') }}"><i class="bi bi-trophy"></i> Leaderboard Monitor</a>
+      <a class="hq-nav-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}" href="{{ url_for('admin.analytics') }}"><i class="bi bi-bar-chart"></i> Performance Analytics</a>
+      <a class="hq-nav-link {% if request.endpoint == 'admin.logs' %}active{% endif %}" href="{{ url_for('admin.logs') }}"><i class="bi bi-journal-text"></i> Activity Logs</a>
+      <a class="hq-nav-link {% if request.endpoint == 'admin.settings' %}active{% endif %}" href="{{ url_for('admin.settings') }}"><i class="bi bi-sliders"></i> Settings</a>
+      <a class="hq-nav-link text-gold mt-2" href="{{ url_for('main.dashboard') }}"><i class="bi bi-arrow-left-circle"></i> Player View</a>
+    </nav>
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-danger mt-3">Logout</a>
+  </aside>
+  <div class="hq-main">
+    {% block admin_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

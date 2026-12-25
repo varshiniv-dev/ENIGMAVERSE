@@ -1,0 +1,42 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Director Overview — ENIGMAVERSE{% endblock %}
+{% block admin_content %}
+<h1 class="h2 fw-bold mb-4">Bureau Intelligence Overview</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-2"><div class="dossier-card p-3"><div class="small text-muted-noir">USERS</div><div class="h4 text-gold mb-0">{{ metrics.total_users }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="dossier-card p-3"><div class="small text-muted-noir">ACTIVE</div><div class="h4 text-gold mb-0">{{ metrics.active_users }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="dossier-card p-3"><div class="small text-muted-noir">CHALLENGES</div><div class="h4 text-gold mb-0">{{ metrics.total_challenges }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="dossier-card p-3"><div class="small text-muted-noir">SOLVED</div><div class="h4 text-gold mb-0">{{ metrics.completed_missions }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="dossier-card p-3"><div class="small text-muted-noir">ATTEMPTS</div><div class="h4 text-gold mb-0">{{ metrics.total_attempts }}</div></div></div>
+  <div class="col-6 col-xl-2"><div class="dossier-card p-3"><div class="small text-muted-noir">SOLVE RATE</div><div class="h4 text-gold mb-0">{{ metrics.completion_rate }}%</div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100">
+      <h3 class="h5 fw-bold mb-3">Recent Audit Logs</h3>
+      <ul class="list-unstyled small mb-0">
+        {% for l in recent_logs %}
+        <li class="mb-2 pb-2 border-bottom border-secondary">
+          <span class="text-gold font-mono-code">[{{ l.username or 'SYSTEM' }}]</span> {{ l.action }}
+          <div class="text-muted-noir font-mono-code" style="font-size:0.72rem;">{{ l.timestamp }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100">
+      <h3 class="h5 fw-bold mb-3">Recent Enlistments</h3>
+      <ul class="list-unstyled small mb-0">
+        {% for u in recent_users %}
+        <li class="mb-2 pb-2 border-bottom border-secondary d-flex justify-content-between">
+          <span><strong>{{ u.username }}</strong> ({{ u.full_name }})</span>
+          <span class="badge bg-secondary">{{ u.role }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

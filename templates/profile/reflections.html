@@ -1,0 +1,156 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Reflection Archive — ENIGMAVERSE{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <div class="font-mono-code small text-gold">INVESTIGATOR DEBRIEF ARCHIVE</div>
+    <h1 class="h2 fw-bold mb-0">Learning Reflections</h1>
+  </div>
+  <a href="{{ url_for('main.profile') }}" class="btn btn-sm btn-outline-gold">&larr; Back to Dossier</a>
+</div>
+
+{% if pending_reflections %}
+<div class="dossier-card p-4 mb-4" style="border-left: 4px solid var(--gold);">
+  <h3 class="h5 fw-bold text-gold mb-2">Pending Debriefs ({{ pending_reflections|length }})</h3>
+  <p class="small text-muted-noir mb-3">You solved these cases and skipped the debrief—log your reflection anytime:</p>
+  <div class="d-flex flex-wrap gap-2">
+    {% for item in pending_reflections %}
+    <button type="button"
+            class="btn btn-sm btn-outline-gold"
+            onclick="openPendingReflection({{ item.challenge_id }}, {{ item.title|tojson }})">
+      + {{ item.title }} ({{ item.category }})
+    </button>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if reflections %}
+<div class="row g-3">
+  {% for ref in reflections %}
+  <div class="col-12">
+    <div class="dossier-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <span class="badge bg-secondary font-mono-code me-1">{{ ref.challenge_category or 'Investigation' }}</span>
+          <h4 class="d-inline fw-bold">{{ ref.challenge_title or 'Case #' ~ ref.challenge_id }}</h4>
+          <div class="small font-mono-code text-muted-noir mt-1">
+            Logged: {{ ref.created_at }} &bull;
+            Difficulty: <span class="text-gold">{{ ref.difficulty_rating }}/5</span> &bull;
+            Enjoyment: <span class="text-gold">{{ ref.enjoyment_rating }}/5 &#9733;</span> &bull;
+            Logic Boost: <span class="text-gold">{{ ref.improved_logic }}</span>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline-gold"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#editForm_{{ ref.reflection_id }}">
+          Edit Reflection
+        </button>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="small font-mono-code text-gold mb-1">WHAT I LEARNED</div>
+          <p class="small mb-0">{{ ref.what_learned }}</p>
+        </div>
+        <div class="col-md-4">
+          <div class="small font-mono-code text-gold mb-1">APPROACH USED</div>
+          <p class="small mb-0">{{ ref.approach_used }}</p>
+        </div>
+        <div class="col-md-4">
+          <div class="small font-mono-code text-gold mb-1">MOST CHALLENGING</div>
+          <p class="small mb-0">{{ ref.most_challenging }}</p>
+        </div>
+      </div>
+
+      {% if ref.comments %}
+      <div class="mt-3 pt-2 border-top border-secondary small text-muted-noir">
+        <strong class="text-gold">Additional Notes:</strong> {{ ref.comments }}
+      </div>
+      {% endif %}
+
+      <!-- Inline Edit Form -->
+      <div class="collapse mt-3 pt-3 border-top border-secondary" id="editForm_{{ ref.reflection_id }}">
+        <form method="POST" action="{{ url_for('main.edit_reflection', reflection_id=ref.reflection_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label small font-mono-code text-gold">What did you learn?</label>
+              <textarea class="form-control form-control-sm form-control-noir" name="what_learned" rows="2" required>{{ ref.what_learned }}</textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small font-mono-code text-gold">How did you approach it?</label>
+              <textarea class="form-control form-control-sm form-control-noir" name="approach_used" rows="2" required>{{ ref.approach_used }}</textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small font-mono-code text-gold">Most challenging part?</label>
+              <textarea class="form-control form-control-sm form-control-noir" name="most_challenging" rows="2" required>{{ ref.most_challenging }}</textarea>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small font-mono-code text-gold">Difficulty (1–5)</label>
+              <select class="form-select form-select-sm form-select-noir" name="difficulty_rating" required>
+                {% for d in range(1, 6) %}
+                <option value="{{ d }}" {% if ref.difficulty_rating == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small font-mono-code text-gold">Enjoyment (1–5)</label>
+              <select class="form-select form-select-sm form-select-noir" name="enjoyment_rating" required>
+                {% for s in range(1, 6) %}
+                <option value="{{ s }}" {% if ref.enjoyment_rating == s %}selected{% endif %}>{{ s }} &#9733;</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small font-mono-code text-gold">Improved logical thinking?</label>
+              <select class="form-select form-select-sm form-select-noir" name="improved_logic" required>
+                {% for opt in ['Yes, significantly.', 'Somewhat.', 'Not really.'] %}
+                <option value="{{ opt }}" {% if ref.improved_logic == opt %}selected{% endif %}>{{ opt }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small font-mono-code text-gold">Solve similar puzzles?</label>
+              <select class="form-select form-select-sm form-select-noir" name="solve_similar" required>
+                {% for opt in ['Definitely.', 'Maybe.', 'No.'] %}
+                <option value="{{ opt }}" {% if ref.solve_similar == opt %}selected{% endif %}>{{ opt }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small font-mono-code text-gold">Additional comments</label>
+              <input type="text" class="form-control form-control-sm form-control-noir" name="comments" value="{{ ref.comments or '' }}">
+            </div>
+            <div class="col-12 text-end">
+              <button type="submit" class="btn btn-gold btn-sm">Save Changes</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="dossier-card text-center py-5">
+  <h4 class="fw-bold mb-2">No Reflections Logged Yet</h4>
+  <p class="small text-muted-noir mb-3">Solve an investigation or puzzle to record your first learning debrief.</p>
+  <a href="{{ url_for('game.puzzles') }}" class="btn btn-gold">Explore Puzzle Dimension</a>
+</div>
+{% endif %}
+
+{% include "components/reflection_modal.html" %}
+<script>
+function openPendingReflection(challengeId, title) {
+  document.getElementById("caseSolvedTitle").textContent = "Debrief: " + title;
+  document.getElementById("reflectionChallengeId").value = challengeId;
+  document.getElementById("completionSummaryPane").classList.add("d-none");
+  document.getElementById("reflectionFormPane").classList.remove("d-none");
+  const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("caseSolvedModal"));
+  modal.show();
+}
+</script>
+{% endblock %}

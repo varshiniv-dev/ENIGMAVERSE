@@ -1,0 +1,253 @@
+﻿{% extends "dashboard/_layout.html" %}
+{% block title %}{{ trial.title }} — Python Code Lab{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+<style>
+  .CodeMirror {
+    height: 320px;
+    border-radius: 0.5rem;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.92rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <span class="font-mono-code small text-gold">{{ trial.topic|upper }} &bull; {{ trial.difficulty }} &bull; {{ trial.base_xp }} XP</span>
+    <h1 class="h2 fw-bold mb-0">{{ trial.title }}</h1>
+  </div>
+  <div class="d-flex gap-2">
+    {% if progress and progress.status == 'completed' %}
+      {% if existing_reflection %}
+        <span class="btn btn-sm btn-outline-success disabled"><i class="bi bi-journal-check"></i> Reflection Logged</span>
+      {% else %}
+        <button type="button" class="btn btn-sm btn-outline-gold" data-bs-toggle="modal" data-bs-target="#progReflectionModal">
+          <i class="bi bi-journal-plus"></i> Record Reflection
+        </button>
+      {% endif %}
+    {% endif %}
+    <a href="{{ url_for('game.programming_list') }}" class="btn btn-sm btn-outline-light">&larr; All 12 Trials</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="dossier-card p-4 mb-3">
+      <div class="font-mono-code small text-gold mb-2">PROBLEM BRIEFING</div>
+      <p class="small mb-3">{{ trial.description }}</p>
+
+      <div class="font-mono-code small text-gold mb-2">SAMPLE VERIFICATION CASES</div>
+      {% for tc in sample_tests %}
+      <div class="p-2 mb-2 rounded bg-dark border border-secondary font-mono-code small">
+        <div><span class="text-muted-noir">Call:</span> {{ trial.function_name }}({{ tc.args|map('tojson')|join(', ') }})</div>
+        <div><span class="text-muted-noir">Expected:</span> <span class="text-gold">{{ tc.expected|tojson }}</span></div>
+      </div>
+      {% endfor %}
+
+      <details class="mt-3">
+        <summary class="small font-mono-code text-gold" style="cursor:pointer;">Reveal Algorithmic Hint</summary>
+        <div class="p-2 mt-2 rounded bg-dark border border-secondary small text-muted-noir">{{ trial.hint_text }}</div>
+      </details>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="dossier-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <span class="font-mono-code small text-gold"><i class="bi bi-terminal me-1"></i>SOLUTION.PY (CODEMIRROR IDE)</span>
+        <div class="d-flex gap-2">
+          <button type="button" id="saveDraftBtn" class="btn btn-sm btn-outline-gold">Save Draft</button>
+          <button type="button" id="resetCodeBtn" class="btn btn-sm btn-outline-light">Reset</button>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <textarea id="codeEditor">{{ current_code }}</textarea>
+      </div>
+
+      <div class="d-flex gap-2 mb-3">
+        <button type="button" id="runTestsBtn" class="btn btn-outline-gold flex-grow-1">
+          <i class="bi bi-play-fill"></i> Run Sample &amp; Hidden Tests
+        </button>
+        <button type="button" id="submitCodeBtn" class="btn btn-gold flex-grow-1">
+          <i class="bi bi-check2-circle"></i> Submit &amp; Claim XP
+        </button>
+      </div>
+
+      <div id="testConsoleBox"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Code Lab Learning Reflection Modal -->
+<div class="modal fade" id="progReflectionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark text-light border border-warning">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title text-gold"><i class="bi bi-journal-code me-2"></i>Code Lab Learning Reflection</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="progReflectionForm" method="POST" action="{{ url_for('game.submit_programming_reflection', prog_id=trial.prog_challenge_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small text-gold">1. What did you learn from this coding trial?</label>
+            <textarea name="what_learned" class="form-control form-control-noir" rows="2" required minlength="5"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-gold">2. How did you approach solving it?</label>
+            <textarea name="approach_used" class="form-control form-control-noir" rows="2" required minlength="5"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-gold">3. What was the most challenging part?</label>
+            <textarea name="most_challenging" class="form-control form-control-noir" rows="2" required minlength="3"></textarea>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small text-gold">4. Difficulty Rating (1–5)</label>
+              <select name="difficulty_rating" class="form-select form-control-noir" required>
+                <option value="1">1 = Very Easy</option>
+                <option value="2">2 = Easy</option>
+                <option value="3" selected>3 = Moderate</option>
+                <option value="4">4 = Difficult</option>
+                <option value="5">5 = Very Difficult</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-gold">5. Enjoyment Rating (1–5 Stars)</label>
+              <select name="enjoyment_rating" class="form-select form-control-noir" required>
+                <option value="5" selected>5 Stars — Exceptional</option>
+                <option value="4">4 Stars — Great</option>
+                <option value="3">3 Stars — Good</option>
+                <option value="2">2 Stars — Fair</option>
+                <option value="1">1 Star — Needs Polish</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small text-gold">6. Did this improve your logical thinking?</label>
+              <select name="improved_logic" class="form-select form-control-noir" required>
+                <option value="Yes, significantly.">Yes, significantly.</option>
+                <option value="Somewhat.">Somewhat.</option>
+                <option value="Not really.">Not really.</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small text-gold">7. Would you solve similar problems?</label>
+              <select name="solve_similar" class="form-select form-control-noir" required>
+                <option value="Definitely.">Definitely.</option>
+                <option value="Maybe.">Maybe.</option>
+                <option value="No.">No.</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="form-label small text-muted-noir">8. Additional comments (optional)</label>
+            <textarea name="comments" class="form-control form-control-noir" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-sm btn-outline-light" data-bs-dismiss="modal">Skip for Now</button>
+          <button type="submit" class="btn btn-sm btn-gold">Archive Reflection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script>
+const PROG_ID = {{ trial.prog_challenge_id }};
+const STARTER_CODE = {{ trial.starter_code|tojson }};
+const HAS_REFLECTION = {{ 'true' if existing_reflection else 'false' }};
+
+const cmEditor = CodeMirror.fromTextArea(document.getElementById("codeEditor"), {
+  mode: "python",
+  theme: document.documentElement.getAttribute("data-theme") === "light" ? "default" : "material-darker",
+  lineNumbers: true,
+  indentUnit: 4,
+  tabSize: 4,
+  indentWithTabs: false,
+  autofocus: true
+});
+
+document.getElementById("resetCodeBtn").addEventListener("click", () => {
+  cmEditor.setValue(STARTER_CODE);
+  showNoirToast("Starter code restored.");
+});
+
+document.getElementById("saveDraftBtn").addEventListener("click", async () => {
+  const res = await fetch(`/api/programming/${PROG_ID}/save`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+    body: JSON.stringify({ code: cmEditor.getValue() })
+  });
+  const data = await res.json();
+  showNoirToast(data.message || "Saved.");
+});
+
+function renderTestOutput(data) {
+  const box = document.getElementById("testConsoleBox");
+  if (!data.ok) {
+    box.innerHTML = `<div class="alert alert-danger font-mono-code small mb-0">${data.error}</div>`;
+    return;
+  }
+  const rows = (data.results || []).map(r => `
+    <div class="p-2 mb-1 rounded bg-dark border ${r.passed ? 'border-success' : 'border-danger'} font-mono-code small">
+      <div class="d-flex justify-content-between">
+        <span>Case #${r.index}: ${r.input_preview}</span>
+        <span class="${r.passed ? 'text-success' : 'text-danger'} fw-bold">${r.passed ? 'PASS' : 'FAIL'}</span>
+      </div>
+      ${!r.hidden ? `<div class="text-muted-noir mt-1">Expected: ${r.expected} | Got: ${r.actual}</div>` : ''}
+    </div>
+  `).join("");
+
+  const badgeAlert = (data.unlocked_badges && data.unlocked_badges.length)
+    ? `<div class="alert alert-warning small mt-2 mb-0"><i class="bi bi-award-fill me-1"></i>Badge Unlocked: <strong>${data.unlocked_badges.join(', ')}</strong></div>`
+    : '';
+
+  const banner = data.submitted && data.all_passed
+    ? `<div class="alert alert-success small mt-2 mb-0">${data.message}</div>${badgeAlert}`
+    : (data.submitted ? `<div class="alert alert-warning small mt-2 mb-0">Fix failing test cases before claiming XP.</div>` : '');
+
+  const stdoutBlock = data.stdout
+    ? `<pre class="p-2 mt-2 rounded bg-black text-light small mb-0">Stdout:\n${data.stdout}</pre>`
+    : '';
+
+  box.innerHTML = rows + stdoutBlock + banner;
+}
+
+async function executeCode(dryRun) {
+  const res = await fetch(`/api/programming/${PROG_ID}/run`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+    body: JSON.stringify({ code: cmEditor.getValue(), dry_run: dryRun })
+  });
+  const data = await res.json();
+  renderTestOutput(data);
+  if (data.all_passed) {
+    EnigmaAudio.success();
+    if (!dryRun && !HAS_REFLECTION) {
+      setTimeout(() => {
+        const modalEl = document.getElementById("progReflectionModal");
+        if (modalEl) new bootstrap.Modal(modalEl).show();
+      }, 900);
+    }
+  } else {
+    EnigmaAudio.error();
+  }
+}
+
+document.getElementById("runTestsBtn").addEventListener("click", () => executeCode(true));
+document.getElementById("submitCodeBtn").addEventListener("click", () => executeCode(false));
+</script>
+{% endblock %}

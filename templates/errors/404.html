@@ -1,0 +1,10 @@
+<!-- templates/errors/404.html -->
+{% extends "base.html" %}
+{% block body %}
+<div class="container py-5 text-center">
+  <div class="font-mono-code text-gold">ERROR 404 // DOSSIER MISSING</div>
+  <h1 class="display-4 fw-bold">Trail Gone Cold</h1>
+  <p class="text-muted-noir">The requested file or coordinates do not exist in the EnigmaVerse archive.</p>
+  <a href="{{ url_for('main.landing') }}" class="btn btn-gold">Return to Surface</a>
+</div>
+{% endblock %}

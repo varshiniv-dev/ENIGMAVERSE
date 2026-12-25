@@ -1,0 +1,216 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}{{ challenge.title }} — Investigation Board{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <span class="font-mono-code small text-gold">{{ challenge.payload.case_code }} · {{ challenge.difficulty }} · {{ challenge.base_xp }} XP</span>
+    <h1 class="h2 fw-bold mb-0">{{ challenge.title }}</h1>
+  </div>
+  <a href="{{ url_for('game.investigations') }}" class="btn btn-sm btn-outline-light">Back to Cases</a>
+</div>
+
+<!-- Incident Briefing -->
+<div class="dossier-card p-4 mb-4">
+  <div class="font-mono-code small text-gold mb-1">INCIDENT SUMMARY</div>
+  <p class="mb-0">{{ challenge.payload.incident_summary }}</p>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Suspect Profiles -->
+  <div class="col-lg-5">
+    <div class="dossier-card p-4 h-100">
+      <h3 class="h5 fw-bold mb-3"><i class="bi bi-people text-gold me-2"></i>Suspect Dossiers</h3>
+      {% for s in challenge.payload.suspects %}
+      <div class="p-3 mb-2 rounded" style="background:var(--bg-secondary); border:1px solid var(--border-subtle);">
+        <div class="d-flex justify-content-between">
+          <strong class="text-gold">{{ s.name }}</strong>
+          <span class="small font-mono-code text-muted-noir">{{ s.role }}</span>
+        </div>
+        <div class="small mt-1"><strong>Alibi:</strong> {{ s.alibi }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Evidence Locker + Draggable Pin Board -->
+  <div class="col-lg-7">
+    <div class="dossier-card p-4 mb-3">
+      <h3 class="h5 fw-bold mb-2"><i class="bi bi-file-earmark-text text-gold me-2"></i>Forensic Evidence Locker</h3>
+      <p class="small text-muted-noir">Drag key documents onto your Investigation Pinboard below to compare contradictions.</p>
+      <div class="row g-2" id="evidencePool">
+        {% for ev in challenge.payload.evidence %}
+        <div class="col-md-6">
+          <div class="evidence-card-draggable" draggable="true" data-ev-id="{{ ev.id }}">
+            <div class="d-flex justify-content-between font-mono-code small text-gold mb-1">
+              <span>{{ ev.id }}</span>
+              <span>{{ ev.category }}</span>
+            </div>
+            <div class="fw-semibold small mb-1">{{ ev.title }}</div>
+            <div class="small text-muted-noir">{{ ev.content }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="dossier-card p-4">
+      <div class="font-mono-code small text-gold mb-2"><i class="bi bi-pin-angle"></i> PINNED EVIDENCE COMPARISON BOARD</div>
+      <div id="pinBoard" class="pin-dropzone">
+        <div class="small text-muted-noir text-center py-4" id="pinPlaceholder">Drag evidence files here to cross-examine side by side</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Progressive Hints & Final Deduction Submission -->
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="dossier-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold mb-0"><i class="bi bi-lightbulb text-gold me-2"></i>Bureau Hints</h3>
+        <button type="button" id="requestHintBtn" class="btn btn-sm btn-outline-gold">
+          Decrypt Hint (-15% XP)
+        </button>
+      </div>
+      <div id="hintsList">
+        {% for h in unlocked_hints %}
+          <div class="p-2 mb-2 rounded bg-dark small border border-secondary">
+            <strong class="text-gold font-mono-code">Hint #{{ h.hint_order }}:</strong> {{ h.hint_text }}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="dossier-card p-4">
+      <h3 class="h5 fw-bold mb-2"><i class="bi bi-check2-circle text-gold me-2"></i>Submit Official Conclusion</h3>
+      <p class="small text-muted-noir">{{ challenge.payload.question }}</p>
+
+      {% if progress.status == 'completed' %}
+        <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0">
+          <div>Case Solved! You earned <strong>{{ progress.score_awarded }} XP</strong>.</div>
+          {% if existing_reflection %}
+            <a href="{{ url_for('main.reflections_archive') }}" class="btn btn-sm btn-outline-gold">View / Edit Reflection</a>
+          {% else %}
+            <button type="button" class="btn btn-sm btn-gold" onclick="openPostSolveDebrief()">Log Learning Reflection</button>
+          {% endif %}
+        </div>
+      {% else %}
+        <form id="caseSubmitForm">
+          <div class="mb-3">
+            <label class="form-label small font-mono-code">1. SELECT PRIMARY SUSPECT</label>
+            <select id="suspectSelect" class="form-select form-select-noir" required>
+              <option value="">-- Choose Suspect --</option>
+              {% for s in challenge.payload.suspects %}
+                <option value="{{ s.id }}">{{ s.name }} ({{ s.role }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small font-mono-code">2. SELECT SUPPORTING EVIDENCE FILES</label>
+            <div class="row g-2">
+              {% for ev in challenge.payload.evidence %}
+              <div class="col-sm-6">
+                <label class="d-flex align-items-center gap-2 p-2 rounded bg-dark border border-secondary small">
+                  <input type="checkbox" class="form-check-input ev-checkbox" value="{{ ev.id }}">
+                  <span><strong>{{ ev.id }}</strong>: {{ ev.title }}</span>
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold w-100 py-2">Submit Verified Conclusion</button>
+        </form>
+        <div id="feedbackBox" class="mt-3"></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% include "components/reflection_modal.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CHALLENGE_ID = {{ challenge.challenge_id }};
+
+function openPostSolveDebrief() {
+  window.EnigmaCompletion.show({
+    challenge_id: CHALLENGE_ID,
+    xp_awarded: {{ progress.score_awarded or 0 }},
+    time_taken_sec: 0,
+    attempts: {{ progress.attempts or 1 }},
+    hints_used: {{ progress.hints_used or 0 }},
+    already_reflected: {{ 'true' if existing_reflection else 'false' }}
+  }, () => window.location.reload());
+  document.getElementById("completionSummaryPane").classList.add("d-none");
+  document.getElementById("reflectionFormPane").classList.remove("d-none");
+}
+
+// Drag and Drop Evidence Board
+document.querySelectorAll(".evidence-card-draggable").forEach(card => {
+  card.addEventListener("dragstart", e => {
+    e.dataTransfer.setData("text/plain", card.dataset.evId);
+  });
+});
+
+const pinBoard = document.getElementById("pinBoard");
+if (pinBoard) {
+  pinBoard.addEventListener("dragover", e => e.preventDefault());
+  pinBoard.addEventListener("drop", e => {
+    e.preventDefault();
+    const evId = e.dataTransfer.getData("text/plain");
+    const source = document.querySelector(`[data-ev-id="${evId}"]`);
+    if (source && !pinBoard.querySelector(`[data-pinned="${evId}"]`)) {
+      document.getElementById("pinPlaceholder")?.remove();
+      const clone = source.cloneNode(true);
+      clone.dataset.pinned = evId;
+      clone.classList.add("mb-2");
+      pinBoard.appendChild(clone);
+      EnigmaAudio.click();
+    }
+  });
+}
+
+// Progressive Hint Request
+document.getElementById("requestHintBtn")?.addEventListener("click", async () => {
+  const res = await fetch(`/api/challenges/${CHALLENGE_ID}/hint`, {
+    method: "POST",
+    headers: { "X-CSRFToken": getCsrfToken() }
+  });
+  const data = await res.json();
+  if (data.hints) {
+    const box = document.getElementById("hintsList");
+    box.innerHTML = data.hints.map(h =>
+      `<div class="p-2 mb-2 rounded bg-dark small border border-secondary"><strong class="text-gold font-mono-code">Hint #${h.hint_order}:</strong> ${h.hint_text}</div>`
+    ).join("");
+  }
+  showNoirToast(data.ok ? `Hint #${data.hints_used} decrypted.` : data.error);
+});
+
+// Case Submission -> Triggers Celebration & Reflection Modal
+document.getElementById("caseSubmitForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const suspect = document.getElementById("suspectSelect").value;
+  const evidence = Array.from(document.querySelectorAll(".ev-checkbox:checked")).map(cb => cb.value);
+  const structuredPayload = JSON.stringify({ suspect, evidence });
+
+  const res = await fetch(`/api/challenges/${CHALLENGE_ID}/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+    body: JSON.stringify({ answer: structuredPayload })
+  });
+  const data = await res.json();
+  const fb = document.getElementById("feedbackBox");
+  if (data.correct) {
+    EnigmaAudio.success();
+    fb.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+    window.EnigmaCompletion.show(data, () => window.location.reload());
+  } else {
+    EnigmaAudio.error();
+    fb.innerHTML = `<div class="alert alert-danger">${data.message || data.error}</div>`;
+  }
+});
+</script>
+{% endblock %}

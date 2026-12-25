@@ -1,0 +1,412 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}{{ challenge.title }} — Puzzle Dimension{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <span class="font-mono-code small text-gold">{{ challenge.puzzle_type|replace('_', ' ')|upper }} · {{ challenge.difficulty }} · {{ challenge.base_xp }} XP</span>
+    <h1 class="h2 fw-bold mb-0">{{ challenge.title }}</h1>
+  </div>
+  <a href="{{ url_for('game.vault') if challenge.room_id else url_for('game.puzzles') }}" class="btn btn-sm btn-outline-light">
+    {{ 'Return to Secret Vault' if challenge.room_id else 'All Puzzles' }}
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="dossier-card p-4 mb-4">
+      <p class="text-muted-noir">{{ challenge.description }}</p>
+      <hr class="border-secondary">
+
+      {% set pt = challenge.puzzle_type %}
+      {% set p = challenge.payload %}
+
+      <!-- 1. CAESAR CIPHER INTERACTIVE WHEEL -->
+      {% if pt == 'caesar_cipher' %}
+        <div class="p-3 rounded bg-dark border border-secondary mb-3 text-center">
+          <div class="font-mono-code small text-gold mb-1">INTERCEPTED CIPHERTEXT</div>
+          <div class="h4 font-mono-code tracking-wider mb-0" id="caesarSource">{{ p.ciphertext }}</div>
+        </div>
+        <div class="p-3 rounded bg-dark border border-secondary mb-3">
+          <label class="form-label small font-mono-code">INTERACTIVE SHIFT TESTER: <span id="shiftVal" class="text-gold">0</span></label>
+          <input type="range" class="form-range" min="-25" max="25" value="0" id="caesarSlider">
+          <div class="font-mono-code text-gold mt-2" id="caesarPreview">{{ p.ciphertext }}</div>
+        </div>
+
+      <!-- 2. ACROSTIC -->
+      {% elif pt == 'acrostic' %}
+        <div class="p-4 rounded bg-dark border border-secondary mb-3 font-serif-noir fs-5">
+          {% for line in p.lines %}
+            <div class="mb-1">{{ line }}</div>
+          {% endfor %}
+        </div>
+
+      <!-- 3. IMAGE MYSTERY LAB -->
+      {% elif pt == 'image_mystery' %}
+        <p class="small text-gold">{{ p.instruction }}</p>
+        <div class="overflow-hidden rounded border border-secondary mb-3 text-center bg-black p-2">
+          <canvas id="forensicCanvas" width="460" height="220" style="max-width:100%; transition: transform 0.2s;"></canvas>
+        </div>
+        <div class="row g-2 mb-3 small font-mono-code">
+          <div class="col-6 col-md-3">
+            <label>Brightness</label>
+            <input type="range" class="form-range" id="imgBright" min="50" max="300" value="100">
+          </div>
+          <div class="col-6 col-md-3">
+            <label>Contrast</label>
+            <input type="range" class="form-range" id="imgContrast" min="50" max="350" value="100">
+          </div>
+          <div class="col-6 col-md-3">
+            <label>Zoom</label>
+            <input type="range" class="form-range" id="imgZoom" min="100" max="200" value="100">
+          </div>
+          <div class="col-6 col-md-3 d-flex align-items-end gap-1">
+            <button type="button" id="imgInvertBtn" class="btn btn-sm btn-outline-gold w-100">Invert</button>
+            <button type="button" id="imgResetBtn" class="btn btn-sm btn-outline-light">Reset</button>
+          </div>
+        </div>
+
+      <!-- 4. NUMBER SEQUENCE -->
+      {% elif pt == 'number_sequence' %}
+        <div class="d-flex flex-wrap gap-2 justify-content-center my-4">
+          {% for n in p.sequence %}
+            <div class="px-4 py-3 rounded bg-dark border border-warning font-mono-code h4 mb-0 text-gold">{{ n }}</div>
+          {% endfor %}
+        </div>
+
+      <!-- 5. TRUTH AND LIES -->
+      {% elif pt == 'truth_lies' %}
+        <div class="alert alert-warning small font-mono-code">{{ p.rule }}</div>
+        {% for st in p.statements %}
+          <div class="p-3 mb-2 rounded bg-dark border border-secondary">
+            <strong class="text-gold">{{ st.speaker }}:</strong> "{{ st.statement }}"
+          </div>
+        {% endfor %}
+        <div class="d-flex flex-wrap gap-2 my-3">
+          {% for opt in p.options %}
+            <button type="button" class="btn btn-outline-gold quick-choice-btn" data-val="{{ opt }}">{{ opt }}</button>
+          {% endfor %}
+        </div>
+
+      <!-- 6. MIRROR WRITING -->
+      {% elif pt == 'mirror_writing' %}
+        <div class="p-4 rounded bg-dark border border-secondary text-center mb-3">
+          <div id="mirrorText" class="h4 font-mono-code text-gold mb-3">{{ p.mirrored_text }}</div>
+          <button type="button" id="mirrorFlipBtn" class="btn btn-sm btn-outline-gold"><i class="bi bi-symmetry-vertical"></i> Flip Horizontal Reflection</button>
+        </div>
+
+      <!-- 7. PATTERN RECOGNITION -->
+      {% elif pt == 'pattern_recognition' %}
+        <div class="table-responsive mb-3">
+          <table class="table table-bordered table-dark text-center font-mono-code h4 mx-auto" style="max-width:340px;">
+            {% for row in p.grid %}
+            <tr>
+              {% for cell in row %}
+                <td class="py-3 {% if cell == '?' %}text-gold{% endif %}">{{ cell }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
+        <div class="d-flex gap-2 justify-content-center mb-3">
+          {% for ch in p.choices %}
+            <button type="button" class="btn btn-outline-gold quick-choice-btn" data-val="{{ ch }}">{{ ch }}</button>
+          {% endfor %}
+        </div>
+
+      <!-- 8. MAP MYSTERY -->
+      {% elif pt == 'map_mystery' %}
+        <ul class="small text-gold mb-3">
+          {% for cl in p.clues %}<li>{{ cl }}</li>{% endfor %}
+        </ul>
+        <div class="position-relative rounded bg-dark border border-secondary mb-3" style="height:260px;">
+          {% for sec in p.sectors %}
+            <button type="button" class="btn btn-sm btn-outline-gold position-absolute quick-choice-btn"
+                    style="left:{{ sec.x }}%; top:{{ sec.y }}%; transform:translate(-50%,-50%);"
+                    data-val="{{ sec.name }}" title="{{ sec.notes }}">
+              <i class="bi bi-geo-alt-fill"></i> {{ sec.name }}
+            </button>
+          {% endfor %}
+        </div>
+
+      <!-- 9. TIMELINE PUZZLE -->
+      {% elif pt == 'timeline_puzzle' %}
+        <div id="timelineSortable" class="mb-3">
+          {% for ev in p.events %}
+          <div class="timeline-slot" draggable="true" data-evt-id="{{ ev.id }}">
+            <span class="small">{{ ev.text }}</span>
+            <i class="bi bi-grip-vertical text-gold"></i>
+          </div>
+          {% endfor %}
+        </div>
+
+      <!-- 10. RIDDLE -->
+      {% elif pt == 'riddle' %}
+        <blockquote class="p-4 rounded bg-dark border-start border-warning border-4 font-serif-noir fs-4 fst-italic">
+          "{{ p.riddle }}"
+        </blockquote>
+
+      <!-- 11. AUDIO MYSTERY -->
+      {% elif pt == 'audio_mystery' %}
+        <div class="p-4 rounded bg-dark border border-secondary mb-3">
+          <button type="button" id="playBeaconBtn" class="btn btn-gold mb-3">
+            <i class="bi bi-broadcast"></i> Transmit Acoustic Beacon
+          </button>
+          <div class="small text-muted-noir"><strong>Accessibility Transcript:</strong> {{ p.transcript_note }}</div>
+        </div>
+
+      <!-- 12. SYMBOL DECODING -->
+      {% elif pt == 'symbol_decoding' %}
+        <div class="p-3 rounded bg-dark border border-secondary text-center h2 text-gold mb-3">
+          {{ p.encoded_symbols|join('  ') }}
+        </div>
+        <div class="d-flex flex-wrap gap-2 justify-content-center mb-3 font-mono-code">
+          {% for sym, letter in p.key_table.items() %}
+            <span class="px-3 py-2 rounded bg-dark border border-secondary">{{ sym }} = <strong class="text-gold">{{ letter }}</strong></span>
+          {% endfor %}
+        </div>
+
+      <!-- 13 & 14. BINARY / MORSE -->
+      {% elif pt == 'binary_morse' %}
+        <div class="p-4 rounded bg-dark border border-secondary text-center font-mono-code h4 text-gold mb-3">
+          {{ p.encoded }}
+        </div>
+
+      <!-- 15. LOGIC GRID -->
+      {% elif pt == 'logic_grid' %}
+        <ul class="small text-gold mb-3">
+          {% for cl in p.clues %}<li>{{ cl }}</li>{% endfor %}
+        </ul>
+        <p class="small text-muted-noir">Click cells to cycle: Blank &rarr; <span class="text-success">&#10003; (Match)</span> &rarr; <span class="text-danger">&#10005; (Eliminated)</span></p>
+        <table class="table table-bordered table-dark text-center align-middle mb-3" id="logicGridTable" style="max-width:420px;">
+          <thead>
+            <tr>
+              <th>Envoy</th>
+              {% for col in p.cols %}<th>{{ col }}</th>{% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in p.rows %}
+            <tr>
+              <td class="fw-semibold">{{ row }}</td>
+              {% for col in p.cols %}
+              <td><button type="button" class="logic-cell" data-row="{{ row|lower }}" data-col="{{ col|lower }}" data-state="blank">-</button></td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+      <!-- 16. WORD SCRAMBLE -->
+      {% elif pt == 'word_scramble' %}
+        <div class="d-flex gap-2 justify-content-center my-4">
+          {% for ch in p.scrambled.split(' ') %}
+            <span class="px-3 py-2 rounded bg-dark border border-warning font-mono-code h3 text-gold mb-0">{{ ch }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Answer Form -->
+      {% if progress.status == 'completed' %}
+        <div class="alert alert-success d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0">
+          <div>
+            Trial Authenticated! Earned <strong>{{ progress.score_awarded }} XP</strong>.
+            {% if solved_vault_digit %}
+              <div class="mt-1 font-mono-code text-gold">RECOVERED VAULT DIGIT: <strong>{{ solved_vault_digit }}</strong></div>
+            {% endif %}
+          </div>
+          {% if existing_reflection %}
+            <a href="{{ url_for('main.reflections_archive') }}" class="btn btn-sm btn-outline-gold">View / Edit Reflection</a>
+          {% else %}
+            <button type="button" class="btn btn-sm btn-gold" onclick="openPostSolveDebrief()">Log Learning Reflection</button>
+          {% endif %}
+        </div>
+      {% else %}
+        <form id="puzzleSubmitForm" class="mt-3">
+          <label class="form-label small font-mono-code">{{ p.prompt }}</label>
+          {% if pt not in ('timeline_puzzle', 'logic_grid') %}
+          <input type="text" id="answerInput" class="form-control form-control-noir mb-3" placeholder="Enter decoded solution..." required>
+          {% endif %}
+          <button type="submit" class="btn btn-gold w-100 py-2">Verify Solution</button>
+        </form>
+        <div id="feedbackBox" class="mt-3"></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Hints & Stats Column -->
+  <div class="col-lg-4">
+    <div class="dossier-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold mb-0"><i class="bi bi-lightbulb text-gold me-2"></i>Hints</h3>
+        <button type="button" id="requestHintBtn" class="btn btn-sm btn-outline-gold">Hint (-15% XP)</button>
+      </div>
+      <div class="small font-mono-code text-muted-noir mb-3">Attempts logged: {{ progress.attempts }}</div>
+      <div id="hintsList">
+        {% for h in unlocked_hints %}
+          <div class="p-2 mb-2 rounded bg-dark small border border-secondary">
+            <strong class="text-gold font-mono-code">Hint #{{ h.hint_order }}:</strong> {{ h.hint_text }}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% include "components/reflection_modal.html" %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CHALLENGE_ID = {{ challenge.challenge_id }};
+const PUZZLE_TYPE = "{{ challenge.puzzle_type }}";
+
+function openPostSolveDebrief() {
+  window.EnigmaCompletion.show({
+    challenge_id: CHALLENGE_ID,
+    xp_awarded: {{ progress.score_awarded or 0 }},
+    time_taken_sec: 0,
+    attempts: {{ progress.attempts or 1 }},
+    hints_used: {{ progress.hints_used or 0 }},
+    already_reflected: {{ 'true' if existing_reflection else 'false' }}
+  }, () => window.location.reload());
+  document.getElementById("completionSummaryPane").classList.add("d-none");
+  document.getElementById("reflectionFormPane").classList.remove("d-none");
+}
+
+// Caesar Interactive Slider
+const slider = document.getElementById("caesarSlider");
+if (slider) {
+  const src = document.getElementById("caesarSource").textContent;
+  slider.addEventListener("input", () => {
+    const shift = parseInt(slider.value, 10);
+    document.getElementById("shiftVal").textContent = shift;
+    const out = src.replace(/[A-Z]/g, ch => {
+      const code = ((ch.charCodeAt(0) - 65 + shift) % 26 + 26) % 26 + 65;
+      return String.fromCharCode(code);
+    });
+    document.getElementById("caesarPreview").textContent = out;
+  });
+}
+
+// Image Mystery Controls
+const canvas = document.getElementById("forensicCanvas");
+if (canvas) {
+  renderForensicScene(canvas, "{{ challenge.payload.get('scene_id', 'darkroom_77') }}");
+  let inverted = false;
+  const applyFilters = () => {
+    const b = document.getElementById("imgBright").value;
+    const c = document.getElementById("imgContrast").value;
+    const z = document.getElementById("imgZoom").value / 100;
+    canvas.style.filter = `brightness(${b}%) contrast(${c}%) invert(${inverted ? 100 : 0}%)`;
+    canvas.style.transform = `scale(${z})`;
+  };
+  ["imgBright", "imgContrast", "imgZoom"].forEach(id => document.getElementById(id)?.addEventListener("input", applyFilters));
+  document.getElementById("imgInvertBtn")?.addEventListener("click", () => { inverted = !inverted; applyFilters(); });
+  document.getElementById("imgResetBtn")?.addEventListener("click", () => {
+    inverted = false;
+    document.getElementById("imgBright").value = 100;
+    document.getElementById("imgContrast").value = 100;
+    document.getElementById("imgZoom").value = 100;
+    applyFilters();
+  });
+}
+
+// Mirror Flip
+document.getElementById("mirrorFlipBtn")?.addEventListener("click", () => {
+  const el = document.getElementById("mirrorText");
+  el.textContent = el.textContent.split("").reverse().join("");
+  EnigmaAudio.click();
+});
+
+// Quick-Choice Buttons
+document.querySelectorAll(".quick-choice-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const inp = document.getElementById("answerInput");
+    if (inp) inp.value = btn.dataset.val;
+    EnigmaAudio.click();
+  });
+});
+
+// Audio Beacon
+document.getElementById("playBeaconBtn")?.addEventListener("click", () => {
+  EnigmaAudio.playMorse("{{ challenge.payload.get('morse_pattern', '... --- ...') }}");
+});
+
+// Timeline Drag & Drop Reorder
+const timelineBox = document.getElementById("timelineSortable");
+if (timelineBox) {
+  let dragged = null;
+  timelineBox.querySelectorAll(".timeline-slot").forEach(item => {
+    item.addEventListener("dragstart", () => { dragged = item; });
+    item.addEventListener("dragover", e => e.preventDefault());
+    item.addEventListener("drop", e => {
+      e.preventDefault();
+      if (dragged && dragged !== item) {
+        timelineBox.insertBefore(dragged, item);
+        EnigmaAudio.click();
+      }
+    });
+  });
+}
+
+// Interactive Logic Grid
+document.querySelectorAll(".logic-cell").forEach(cell => {
+  cell.addEventListener("click", () => {
+    const order = ["blank", "yes", "no"];
+    const next = order[(order.indexOf(cell.dataset.state) + 1) % order.length];
+    cell.dataset.state = next;
+    cell.textContent = next === "yes" ? "✓" : next === "no" ? "✕" : "-";
+    EnigmaAudio.click();
+  });
+});
+
+// Hint Request
+document.getElementById("requestHintBtn")?.addEventListener("click", async () => {
+  const res = await fetch(`/api/challenges/${CHALLENGE_ID}/hint`, {
+    method: "POST",
+    headers: { "X-CSRFToken": getCsrfToken() }
+  });
+  const data = await res.json();
+  if (data.hints) {
+    document.getElementById("hintsList").innerHTML = data.hints.map(h =>
+      `<div class="p-2 mb-2 rounded bg-dark small border border-secondary"><strong class="text-gold font-mono-code">Hint #${h.hint_order}:</strong> ${h.hint_text}</div>`
+    ).join("");
+  }
+  showNoirToast(data.ok ? `Hint #${data.hints_used} decrypted.` : data.error);
+});
+
+// Submit Answer -> Triggers Celebration & Reflection Modal
+document.getElementById("puzzleSubmitForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  let answerPayload = "";
+  if (PUZZLE_TYPE === "timeline_puzzle") {
+    const orderedIds = Array.from(document.querySelectorAll("#timelineSortable .timeline-slot")).map(el => el.dataset.evtId);
+    answerPayload = JSON.stringify(orderedIds);
+  } else if (PUZZLE_TYPE === "logic_grid") {
+    const mapping = {};
+    document.querySelectorAll('.logic-cell[data-state="yes"]').forEach(c => {
+      mapping[c.dataset.row] = c.dataset.col;
+    });
+    answerPayload = JSON.stringify(mapping);
+  } else {
+    answerPayload = document.getElementById("answerInput").value;
+  }
+
+  const res = await fetch(`/api/challenges/${CHALLENGE_ID}/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+    body: JSON.stringify({ answer: answerPayload })
+  });
+  const data = await res.json();
+  const fb = document.getElementById("feedbackBox");
+  if (data.correct) {
+    EnigmaAudio.success();
+    fb.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+    window.EnigmaCompletion.show(data, () => window.location.reload());
+  } else {
+    EnigmaAudio.error();
+    fb.innerHTML = `<div class="alert alert-danger">${data.message || data.error}</div>`;
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,64 @@
+﻿{% extends "dashboard/_layout.html" %}
+{% block title %}Programming Dimension — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <div class="font-mono-code small text-gold">ALGORITHMIC FORENSICS LAB &bull; 12 PYTHON MODULES</div>
+    <h1 class="h2 fw-bold mb-0">Programming Dimension — The Code Lab</h1>
+  </div>
+  <span class="font-mono-code small text-muted-noir">Sandboxed Python 3 Evaluator</span>
+</div>
+
+<form method="GET" class="dossier-card p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small text-muted-noir mb-1">Difficulty Tier</label>
+      <select name="difficulty" class="form-select form-select-sm form-control-noir">
+        <option value="">All Levels</option>
+        <option value="Easy" {% if difficulty_filter == 'Easy' %}selected{% endif %}>Beginner (Easy)</option>
+        <option value="Medium" {% if difficulty_filter == 'Medium' %}selected{% endif %}>Intermediate (Medium)</option>
+        <option value="Hard" {% if difficulty_filter == 'Hard' %}selected{% endif %}>Advanced (Hard)</option>
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label small text-muted-noir mb-1">Python Topic</label>
+      <select name="topic" class="form-select form-select-sm form-control-noir">
+        <option value="">All 12 Topics</option>
+        {% for tp in topics %}
+        <option value="{{ tp }}" {% if topic_filter == tp %}selected{% endif %}>{{ tp }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-gold flex-grow-1">Filter</button>
+      <a href="{{ url_for('game.programming_list') }}" class="btn btn-sm btn-outline-light">Reset</a>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3">
+  {% for t in trials %}
+  <div class="col-md-6">
+    <div class="dossier-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="badge badge-{{ t.difficulty|lower }} font-mono-code">{{ t.difficulty }}</span>
+        <span class="font-mono-code small text-gold">{{ t.base_xp }} XP</span>
+      </div>
+      <div class="small font-mono-code text-muted-noir mb-1">{{ t.topic }}</div>
+      <h3 class="h5 fw-bold">{{ t.title }}</h3>
+      <p class="small text-muted-noir flex-grow-1">{{ t.description }}</p>
+      <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary">
+        {% if t.status == 'completed' %}
+          <span class="small font-mono-code text-success"><i class="bi bi-check-circle-fill me-1"></i>Verified (+{{ t.score_awarded }} XP)</span>
+        {% else %}
+          <span class="small font-mono-code text-muted-noir">{{ t.attempts or 0 }} attempt(s)</span>
+        {% endif %}
+        <a href="{{ url_for('game.programming_workspace', slug=t.slug) }}" class="btn btn-sm btn-gold">
+          {{ 'Review Code' if t.status == 'completed' else 'Open Code Lab' }}
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

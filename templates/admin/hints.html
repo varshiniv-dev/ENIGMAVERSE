@@ -1,0 +1,30 @@
+<!-- templates/admin/hints.html -->
+{% extends "admin/_layout.html" %}
+{% block admin_content %}
+<h1 class="h2 fw-bold mb-4">Progressive Hint Configuration</h1>
+<form method="POST" class="dossier-card p-4 mb-4 row g-3">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="col-md-4">
+    <select name="challenge_id" class="form-select form-select-noir" required>
+      {% for c in challenges %}<option value="{{ c.challenge_id }}">#{{ c.challenge_id }} — {{ c.title }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="hint_order" class="form-select form-select-noir">
+      <option value="1">Hint #1</option><option value="2">Hint #2</option><option value="3">Hint #3</option>
+    </select>
+  </div>
+  <div class="col-md-4"><input type="text" name="hint_text" class="form-control form-control-noir" placeholder="Hint text..." required></div>
+  <div class="col-md-2"><button class="btn btn-gold w-100">Save Hint</button></div>
+</form>
+<div class="dossier-card p-3 table-responsive">
+  <table class="table table-dark small mb-0">
+    <thead><tr class="text-gold font-mono-code"><th>CHALLENGE</th><th>TIER</th><th>TEXT</th></tr></thead>
+    <tbody>
+      {% for r in hint_rows if r.hint_order %}
+      <tr><td>{{ r.title }}</td><td>#{{ r.hint_order }}</td><td>{{ r.hint_text }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

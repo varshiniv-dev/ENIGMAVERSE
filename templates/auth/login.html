@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Agent Login — ENIGMAVERSE{% endblock %}
+{% block body %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="text-center mb-4">
+        <a href="{{ url_for('main.landing') }}" class="text-decoration-none font-serif-noir h2 text-gold">ENIGMAVERSE</a>
+        <div class="font-mono-code small text-muted-noir">IDENTITY VERIFICATION TERMINAL</div>
+      </div>
+      <div class="dossier-card p-4">
+        <form method="POST" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="identifier" class="form-label small font-mono-code">CODENAME OR EMAIL</label>
+            <input type="text" class="form-control form-control-noir" id="identifier" name="identifier" value="{{ identifier }}" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label small font-mono-code">PASSPHRASE</label>
+            <input type="password" class="form-control form-control-noir" id="password" name="password" required>
+          </div>
+          <div class="form-check mb-4">
+            <input class="form-check-input" type="checkbox" id="remember" name="remember">
+            <label class="form-check-label small text-muted-noir" for="remember">Keep encrypted session active (7 days)</label>
+          </div>
+          <button type="submit" class="btn btn-gold w-100 py-2">Authenticate Clearance</button>
+        </form>
+        <div class="text-center mt-3 small text-muted-noir">
+          New operative? <a href="{{ url_for('auth.register') }}" class="text-gold">Request Investigator Credentials</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

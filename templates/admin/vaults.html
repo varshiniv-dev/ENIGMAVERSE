@@ -1,0 +1,15 @@
+<!-- templates/admin/vaults.html -->
+{% extends "admin/_layout.html" %}
+{% block admin_content %}
+<h1 class="h2 fw-bold mb-4">Secret Vault Monitoring</h1>
+<div class="dossier-card p-3 table-responsive">
+  <table class="table table-dark small mb-0">
+    <thead><tr class="text-gold font-mono-code"><th>VAULT</th><th>DIFFICULTY</th><th>STAGES</th><th>BONUS XP</th><th>UNSEALED COUNT</th></tr></thead>
+    <tbody>
+      {% for r in rooms %}
+      <tr><td class="fw-semibold">{{ r.title }}</td><td>{{ r.difficulty }}</td><td>{{ r.stage_count }}</td><td>{{ r.bonus_xp }} XP</td><td>{{ r.completion_count }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

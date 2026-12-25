@@ -1,0 +1,254 @@
+<!-- Case Solved Celebration & Learning Reflection Overlay -->
+<div class="modal fade" id="caseSolvedModal" tabindex="-1" aria-labelledby="caseSolvedTitle" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content dossier-card border-warning">
+      <div class="modal-header dossier-header border-bottom border-secondary">
+        <div>
+          <span class="badge badge-medium font-mono-code text-uppercase mb-1">CASE FILE CLOSED</span>
+          <h4 class="modal-title fw-bold mb-0" id="caseSolvedTitle">Investigation Solved!</h4>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <!-- Step 1: Celebration & Telemetry -->
+        <div id="completionSummaryPane">
+          <div class="text-center py-2">
+            <div class="display-5 text-gold mb-2" aria-hidden="true"><i class="bi bi-unlock-fill"></i></div>
+            <h5 class="text-gold fw-bold mb-1" id="completionSubtitle">Evidence Verified</h5>
+            <p class="small text-muted-noir mb-3">Your findings have been authenticated and logged into the Central Archive.</p>
+          </div>
+
+          <div class="row g-2 text-center mb-3 font-mono-code">
+            <div class="col-6 col-md-3">
+              <div class="p-2 rounded bg-dark border border-secondary">
+                <div class="small text-muted-noir">XP EARNED</div>
+                <div class="fs-5 fw-bold text-gold" id="statXpEarned">+0 XP</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-2 rounded bg-dark border border-secondary">
+                <div class="small text-muted-noir">TIME TAKEN</div>
+                <div class="fs-5 fw-bold" id="statTimeTaken">0s</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-2 rounded bg-dark border border-secondary">
+                <div class="small text-muted-noir">ATTEMPTS</div>
+                <div class="fs-5 fw-bold" id="statAttempts">1</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="p-2 rounded bg-dark border border-secondary">
+                <div class="small text-muted-noir">HINTS USED</div>
+                <div class="fs-5 fw-bold" id="statHints">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="vaultDigitBanner" class="alert alert-warning font-mono-code text-center d-none mb-3"></div>
+
+          <div id="unlockedAchievementsBox" class="alert alert-success d-none mb-3" role="status">
+            <strong><i class="bi bi-award-fill me-1"></i> Achievement Unlocked:</strong>
+            <span id="unlockedAchievementsList"></span>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between gap-2 pt-2">
+            <button type="button" id="skipToNextBtn" class="btn btn-outline-light">
+              Continue Without Reflection &rarr;
+            </button>
+            <button type="button" id="openReflectionFormBtn" class="btn btn-gold">
+              Log Learning Reflection
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Learning Reflection Form -->
+        <div id="reflectionFormPane" class="d-none">
+          <div class="p-2 px-3 rounded bg-dark border border-secondary small text-muted-noir mb-3">
+            <strong class="text-gold">Investigator Debrief:</strong> Recording your reasoning strengthens recall and unlocks archive analytics. You can also skip now and complete this later from your profile.
+          </div>
+
+          <div id="reflectionFeedbackAlert" class="alert d-none" role="alert"></div>
+
+          <form id="learningReflectionForm" novalidate>
+            <input type="hidden" id="reflectionChallengeId" name="challenge_id" value="">
+
+            <div class="mb-3">
+              <label for="what_learned" class="form-label small font-mono-code text-gold">1. WHAT DID YOU LEARN FROM THIS PUZZLE? *</label>
+              <textarea class="form-control form-control-noir" id="what_learned" name="what_learned" rows="2" required minlength="3" maxlength="1000" placeholder="e.g., How Caesar shifts wrap around the alphabet using modulo 26..."></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="approach_used" class="form-label small font-mono-code text-gold">2. HOW DID YOU APPROACH SOLVING IT? *</label>
+              <textarea class="form-control form-control-noir" id="approach_used" name="approach_used" rows="2" required minlength="3" maxlength="1000" placeholder="e.g., Checked letter frequency first, then tested common 3-letter words..."></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label for="most_challenging" class="form-label small font-mono-code text-gold">3. WHAT WAS THE MOST CHALLENGING PART? *</label>
+              <textarea class="form-control form-control-noir" id="most_challenging" name="most_challenging" rows="2" required minlength="3" maxlength="1000" placeholder="e.g., Distinguishing decoy clues from the actual cipher key..."></textarea>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="difficulty_rating" class="form-label small font-mono-code text-gold">4. HOW DIFFICULT WAS THIS PUZZLE? *</label>
+                <select class="form-select form-select-noir" id="difficulty_rating" name="difficulty_rating" required>
+                  <option value="">Select difficulty...</option>
+                  <option value="1">1 = Very Easy</option>
+                  <option value="2">2 = Easy</option>
+                  <option value="3">3 = Moderate</option>
+                  <option value="4">4 = Difficult</option>
+                  <option value="5">5 = Very Difficult</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small font-mono-code text-gold d-block">5. HOW ENJOYABLE WAS THIS PUZZLE? *</label>
+                <div class="btn-group w-100" role="group" aria-label="Enjoyment star rating">
+                  {% for star in range(1, 6) %}
+                  <input type="radio" class="btn-check" name="enjoyment_rating" id="star_{{ star }}" value="{{ star }}" required>
+                  <label class="btn btn-outline-gold" for="star_{{ star }}">{{ star }} &#9733;</label>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="improved_logic" class="form-label small font-mono-code text-gold">6. DID THIS IMPROVE LOGICAL THINKING? *</label>
+                <select class="form-select form-select-noir" id="improved_logic" name="improved_logic" required>
+                  <option value="">Choose an option...</option>
+                  <option value="Yes, significantly.">Yes, significantly.</option>
+                  <option value="Somewhat.">Somewhat.</option>
+                  <option value="Not really.">Not really.</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="solve_similar" class="form-label small font-mono-code text-gold">7. SOLVE SIMILAR PUZZLES? *</label>
+                <select class="form-select form-select-noir" id="solve_similar" name="solve_similar" required>
+                  <option value="">Choose an option...</option>
+                  <option value="Definitely.">Definitely.</option>
+                  <option value="Maybe.">Maybe.</option>
+                  <option value="No.">No.</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="comments" class="form-label small font-mono-code text-gold">8. ADDITIONAL COMMENTS (OPTIONAL)</label>
+              <textarea class="form-control form-control-noir" id="comments" name="comments" rows="2" maxlength="1000" placeholder="Any extra notes or feedback..."></textarea>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between gap-2">
+              <button type="button" id="skipFormNextBtn" class="btn btn-outline-light">
+                Skip for Now
+              </button>
+              <button type="submit" id="submitReflectionBtn" class="btn btn-gold">
+                Save Reflection &amp; Continue
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.EnigmaCompletion = (function () {
+  let onContinueCallback = () => window.location.reload();
+
+  function show(data, continueFn) {
+    if (typeof continueFn === "function") {
+      onContinueCallback = continueFn;
+    }
+
+    document.getElementById("statXpEarned").textContent = "+" + (data.xp_awarded || 0) + " XP";
+    document.getElementById("statTimeTaken").textContent = (data.time_taken_sec || 0) + "s";
+    document.getElementById("statAttempts").textContent = data.attempts || 1;
+    document.getElementById("statHints").textContent = data.hints_used || 0;
+    document.getElementById("reflectionChallengeId").value = data.challenge_id || "";
+
+    const digitBanner = document.getElementById("vaultDigitBanner");
+    if (data.vault_digit) {
+      digitBanner.innerHTML = `RECOVERED VAULT DIGIT: <strong>${data.vault_digit}</strong>`;
+      digitBanner.classList.remove("d-none");
+    } else {
+      digitBanner.classList.add("d-none");
+    }
+
+    const achBox = document.getElementById("unlockedAchievementsBox");
+    if (Array.isArray(data.unlocked_achievements) && data.unlocked_achievements.length > 0) {
+      const names = data.unlocked_achievements.map(a => a.name || a).join(", ");
+      document.getElementById("unlockedAchievementsList").textContent = names;
+      achBox.classList.remove("d-none");
+    } else {
+      achBox.classList.add("d-none");
+    }
+
+    document.getElementById("skipToNextBtn").onclick = () => onContinueCallback();
+    document.getElementById("skipFormNextBtn").onclick = () => onContinueCallback();
+
+    const openBtn = document.getElementById("openReflectionFormBtn");
+    if (data.already_reflected) {
+      openBtn.textContent = "View / Edit in Reflection Archive";
+      openBtn.onclick = () => { window.location.href = "{{ url_for('main.reflections_archive') }}"; };
+    } else {
+      openBtn.textContent = "Log Learning Reflection";
+      openBtn.onclick = () => {
+        document.getElementById("completionSummaryPane").classList.add("d-none");
+        document.getElementById("reflectionFormPane").classList.remove("d-none");
+      };
+    }
+
+    document.getElementById("completionSummaryPane").classList.remove("d-none");
+    document.getElementById("reflectionFormPane").classList.add("d-none");
+
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("caseSolvedModal"));
+    modal.show();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("learningReflectionForm");
+    if (!form) return;
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById("reflectionFeedbackAlert");
+      const challengeId = document.getElementById("reflectionChallengeId").value;
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+
+      try {
+        const res = await fetch(`/challenge/${challengeId}/reflect`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken()
+          },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.success) {
+          EnigmaAudio.success();
+          alertBox.className = "alert alert-success";
+          alertBox.textContent = result.message;
+          alertBox.classList.remove("d-none");
+          setTimeout(() => onContinueCallback(), 900);
+        } else {
+          alertBox.className = "alert alert-danger";
+          alertBox.textContent = result.message || "Please complete all required fields.";
+          alertBox.classList.remove("d-none");
+        }
+      } catch (err) {
+        alertBox.className = "alert alert-danger";
+        alertBox.textContent = "Network error while saving reflection.";
+        alertBox.classList.remove("d-none");
+      }
+    });
+  });
+
+  return { show };
+})();
+</script>

@@ -1,0 +1,104 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Headquarters — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <div class="font-mono-code small text-gold">INVESTIGATOR ID #EV-{{ "%04d"|format(current_user.user_id) }}</div>
+    <h1 class="h2 fw-bold mb-0">Welcome back, {{ current_user.full_name }}</h1>
+  </div>
+  {% if active_cases %}
+    <a href="{{ url_for('game.play_challenge', challenge_id=active_cases[0].challenge_id) }}" class="btn btn-gold">
+      <i class="bi bi-play-fill"></i> Continue Investigation
+    </a>
+  {% else %}
+    <a href="{{ url_for('game.investigations') }}" class="btn btn-gold">
+      <i class="bi bi-search"></i> Start New Case
+    </a>
+  {% endif %}
+</div>
+
+<!-- Metrics Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="dossier-card p-3">
+      <div class="font-mono-code small text-muted-noir">CLEARANCE RANK</div>
+      <div class="h5 fw-bold text-gold mb-0">{{ level_info.rank }}</div>
+      <div class="small font-mono-code">Level {{ level_info.level }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="dossier-card p-3">
+      <div class="font-mono-code small text-muted-noir">EXPERIENCE POINTS</div>
+      <div class="h4 fw-bold mb-0">{{ level_info.total_xp }} XP</div>
+      <div class="small text-muted-noir">{{ 250 - level_info.xp_in_level }} XP to next level</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="dossier-card p-3">
+      <div class="font-mono-code small text-muted-noir">MISSIONS COMPLETED</div>
+      <div class="h4 fw-bold mb-0">{{ completed_count }} / {{ total_active }}</div>
+      <div class="small text-muted-noir">Verified dossiers</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="dossier-card p-3">
+      <div class="font-mono-code small text-muted-noir">ACTIVE INVESTIGATIONS</div>
+      <div class="h4 fw-bold mb-0">{{ active_cases|length }}</div>
+      <div class="small text-muted-noir">In progress</div>
+    </div>
+  </div>
+</div>
+
+<!-- Daily Mission Banner -->
+{% if daily_mission %}
+<div class="dossier-card p-4 mb-4" style="border-left: 4px solid var(--gold);">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <span class="badge badge-medium font-mono-code mb-2">DAILY PRIORITY BRIEFING · +{{ daily_mission.base_xp }} XP</span>
+      <h3 class="h4 fw-bold mb-1">{{ daily_mission.title }}</h3>
+      <p class="small text-muted-noir mb-0">{{ daily_mission.description }}</p>
+    </div>
+    <a href="{{ url_for('game.play_challenge', challenge_id=daily_mission.challenge_id) }}" class="btn btn-gold flex-shrink-0">
+      Accept Briefing
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="dossier-card p-4 h-100">
+      <h3 class="h5 fw-bold mb-3"><i class="bi bi-folder2-open text-gold me-2"></i>Active Case Files</h3>
+      {% if active_cases %}
+        <div class="list-group list-group-flush">
+          {% for c in active_cases %}
+          <a href="{{ url_for('game.play_challenge', challenge_id=c.challenge_id) }}" class="list-group-item list-group-item-action bg-transparent text-light border-secondary d-flex justify-content-between align-items-center px-0">
+            <div>
+              <div class="fw-semibold">{{ c.title }}</div>
+              <div class="small text-muted-noir">{{ c.category_name }} · Attempts: {{ c.attempts }}</div>
+            </div>
+            <span class="badge badge-{{ c.difficulty|lower }}">{{ c.difficulty }}</span>
+          </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted-noir small">No open dossiers on your desk. Enter Investigation Mode or Puzzle Dimension to open a file.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="dossier-card p-4 h-100">
+      <h3 class="h5 fw-bold mb-3"><i class="bi bi-clock-history text-gold me-2"></i>Recent Field Activity</h3>
+      <ul class="list-unstyled small mb-0">
+        {% for act in recent_activity %}
+        <li class="mb-2 pb-2 border-bottom border-secondary">
+          <div>{{ act.action }}</div>
+          <div class="font-mono-code text-muted-noir" style="font-size:0.74rem;">{{ act.timestamp }}</div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

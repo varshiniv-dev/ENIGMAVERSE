@@ -1,0 +1,314 @@
+/* ==========================================================================
+   ENIGMAVERSE — TACTILE INDIE-MYSTERY & ARCANE DESK THEME ENGINE
+   Inspired by Unsolved Case, Corkboard Yarn Mysteries & Arcane Tabletops
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --ev-bg-primary: #100e12;
+  --ev-bg-secondary: #1b171e;
+  --ev-bg-elevated: #251f29;
+  --ev-bg-input: #141117;
+  --ev-paper-card: #1f1a22;
+  --ev-ink-border: #09080a;
+  --ev-border: #d4af37;
+  --ev-border-subtle: rgba(244, 239, 230, 0.16);
+  --ev-text-primary: #f6f1e7;
+  --ev-text-muted: #c2b8aa;
+  --ev-accent-gold: #f5b942;
+  --ev-accent-gold-hover: #ffd166;
+  --ev-accent-burgundy: #8b1e2f;
+  --ev-accent-crimson: #d62839;
+  --ev-yarn-color: #d62839;
+  --ev-hard-shadow: 5px 5px 0px #070608;
+  --ev-hard-shadow-hover: 8px 8px 0px #d62839;
+  --ev-nav-bg: rgba(16, 14, 18, 0.96);
+  --ev-desk-pattern: radial-gradient(circle at 20% 20%, rgba(245, 185, 66, 0.08) 0%, transparent 45%),
+                     radial-gradient(circle at 80% 75%, rgba(214, 40, 57, 0.09) 0%, transparent 50%),
+                     repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 48px);
+}
+
+[data-theme="light"] {
+  --ev-bg-primary: #f4f1ea;
+  --ev-bg-secondary: #ffffff;
+  --ev-bg-elevated: #ebe4d5;
+  --ev-bg-input: #ffffff;
+  --ev-paper-card: #fffdf8;
+  --ev-ink-border: #181518;
+  --ev-border: #181518;
+  --ev-border-subtle: rgba(24, 21, 24, 0.18);
+  --ev-text-primary: #141214;
+  --ev-text-muted: #4a4348;
+  --ev-accent-gold: #b83227;
+  --ev-accent-gold-hover: #8f1d14;
+  --ev-accent-burgundy: #181518;
+  --ev-accent-crimson: #c92a2a;
+  --ev-yarn-color: #c92a2a;
+  --ev-hard-shadow: 5px 5px 0px #181518;
+  --ev-hard-shadow-hover: 8px 8px 0px #c92a2a;
+  --ev-nav-bg: rgba(255, 255, 255, 0.97);
+  --ev-desk-pattern: radial-gradient(rgba(24, 21, 24, 0.08) 1px, transparent 1px),
+                     linear-gradient(180deg, #faf8f3 0%, #efe9dc 100%);
+}
+
+html,
+body {
+  background-color: var(--ev-bg-primary) !important;
+  background-image: var(--ev-desk-pattern) !important;
+  background-size: 24px 24px, 100% 100%;
+  color: var(--ev-text-primary) !important;
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ==========================================================================
+   RANSOM-CUTOUT & ARCANE GAME TYPOGRAPHY
+   ========================================================================== */
+h1, .h1, .game-headline {
+  font-family: 'Special Elite', 'Cinzel', Georgia, serif !important;
+  letter-spacing: 0.02em;
+}
+
+h2, .h2, h3, .h3, .arcane-title {
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-weight: 800 !important;
+}
+
+/* Ransom-note paper cutout label (like "Unsolved Case" / "CODE" pins) */
+.ransom-tag {
+  display: inline-block;
+  background: #f7f3e8;
+  color: #141214 !important;
+  font-family: 'Special Elite', monospace;
+  padding: 0.25rem 0.7rem;
+  border: 2px solid #141214;
+  box-shadow: 3px 3px 0px #d62839;
+  transform: rotate(-1.5deg);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+[data-theme="light"] .ransom-tag {
+  background: #141214;
+  color: #fffdf8 !important;
+  border-color: #141214;
+  box-shadow: 3px 3px 0px #c92a2a;
+}
+
+/* ==========================================================================
+   PINNED EVIDENCE CARDS & COMIC-NOIR INK BORDERS
+   ========================================================================== */
+.dossier-card,
+.card {
+  position: relative;
+  background-color: var(--ev-paper-card) !important;
+  color: var(--ev-text-primary) !important;
+  border: 2px solid var(--ev-border) !important;
+  border-radius: 0.55rem !important;
+  box-shadow: var(--ev-hard-shadow) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Top Crimson Push-Pin on Evidence Cards */
+.dossier-card::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff6b6b, #b51727 70%, #4a070e);
+  border: 1.5px solid #121013;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Subtle organic desk tilt on grid cards that snaps crisp on hover */
+.row > [class*="col-"]:nth-child(odd) > .dossier-card:hover {
+  transform: translateY(-4px) rotate(-0.6deg);
+  box-shadow: var(--ev-hard-shadow-hover) !important;
+}
+
+.row > [class*="col-"]:nth-child(even) > .dossier-card:hover {
+  transform: translateY(-4px) rotate(0.6deg);
+  box-shadow: var(--ev-hard-shadow-hover) !important;
+}
+
+/* Glowing Arcane Ritual Ring (for Secret Vault & Featured Hero) */
+.arcane-ring-glow {
+  border: 2px solid var(--ev-accent-gold) !important;
+  box-shadow: 0 0 24px rgba(245, 185, 66, 0.25), inset 0 0 18px rgba(214, 40, 57, 0.16), var(--ev-hard-shadow) !important;
+}
+
+.text-gold {
+  color: var(--ev-accent-gold) !important;
+}
+
+.text-muted-noir,
+.text-muted {
+  color: var(--ev-text-muted) !important;
+}
+
+/* ==========================================================================
+   NAVIGATION & SIDEBAR (INKED BUREAU HEADER)
+   ========================================================================== */
+.navbar,
+.sidebar,
+aside {
+  background-color: var(--ev-nav-bg) !important;
+  border-bottom: 2px solid var(--ev-border) !important;
+  border-right: 2px solid var(--ev-border) !important;
+}
+
+.nav-link {
+  color: var(--ev-text-primary) !important;
+  font-weight: 600;
+  border-radius: 0.4rem;
+  border: 1.5px solid transparent;
+  transition: all 0.16s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--ev-accent-gold) !important;
+  background-color: var(--ev-bg-elevated) !important;
+  border-color: var(--ev-border) !important;
+  transform: translateX(2px);
+}
+
+/* ==========================================================================
+   TACTILE GAME BUTTONS (HARD COMIC PRESS EFFECT)
+   ========================================================================== */
+.btn-gold {
+  background: linear-gradient(135deg, var(--ev-accent-burgundy), var(--ev-accent-crimson)) !important;
+  border: 2px solid var(--ev-ink-border) !important;
+  color: #fffdf8 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em;
+  box-shadow: 3px 3px 0px var(--ev-ink-border);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn-gold:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--ev-accent-gold);
+  color: #ffffff !important;
+}
+
+.btn-gold:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px var(--ev-ink-border);
+}
+
+.btn-outline-gold {
+  border: 2px solid var(--ev-accent-gold) !important;
+  color: var(--ev-accent-gold) !important;
+  background: var(--ev-paper-card) !important;
+  font-weight: 700 !important;
+  box-shadow: 2px 2px 0px var(--ev-ink-border);
+}
+
+.btn-outline-gold:hover {
+  background-color: var(--ev-accent-gold) !important;
+  color: #141214 !important;
+}
+
+[data-theme="light"] .btn-outline-gold:hover {
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .btn-outline-light {
+  border: 2px solid #181518 !important;
+  color: #181518 !important;
+  font-weight: 600;
+}
+
+[data-theme="light"] .btn-outline-light:hover {
+  background-color: #181518 !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   FORMS, MODALS & TABLES
+   ========================================================================== */
+.form-control-noir,
+.form-control,
+.form-select {
+  background-color: var(--ev-bg-input) !important;
+  color: var(--ev-text-primary) !important;
+  border: 2px solid var(--ev-border) !important;
+  border-radius: 0.45rem !important;
+}
+
+.modal-content {
+  background-color: var(--ev-paper-card) !important;
+  color: var(--ev-text-primary) !important;
+  border: 2.5px solid var(--ev-border) !important;
+  box-shadow: 8px 8px 0px #000000 !important;
+}
+
+[data-theme="light"] .modal-content.bg-dark,
+[data-theme="light"] .bg-dark {
+  background-color: var(--ev-bg-elevated) !important;
+  color: var(--ev-text-primary) !important;
+}
+
+[data-theme="light"] .text-light {
+  color: var(--ev-text-primary) !important;
+}
+
+[data-theme="light"] .btn-close-white {
+  filter: none !important;
+}
+
+.table {
+  color: var(--ev-text-primary) !important;
+  border-color: var(--ev-border-subtle) !important;
+}
+
+.table > :not(caption) > * > * {
+  background-color: transparent !important;
+  color: var(--ev-text-primary) !important;
+  border-bottom-color: var(--ev-border-subtle) !important;
+}
+
+/* Theme & Audio Control Pills */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 0.45rem;
+  padding: 0.34rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 2px solid var(--ev-border);
+  background-color: var(--ev-bg-elevated);
+  color: var(--ev-text-primary);
+  box-shadow: 2px 2px 0px var(--ev-ink-border);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.theme-toggle-btn:hover {
+  transform: translate(-1px, -1px);
+  color: var(--ev-accent-gold);
+}
+
+/* Red Yarn SVG Overlay Container */
+#enigma-yarn-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.32;
+}
+
+main, .container, .container-fluid {
+  position: relative;
+  z-index: 2;
+}

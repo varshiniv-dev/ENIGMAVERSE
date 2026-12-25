@@ -1,0 +1,26 @@
+{% extends "admin/_layout.html" %}
+{% block title %}System Settings — ENIGMAVERSE{% endblock %}
+{% block admin_content %}
+<h1 class="h2 fw-bold mb-4">Bureau Security & System Configuration</h1>
+<div class="dossier-card p-4" style="max-width:680px;">
+  <div class="font-mono-code small text-gold mb-2">CRYPTOGRAPHIC & DATABASE PARAMETERS</div>
+  <ul class="list-group list-group-flush small">
+    <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between">
+      <span>Answer Hashing Algorithm</span>
+      <span class="font-mono-code text-gold">PBKDF2-HMAC-SHA256 (100,000 iter + 16B salt)</span>
+    </li>
+    <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between">
+      <span>CSRF & Session Cookie Policy</span>
+      <span class="font-mono-code text-gold">Flask-WTF + HttpOnly + SameSite=Lax</span>
+    </li>
+    <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between">
+      <span>Database Integrity Enforcement</span>
+      <span class="font-mono-code text-gold">SQLite3 PRAGMA foreign_keys = ON</span>
+    </li>
+    <li class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between">
+      <span>Active Seeded Entities</span>
+      <span class="font-mono-code text-gold">{{ stats.total_categories }} Categories · {{ stats.total_achievements }} Badges · {{ stats.total_hints }} Hints</span>
+    </li>
+  </ul>
+</div>
+{% endblock %}

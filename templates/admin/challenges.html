@@ -1,0 +1,72 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Challenge Management — ENIGMAVERSE{% endblock %}
+{% block admin_content %}
+<h1 class="h2 fw-bold mb-4">Challenge & Cipher Archive</h1>
+
+<!-- Create Challenge Form -->
+<div class="dossier-card p-4 mb-4">
+  <h3 class="h5 fw-bold text-gold mb-3">Author New Salted Challenge</h3>
+  <form method="POST" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="create">
+    <div class="col-md-4"><input type="text" name="title" class="form-control form-control-noir" placeholder="Challenge Title" required></div>
+    <div class="col-md-3">
+      <select name="category_id" class="form-select form-select-noir" required>
+        {% for c in categories %}<option value="{{ c.category_id }}">{{ c.category_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="difficulty" class="form-select form-select-noir">
+        <option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="puzzle_type" class="form-select form-select-noir">
+        <option value="riddle">Riddle</option>
+        <option value="caesar_cipher">Caesar Cipher</option>
+        <option value="binary_morse">Binary / Morse</option>
+        <option value="word_scramble">Word Scramble</option>
+      </select>
+    </div>
+    <div class="col-md-6"><input type="text" name="description" class="form-control form-control-noir" placeholder="Briefing description" required></div>
+    <div class="col-md-6"><input type="text" name="clue_text" class="form-control form-control-noir" placeholder="Riddle or Ciphertext payload" required></div>
+    <div class="col-md-4"><input type="text" name="answer" class="form-control form-control-noir" placeholder="Exact Answer (hashed server-side)" required></div>
+    <div class="col-md-4"><input type="text" name="aliases" class="form-control form-control-noir" placeholder="Comma-separated aliases (optional)"></div>
+    <div class="col-md-2"><input type="number" name="base_xp" class="form-control form-control-noir" value="50" min="10"></div>
+    <div class="col-md-2"><input type="number" name="time_limit_sec" class="form-control form-control-noir" value="0" min="0" placeholder="Timer (s)"></div>
+    <div class="col-md-4"><input type="text" name="hint1" class="form-control form-control-noir" placeholder="Hint 1"></div>
+    <div class="col-md-4"><input type="text" name="hint2" class="form-control form-control-noir" placeholder="Hint 2"></div>
+    <div class="col-md-4"><input type="text" name="hint3" class="form-control form-control-noir" placeholder="Hint 3"></div>
+    <div class="col-12"><button type="submit" class="btn btn-gold">Encrypt & Publish Challenge</button></div>
+  </form>
+</div>
+
+<!-- Existing Challenges Table -->
+<div class="dossier-card p-3 table-responsive">
+  <table class="table table-dark table-hover align-middle mb-0 small">
+    <thead>
+      <tr class="font-mono-code text-gold"><th>ID</th><th>TITLE</th><th>CATEGORY</th><th>DIFFICULTY</th><th>XP</th><th>STATUS</th><th>TOGGLE</th></tr>
+    </thead>
+    <tbody>
+      {% for ch in challenges %}
+      <tr>
+        <td>#{{ ch.challenge_id }}</td>
+        <td class="fw-semibold">{{ ch.title }}</td>
+        <td>{{ ch.category_name }}</td>
+        <td><span class="badge badge-{{ ch.difficulty|lower }}">{{ ch.difficulty }}</span></td>
+        <td class="font-mono-code">{{ ch.base_xp }} XP</td>
+        <td><span class="badge {% if ch.is_active %}badge-easy{% else %}bg-secondary{% endif %}">{{ 'Active' if ch.is_active else 'Archived' }}</span></td>
+        <td>
+          <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="toggle_active">
+            <input type="hidden" name="challenge_id" value="{{ ch.challenge_id }}">
+            <button class="btn btn-sm btn-outline-gold">{{ 'Deactivate' if ch.is_active else 'Activate' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

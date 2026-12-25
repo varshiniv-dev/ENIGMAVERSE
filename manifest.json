@@ -1,0 +1,17 @@
+{
+  "name": "ENIGMAVERSE — Mystery Investigation Platform",
+  "short_name": "ENIGMAVERSE",
+  "description": "An Interactive Gamified Platform for Logical Reasoning, Hidden Information Decoding and Mystery Solving.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08090D",
+  "theme_color": "#08090D",
+  "icons": [
+    {
+      "src": "/static/icons/enigmaverse-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

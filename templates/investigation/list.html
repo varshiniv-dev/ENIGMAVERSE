@@ -1,0 +1,28 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Investigation Mode — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <div class="font-mono-code small text-gold">DIVISION I // FORENSIC CASE FILES</div>
+  <h1 class="h2 fw-bold">Active Detective Investigations</h1>
+</div>
+<div class="row g-4">
+  {% for c in cases %}
+  <div class="col-md-6 col-lg-4">
+    <div class="dossier-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="font-mono-code small text-gold">{{ c.case_code }}</span>
+        <span class="badge badge-{{ c.difficulty|lower }}">{{ c.difficulty }}</span>
+      </div>
+      <h3 class="h4 fw-bold">{{ c.title }}</h3>
+      <p class="small text-muted-noir flex-grow-1">{{ c.description }}</p>
+      <div class="font-mono-code small text-muted-noir mb-3">
+        {{ c.suspect_count }} Suspects · {{ c.evidence_count }} Evidence Files · {{ c.base_xp }} XP
+      </div>
+      <a href="{{ url_for('game.play_challenge', challenge_id=c.challenge_id) }}" class="btn {% if c.status == 'completed' %}btn-outline-gold{% else %}btn-gold{% endif %} w-100">
+        {{ 'Case Closed (Review)' if c.status == 'completed' else 'Open Case Board' }}
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

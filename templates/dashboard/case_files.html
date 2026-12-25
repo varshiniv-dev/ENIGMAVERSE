@@ -1,0 +1,45 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}My Case Files — ENIGMAVERSE{% endblock %}
+{% block content %}
+<h1 class="h2 fw-bold mb-4">My Case Files & Mission Archive</h1>
+<div class="dossier-card p-3 table-responsive">
+  <table class="table table-dark table-hover align-middle mb-0">
+    <thead>
+      <tr class="font-mono-code small text-gold">
+        <th>FILE TITLE</th>
+        <th>DIVISION</th>
+        <th>STATUS</th>
+        <th>HINTS</th>
+        <th>ATTEMPTS</th>
+        <th>XP EARNED</th>
+        <th>ACTION</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td class="fw-semibold">{{ r.title }}</td>
+        <td class="small text-muted-noir">{{ r.category_name }}</td>
+        <td>
+          {% if r.status == 'completed' %}
+            <span class="badge badge-easy">SOLVED</span>
+          {% else %}
+            <span class="badge badge-medium">ACTIVE</span>
+          {% endif %}
+        </td>
+        <td class="font-mono-code">{{ r.hints_used }}/3</td>
+        <td class="font-mono-code">{{ r.attempts }}</td>
+        <td class="font-mono-code text-gold">{{ r.score_awarded }} XP</td>
+        <td>
+          <a href="{{ url_for('game.play_challenge', challenge_id=r.challenge_id) }}" class="btn btn-sm btn-outline-gold">
+            {{ 'Review File' if r.status == 'completed' else 'Resume' }}
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center text-muted-noir py-4">No case files opened yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

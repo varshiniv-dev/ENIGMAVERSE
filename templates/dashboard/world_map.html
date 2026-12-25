@@ -1,0 +1,75 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Investigation World Map — ENIGMAVERSE{% endblock %}
+
+{% block extra_css %}
+<style>
+  .world-sector-card {
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .world-sector-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--ev-accent-gold) !important;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <div class="font-mono-code small text-gold">BUREAU TACTICAL ATLAS &bull; 7 SECTORS</div>
+    <h1 class="h2 fw-bold mb-0">ENIGMAVERSE World Map</h1>
+  </div>
+  <a href="{{ url_for('main.learning_journey') }}" class="btn btn-sm btn-outline-gold">
+    <i class="bi bi-graph-up-arrow me-1"></i>My Learning Journey
+  </a>
+</div>
+
+{% include "components/character_guide.html" %}
+
+<div class="row g-3">
+  {% for loc in locations %}
+  <div class="col-md-6 col-lg-4">
+    <div class="dossier-card world-sector-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="font-mono-code small text-gold">{{ loc.code }}</span>
+        {% if loc.percent == 100 and loc.total > 0 %}
+          <span class="badge bg-success font-mono-code"><i class="bi bi-check-circle-fill me-1"></i>100% CLEARED</span>
+        {% else %}
+          <span class="badge bg-dark border border-secondary font-mono-code">{{ loc.completed }}/{{ loc.total }}</span>
+        {% endif %}
+      </div>
+
+      <div class="d-flex align-items-center gap-3 my-2">
+        <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
+             style="width: 48px; height: 48px; background: rgba(212, 175, 55, 0.14); border: 1px solid var(--ev-border);">
+          <i class="bi {{ loc.icon }} fs-4 text-gold"></i>
+        </div>
+        <div>
+          <h3 class="h5 fw-bold mb-0">{{ loc.title }}</h3>
+          <div class="small text-muted-noir">Guide: {{ loc.guide }}</div>
+        </div>
+      </div>
+
+      <p class="small text-muted-noir flex-grow-1 mt-2">{{ loc.description }}</p>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small font-mono-code mb-1">
+          <span class="text-muted-noir">Sector Mastery</span>
+          <span class="text-gold">{{ loc.percent }}%</span>
+        </div>
+        <div class="progress" style="height: 6px; background: rgba(255,255,255,0.08);">
+          <div class="progress-bar bg-warning" role="progressbar" style="width: {{ loc.percent }}%;"
+               aria-valuenow="{{ loc.percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+      </div>
+
+      <a href="{{ url_for(loc.endpoint) }}" class="btn btn-sm btn-gold w-100">
+        Enter {{ loc.title }} &rarr;
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

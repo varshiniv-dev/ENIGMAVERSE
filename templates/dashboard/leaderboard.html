@@ -1,0 +1,33 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Leaderboard — ENIGMAVERSE{% endblock %}
+{% block content %}
+<h1 class="h2 fw-bold mb-4">Global Bureau Leaderboard</h1>
+<div class="dossier-card p-3 table-responsive">
+  <table class="table table-dark table-hover align-middle mb-0">
+    <thead>
+      <tr class="font-mono-code small text-gold">
+        <th>RANK</th>
+        <th>OPERATIVE</th>
+        <th>TITLE</th>
+        <th>LEVEL</th>
+        <th>CASES SOLVED</th>
+        <th>BADGES</th>
+        <th>TOTAL XP</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rankings %}
+      <tr {% if current_user and row.username == current_user.username %}class="table-active"{% endif %}>
+        <td class="font-mono-code fw-bold text-gold">#{{ row.rank }}</td>
+        <td class="fw-semibold">{{ row.username }}</td>
+        <td class="small text-muted-noir">{{ row.rank_title }}</td>
+        <td class="font-mono-code">LVL {{ row.level }}</td>
+        <td class="font-mono-code">{{ row.solved_count }}</td>
+        <td class="font-mono-code">{{ row.badge_count }}</td>
+        <td class="font-mono-code text-gold fw-bold">{{ row.total_xp }} XP</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

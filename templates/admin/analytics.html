@@ -1,0 +1,41 @@
+<!-- templates/admin/analytics.html -->
+{% extends "admin/_layout.html" %}
+{% block admin_content %}
+<h1 class="h2 fw-bold mb-4">Live SQLite Performance Analytics</h1>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="dossier-card p-4">
+      <h3 class="h5 fw-bold mb-3">Attempts vs. Solves by Difficulty</h3>
+      <canvas id="diffChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="dossier-card p-4">
+      <h3 class="h5 fw-bold mb-3">Activity by Division</h3>
+      <canvas id="catChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const diffData = {{ by_difficulty|tojson }};
+new Chart(document.getElementById("diffChart"), {
+  type: "bar",
+  data: {
+    labels: diffData.map(d => d.difficulty),
+    datasets: [
+      { label: "Total Attempts", data: diffData.map(d => d.attempts), backgroundColor: "#591E32" },
+      { label: "Verified Solves", data: diffData.map(d => d.solves || 0), backgroundColor: "#D6B46A" }
+    ]
+  }
+});
+const catData = {{ by_category|tojson }};
+new Chart(document.getElementById("catChart"), {
+  type: "doughnut",
+  data: {
+    labels: catData.map(c => c.category_name),
+    datasets: [{ data: catData.map(c => c.challenge_count), backgroundColor: ["#D6B46A", "#B83C4B", "#591E32"] }]
+  }
+});
+</script>
+{% endblock %}

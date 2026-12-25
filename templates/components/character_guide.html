@@ -1,0 +1,26 @@
+{% if guide %}
+<div class="dossier-card p-3 mb-4 d-flex align-items-start gap-3 character-guide-box" style="border-left: 4px solid {{ guide.accent }} !important;">
+  <div class="flex-shrink-0 rounded-circle d-flex align-items-center justify-content-center"
+       style="width: 52px; height: 52px; background: rgba(212, 175, 55, 0.12); border: 1.5px solid {{ guide.accent }};">
+    {% if guide.id == 'nyx' %}
+      <i class="bi bi-incognito fs-4" style="color: {{ guide.accent }};"></i>
+    {% elif guide.id == 'cipher' %}
+      <i class="bi bi-key-fill fs-4" style="color: {{ guide.accent }};"></i>
+    {% elif guide.id == 'raven' %}
+      <i class="bi bi-eyeglasses fs-4" style="color: {{ guide.accent }};"></i>
+    {% elif guide.id == 'byte' %}
+      <i class="bi bi-cpu-fill fs-4" style="color: {{ guide.accent }};"></i>
+    {% else %}
+      <i class="bi bi-book-half fs-4" style="color: {{ guide.accent }};"></i>
+    {% endif %}
+  </div>
+  <div class="flex-grow-1">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+      <strong class="small" style="color: {{ guide.accent }};">{{ guide.name }}</strong>
+      <span class="badge bg-dark border border-secondary font-mono-code" style="font-size: 0.68rem;">{{ guide.badge }}</span>
+      <span class="small text-muted-noir">&mdash; {{ guide.role }}</span>
+    </div>
+    <p class="small mb-0 fst-italic" data-typing-text="{{ guide.dialogue }}">{{ guide.dialogue }}</p>
+  </div>
+</div>
+{% endif %}

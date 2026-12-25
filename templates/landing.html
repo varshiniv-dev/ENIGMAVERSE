@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block body %}
+<!-- Full-Screen Cinematic Entrance -->
+<section id="cinematicIntro" class="cinematic-intro" aria-label="Cinematic Entrance">
+  <div class="scanline-bar"></div>
+  <div class="position-absolute top-0 end-0 p-3 d-flex gap-2">
+    <button type="button" class="btn btn-sm btn-outline-gold js-sound-toggle"></button>
+    <button type="button" id="skipIntroBtn" class="btn btn-sm btn-outline-light">Skip Intro</button>
+  </div>
+
+  <div class="intro-crest">
+    <i class="bi bi-eye text-gold fs-1"></i>
+  </div>
+  <div id="introTypewriter" class="font-mono-code small text-gold mb-3" style="min-height:1.4rem;"></div>
+  <h1 class="intro-title mb-3">ENIGMAVERSE</h1>
+  <p class="lead text-muted-noir mb-4 fst-italic">"Every clue has a secret. Every secret has a story."</p>
+  <button type="button" id="enterUniverseBtn" class="btn btn-gold btn-lg px-5 py-3">
+    ENTER THE ENIGMAVERSE
+  </button>
+</section>
+
+<!-- Top Navbar -->
+<nav class="navbar navbar-expand-lg border-bottom border-secondary py-3" style="background:rgba(8,9,13,0.92);">
+  <div class="container">
+    <a class="navbar-brand font-serif-noir fw-bold fs-4 text-gold" href="{{ url_for('main.landing') }}">
+      <i class="bi bi-shield-shaded me-2"></i>ENIGMAVERSE
+    </a>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-sm btn-outline-gold js-sound-toggle d-none d-sm-inline-block"></button>
+      {% if current_user %}
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-gold btn-sm px-3">Enter Headquarters</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3">Agent Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-gold btn-sm px-3">Enlist</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- A. HERO SECTION -->
+ <span class="ransom-tag mb-3">CASE FILE #000 &bull; CLASSIFIED BUREAU ACCESS</span>
+<header class="py-5 border-bottom border-secondary" style="background: radial-gradient(circle at 50% 20%, rgba(89,30,50,0.28), transparent 70%);">
+  <div class="container py-5 text-center">
+    <span class="badge badge-medium font-mono-code mb-3 px-3 py-2">CLASSIFIED INTELLIGENCE ARCHIVE</span>
+    <h1 class="display-4 fw-bold mb-3">THE TRUTH IS HIDDEN. THE INVESTIGATION BEGINS.</h1>
+    <p class="lead text-muted-noir mx-auto mb-4" style="max-width:680px;">
+      Enter a world of secrets, evidence, encrypted messages and unsolved mysteries.
+    </p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{{ url_for('auth.register') if not current_user else url_for('main.dashboard') }}" class="btn btn-gold btn-lg px-4">
+        Start Investigating
+      </a>
+      <a href="#universe-story" class="btn btn-outline-gold btn-lg px-4">
+        Explore the Universe
+      </a>
+    </div>
+    <div class="row justify-content-center mt-5 g-3 font-mono-code">
+      <div class="col-4 col-md-2">
+        <div class="h3 text-gold mb-0">{{ stats.cases }}</div>
+        <div class="small text-muted-noir">ACTIVE FILES</div>
+      </div>
+      <div class="col-4 col-md-2">
+        <div class="h3 text-gold mb-0">{{ stats.agents }}</div>
+        <div class="small text-muted-noir">OPERATIVES</div>
+      </div>
+      <div class="col-4 col-md-2">
+        <div class="h3 text-gold mb-0">{{ stats.solved }}</div>
+        <div class="small text-muted-noir">CASES SOLVED</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- B. THE ENIGMAVERSE STORY -->
+<section id="universe-story" class="py-5 border-bottom border-secondary">
+  <div class="container py-3">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <div class="font-mono-code text-gold small mb-2">01 // DOSSIER ORIGIN</div>
+        <h2 class="display-6 fw-bold mb-3">Welcome to the Underground Bureau of Deductive Intelligence</h2>
+        <p class="text-muted-noir">
+          Behind locked archives and encrypted frequencies lies <strong>EnigmaVerse</strong>—a covert training ground where recruits prove their mastery over forensic deduction, classical cryptography, acoustic telemetry, and spatial logic.
+        </p>
+        <p class="text-muted-noir mb-0">
+          Every dossier is authenticated server-side. No guesswork survives cross-examination—only evidence, rigor, and logic unlock the inner vaults.
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <div class="dossier-card p-4 font-mono-code small">
+          <div class="text-gold mb-2">> SYSTEM_STATUS: OPERATIONAL</div>
+          <div class="text-muted-noir mb-1">> PROTOCOL: ZERO-EXPOSURE SERVER VALIDATION</div>
+          <div class="text-muted-noir mb-1">> ACTIVE DIVISIONS: DETECTIVE CASES | 16 CIPHER ENGINES | ESCAPE VAULTS</div>
+          <div class="text-crimson">> CLEARANCE: OPEN FOR RECRUITMENT</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- C. GAME CATEGORIES -->
+<section class="py-5 border-bottom border-secondary">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="font-mono-code text-gold small">02 // OPERATIONAL DIVISIONS</div>
+      <h2 class="display-6 fw-bold">Two Primary Game Categories</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="dossier-card h-100 p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge badge-hard font-mono-code">CATEGORY I</span>
+            <i class="bi bi-search text-gold fs-3"></i>
+          </div>
+          <h3 class="h3 fw-bold">Investigation Mode</h3>
+          <p class="text-muted-noir flex-grow-1">
+            Examine RFID access logs, CCTV timestamps, witness statements, and alibi contradictions on an interactive Evidence Board to identify the culprit and prove your case.
+          </p>
+          <a href="{{ url_for('game.investigations') }}" class="btn btn-outline-gold mt-3">Enter Investigation Division</a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="dossier-card h-100 p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge badge-medium font-mono-code">CATEGORY II</span>
+            <i class="bi bi-cpu text-gold fs-3"></i>
+          </div>
+          <h3 class="h3 fw-bold">Puzzle Dimension</h3>
+          <p class="text-muted-noir flex-grow-1">
+            Master 16 distinct challenge engines including Caesar Cipher wheels, forensic image contrast labs, binary & Morse telemetry, logic grids, and multi-stage Escape Vaults.
+          </p>
+          <a href="{{ url_for('game.puzzles') }}" class="btn btn-outline-gold mt-3">Enter Puzzle Dimension</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- D. HOW IT WORKS -->
+<section class="py-5 border-bottom border-secondary" style="background:var(--bg-secondary);">
+  <div class="container">
+    <div class="text-center mb-4">
+      <div class="font-mono-code text-gold small">03 // FIELD PROTOCOL</div>
+      <h2 class="display-6 fw-bold">How It Works</h2>
+    </div>
+    <div class="row g-3">
+      {% set steps = [
+        ("01", "Enter a Mission", "Select an active detective dossier or cryptographic challenge."),
+        ("02", "Examine Clues", "Inspect documents, audio beacons, maps, and forensic negatives."),
+        ("03", "Investigate Evidence", "Pin key records and cross-check suspect timelines."),
+        ("04", "Decode Secrets", "Use interactive wheels, lenses, and logic grids."),
+        ("05", "Submit Solution", "Server-side cryptographic validation verifies your deduction."),
+        ("06", "Earn XP & Advance", "Level up your rank, unlock badges, and unseal Secret Vaults.")
+      ] %}
+      {% for num, title, desc in steps %}
+      <div class="col-md-4 col-lg-2">
+        <div class="dossier-card p-3 h-100">
+          <div class="font-mono-code text-gold fw-bold mb-1">{{ num }}</div>
+          <h4 class="h6 fw-bold">{{ title }}</h4>
+          <p class="small text-muted-noir mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- E. FEATURE SHOWCASE -->
+<section class="py-5 border-bottom border-secondary">
+  <div class="container">
+    <div class="text-center mb-4">
+      <div class="font-mono-code text-gold small">04 // BUREAU CAPABILITIES</div>
+      <h2 class="display-6 fw-bold">Feature Showcase</h2>
+    </div>
+    <div class="row g-4">
+      {% set feats = [
+        ("bi-folder-check", "Detective Investigations", "Multi-document crime reconstruction with draggable evidence boards."),
+        ("bi-key", "Hidden-Message Decoding", "Caesar shifts, acrostics, binary dumps, Morse signals, and symbol tablets."),
+        ("bi-eye", "Interactive Image Mysteries", "Forensic brightness, contrast, invert, and zoom inspection tools."),
+        ("bi-safe2", "Secret Vaults", "4-stage sequential escape rooms culminating in master vault codes."),
+        ("bi-lightbulb", "Progressive Hints", "Three-tier server-metered intelligence hints with transparent XP trade-offs."),
+        ("bi-award", "Achievements & Ranks", "Automated badge unlocks and live database-driven investigator leaderboards.")
+      ] %}
+      {% for icon, title, desc in feats %}
+      <div class="col-md-6 col-lg-4">
+        <div class="dossier-card p-4 h-100">
+          <i class="bi {{ icon }} text-gold fs-3 mb-2 d-block"></i>
+          <h4 class="h5 fw-bold">{{ title }}</h4>
+          <p class="small text-muted-noir mb-0">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- F. FINAL CALL TO ACTION -->
+<section class="py-5 text-center" style="background: radial-gradient(circle at center, rgba(89,30,50,0.32), transparent 75%);">
+  <div class="container py-4">
+    <h2 class="display-5 fw-bold mb-3">THE NEXT SECRET IS WAITING.</h2>
+    <p class="text-muted-noir mb-4">Create your encrypted investigator profile and begin your first case today.</p>
+    <a href="{{ url_for('auth.register') if not current_user else url_for('main.dashboard') }}" class="btn btn-gold btn-lg px-5">
+      JOIN THE INVESTIGATION
+    </a>
+  </div>
+</section>
+
+<!-- G. FOOTER -->
+<footer class="py-4 border-top border-secondary text-muted-noir small" style="background:var(--bg-secondary);">
+  <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+    <div><strong class="text-gold font-serif-noir">ENIGMAVERSE</strong> — Interactive Mystery Investigation & Puzzle Platform</div>
+    <div>Built with Flask, SQLite3 & Bootstrap 5 · CSE Mini-Project © 2026</div>
+  </div>
+</footer>
+{% endblock %}

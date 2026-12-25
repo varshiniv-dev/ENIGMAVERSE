@@ -1,0 +1,78 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Investigator Profile — ENIGMAVERSE{% endblock %}
+{% block content %}
+<h1 class="h2 fw-bold mb-4">Investigator Dossier</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="dossier-card p-4">
+      <div class="font-mono-code small text-gold mb-1">ID #EV-{{ "%04d"|format(current_user.user_id) }}</div>
+      <h2 class="h4 fw-bold">{{ current_user.full_name }} (@{{ current_user.username }})</h2>
+      <p class="small text-muted-noir mb-3">Registered: {{ current_user.created_at }} · Role: {{ current_user.role|upper }}</p>
+      <div class="row text-center g-2 mb-4 font-mono-code">
+        <div class="col-3 p-2 bg-dark rounded"><div class="h5 text-gold mb-0">{{ level_info.level }}</div><small>LEVEL</small></div>
+        <div class="col-3 p-2 bg-dark rounded"><div class="h5 text-gold mb-0">{{ solved_cases }}</div><small>CASES</small></div>
+        <div class="col-3 p-2 bg-dark rounded"><div class="h5 text-gold mb-0">{{ solved_puzzles }}</div><small>PUZZLES</small></div>
+        <div class="col-3 p-2 bg-dark rounded"><div class="h5 text-gold mb-0">{{ reflections|length }}</div><small>DEBRIEFS</small></div>
+      </div>
+
+      <form method="POST" class="mb-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="update_profile">
+        <label class="form-label small font-mono-code">UPDATE DISPLAY FULL NAME</label>
+        <div class="input-group">
+          <input type="text" name="full_name" class="form-control form-control-noir" value="{{ current_user.full_name }}" required>
+          <button type="submit" class="btn btn-gold">Save</button>
+        </div>
+      </form>
+
+      <hr class="border-secondary">
+      <form method="POST" onsubmit="return confirm('Permanently purge your investigator dossier and all XP?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="delete_account">
+        <div class="small text-danger fw-semibold mb-2">Danger Zone — Purge Account</div>
+        <div class="input-group">
+          <input type="password" name="confirm_password" class="form-control form-control-noir" placeholder="Confirm password to delete" required>
+          <button type="submit" class="btn btn-outline-danger">Delete Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Learning Reflection Archive Summary -->
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h5 fw-bold mb-0"><i class="bi bi-journal-check text-gold me-2"></i>Learning Reflection Archive</h3>
+        <a href="{{ url_for('main.reflections_archive') }}" class="btn btn-sm btn-outline-gold">Open Archive</a>
+      </div>
+
+      {% if pending_reflections %}
+      <div class="alert alert-warning py-2 small mb-3">
+        You have <strong>{{ pending_reflections|length }}</strong> completed case(s) awaiting a reflection debrief.
+        <a href="{{ url_for('main.reflections_archive') }}" class="alert-link">Complete now &rarr;</a>
+      </div>
+      {% endif %}
+
+      {% if reflections %}
+        <div class="list-group list-group-flush flex-grow-1">
+          {% for r in reflections[:4] %}
+          <div class="list-group-item bg-transparent text-light border-secondary px-0">
+            <div class="d-flex justify-content-between small">
+              <strong class="text-gold">{{ r.challenge_title or 'Case #' ~ r.challenge_id }}</strong>
+              <span class="font-mono-code text-muted-noir">Diff: {{ r.difficulty_rating }}/5 &bull; {{ r.enjoyment_rating }}&#9733;</span>
+            </div>
+            <div class="small text-muted-noir text-truncate mt-1">{{ r.what_learned }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="small text-muted-noir flex-grow-1">No learning reflections logged yet. Solve any investigation or puzzle to record your thoughts.</p>
+      {% endif %}
+
+      <a href="{{ url_for('main.reflections_archive') }}" class="btn btn-gold w-100 mt-3">
+        Manage &amp; Edit All Reflections ({{ reflections|length }})
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

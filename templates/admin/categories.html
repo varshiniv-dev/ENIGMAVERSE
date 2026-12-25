@@ -1,0 +1,16 @@
+<!-- templates/admin/categories.html -->
+{% extends "admin/_layout.html" %}
+{% block admin_content %}
+<h1 class="h2 fw-bold mb-4">Operational Categories</h1>
+<div class="row g-3">
+  {% for c in categories %}
+  <div class="col-md-4">
+    <div class="dossier-card p-4 h-100">
+      <div class="font-mono-code text-gold small">{{ c.challenge_count }} CHALLENGES</div>
+      <h3 class="h5 fw-bold">{{ c.category_name }}</h3>
+      <p class="small text-muted-noir mb-0">{{ c.description }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

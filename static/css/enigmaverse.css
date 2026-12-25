@@ -1,0 +1,329 @@
+:root {
+  --bg-obsidian: #08090D;
+  --bg-secondary: #10131A;
+  --bg-card: #171B24;
+  --bg-card-elevated: #1E2430;
+  --burgundy: #591E32;
+  --crimson: #B83C4B;
+  --crimson-glow: rgba(184, 60, 75, 0.35);
+  --gold: #D6B46A;
+  --gold-dim: rgba(214, 180, 106, 0.22);
+  --text-primary: #F3F0EA;
+  --text-muted: #999BA5;
+  --border-subtle: rgba(214, 180, 106, 0.16);
+  --font-serif: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'DM Mono', Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--bg-obsidian);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, .font-serif-noir {
+  font-family: var(--font-serif);
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+}
+
+.text-gold { color: var(--gold) !important; }
+.text-crimson { color: var(--crimson) !important; }
+.text-muted-noir { color: var(--text-muted) !important; }
+
+/* Film Grain Overlay */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.035;
+  background-image: radial-gradient(rgba(243, 240, 234, 0.45) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+/* Cinematic Entrance Overlay */
+.cinematic-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at center, #141722 0%, #050608 85%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  transition: opacity 0.85s ease, visibility 0.85s ease;
+}
+
+.cinematic-intro.hidden-intro {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.scanline-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.35;
+  animation: scanDown 6s linear infinite;
+}
+
+@keyframes scanDown {
+  0% { transform: translateY(0vh); }
+  100% { transform: translateY(100vh); }
+}
+
+.intro-crest {
+  width: 84px;
+  height: 84px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 0 35px rgba(214, 180, 106, 0.2);
+  animation: slowPulse 4s ease-in-out infinite;
+}
+
+@keyframes slowPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(214, 180, 106, 0.18); }
+  50% { transform: scale(1.04); box-shadow: 0 0 42px rgba(214, 180, 106, 0.35); }
+}
+
+.intro-title {
+  font-size: clamp(2.4rem, 6vw, 4.75rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--text-primary);
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.85);
+}
+
+/* Cards & Dossier Surfaces */
+.dossier-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.dossier-card:hover {
+  border-color: rgba(214, 180, 106, 0.42);
+}
+
+.dossier-header {
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.9rem 1.25rem;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+/* Noir Buttons */
+.btn-gold {
+  background: linear-gradient(135deg, #D6B46A 0%, #B89347 100%);
+  color: #08090D;
+  font-weight: 600;
+  border: none;
+  letter-spacing: 0.04em;
+  transition: all 0.2s ease;
+}
+
+.btn-gold:hover {
+  background: linear-gradient(135deg, #E4C57E 0%, #C59F52 100%);
+  color: #08090D;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(214, 180, 106, 0.3);
+}
+
+.btn-crimson {
+  background-color: var(--crimson);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-weight: 500;
+}
+
+.btn-crimson:hover {
+  background-color: #9D2F3D;
+  color: var(--text-primary);
+}
+
+.btn-outline-gold {
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  background: transparent;
+}
+
+.btn-outline-gold:hover {
+  background-color: rgba(214, 180, 106, 0.14);
+  color: var(--gold);
+}
+
+/* Difficulty Badges */
+.badge-easy { background-color: rgba(46, 160, 67, 0.18); color: #56D364; border: 1px solid rgba(86, 211, 100, 0.35); }
+.badge-medium { background-color: rgba(214, 180, 106, 0.18); color: var(--gold); border: 1px solid rgba(214, 180, 106, 0.4); }
+.badge-hard { background-color: rgba(184, 60, 75, 0.22); color: #FF7B89; border: 1px solid rgba(184, 60, 75, 0.45); }
+
+/* Headquarters Sidebar Layout */
+.hq-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+.hq-sidebar {
+  width: 265px;
+  background-color: var(--bg-secondary);
+  border-right: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hq-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.15rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  font-size: 0.94rem;
+  transition: all 0.18s ease;
+}
+
+.hq-nav-link:hover, .hq-nav-link.active {
+  color: var(--text-primary);
+  background-color: rgba(214, 180, 106, 0.08);
+  border-left-color: var(--gold);
+}
+
+.hq-main {
+  flex: 1;
+  padding: 1.75rem;
+  max-width: 100%;
+}
+
+/* Forms & Dark Inputs */
+.form-control-noir, .form-select-noir {
+  background-color: var(--bg-secondary);
+  border: 1px solid rgba(214, 180, 106, 0.25);
+  color: var(--text-primary);
+}
+
+.form-control-noir:focus, .form-select-noir:focus {
+  background-color: var(--bg-secondary);
+  border-color: var(--gold);
+  color: var(--text-primary);
+  box-shadow: 0 0 0 0.2rem rgba(214, 180, 106, 0.18);
+}
+
+/* Interactive Puzzle Elements */
+.evidence-card-draggable {
+  cursor: grab;
+  background: var(--bg-secondary);
+  border: 1px solid rgba(214, 180, 106, 0.24);
+  border-radius: 6px;
+  padding: 0.9rem;
+}
+
+.evidence-card-draggable:active {
+  cursor: grabbing;
+}
+
+.pin-dropzone {
+  min-height: 150px;
+  border: 2px dashed rgba(214, 180, 106, 0.35);
+  border-radius: 8px;
+  background-color: rgba(16, 19, 26, 0.65);
+  padding: 1rem;
+}
+
+.timeline-slot {
+  background-color: var(--bg-secondary);
+  border: 1px solid rgba(214, 180, 106, 0.28);
+  padding: 0.85rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 0.6rem;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.logic-cell {
+  width: 64px;
+  height: 44px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+
+.logic-cell[data-state="yes"] {
+  background: rgba(46, 160, 67, 0.25);
+  color: #56D364;
+  border-color: #56D364;
+}
+
+.logic-cell[data-state="no"] {
+  background: rgba(184, 60, 75, 0.22);
+  color: #FF7B89;
+  border-color: #B83C4B;
+}
+
+/* Vault Lock Rings */
+.vault-dial-box {
+  background: radial-gradient(circle, #1E2430 0%, #0E1117 100%);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 0 45px rgba(214, 180, 106, 0.14);
+}
+
+.vault-unsealed-glow {
+  animation: vaultOpenPulse 1.4s ease forwards;
+}
+
+@keyframes vaultOpenPulse {
+  0% { transform: scale(0.98); box-shadow: 0 0 10px var(--gold); }
+  50% { transform: scale(1.02); box-shadow: 0 0 65px rgba(214, 180, 106, 0.65); }
+  100% { transform: scale(1); box-shadow: 0 0 30px rgba(86, 211, 100, 0.45); border-color: #56D364; }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .hq-sidebar {
+    display: none;
+  }
+  .hq-main {
+    padding: 1rem;
+  }
+}

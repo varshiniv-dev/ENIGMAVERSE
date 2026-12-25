@@ -1,0 +1,183 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}My Learning Journey — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <div class="font-mono-code small text-gold">INVESTIGATOR TELEMETRY &amp; ANALYTICS</div>
+    <h1 class="h2 fw-bold mb-0">My Learning Journey</h1>
+  </div>
+  <span class="badge bg-dark border border-warning text-gold font-mono-code px-3 py-2">
+    LVL {{ analytics.level }} &bull; {{ analytics.rank_title|upper }}
+  </span>
+</div>
+
+{% include "components/character_guide.html" %}
+
+<!-- Top KPI Strip -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="dossier-card p-3">
+      <div class="small text-muted-noir font-mono-code">PUZZLES &amp; CASES</div>
+      <div class="h3 fw-bold text-gold mb-0">{{ analytics.puzzles_completed }}</div>
+      <div class="small text-muted-noir">Completed</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="dossier-card p-3">
+      <div class="small text-muted-noir font-mono-code">CODE LAB TRIALS</div>
+      <div class="h3 fw-bold text-gold mb-0">{{ analytics.prog_completed }}</div>
+      <div class="small text-muted-noir">Python Modules Solved</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="dossier-card p-3">
+      <div class="small text-muted-noir font-mono-code">ATTEMPT PRECISION</div>
+      <div class="h3 fw-bold text-gold mb-0">
+        {{ analytics.successful_attempts }}/{{ analytics.total_attempts }}
+      </div>
+      <div class="small text-muted-noir">Solved vs. Total Attempts</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="dossier-card p-3">
+      <div class="small text-muted-noir font-mono-code">REFLECTION AVERAGES</div>
+      <div class="h3 fw-bold text-gold mb-0">
+        {{ analytics.avg_difficulty }}/5 &bull; {{ analytics.avg_enjoyment }}&#9733;
+      </div>
+      <div class="small text-muted-noir">Difficulty &bull; Enjoyment</div>
+    </div>
+  </div>
+</div>
+
+{% if analytics.total_completed == 0 and analytics.total_attempts == 0 %}
+<div class="dossier-card p-5 text-center mb-4">
+  <i class="bi bi-compass fs-1 text-gold mb-2 d-block"></i>
+  <h3 class="h5 fw-bold">Your Investigation Ledger Awaits Its First Entry</h3>
+  <p class="small text-muted-noir mb-3">
+    Solve your first case, cipher puzzle, or Python Code Lab trial to unlock live Chart.js telemetry across your learning journey.
+  </p>
+  <a href="{{ url_for('main.world_map') }}" class="btn btn-sm btn-gold">Explore the World Map</a>
+</div>
+{% else %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="dossier-card p-4 h-100">
+      <div class="font-mono-code small text-gold mb-2">WEEKLY SOLVE ACTIVITY (LAST 7 DAYS)</div>
+      <canvas id="weeklyActivityChart" height="140"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="dossier-card p-4 h-100">
+      <div class="font-mono-code small text-gold mb-2">COMPLETED TOPICS &amp; DIMENSIONS</div>
+      <canvas id="topicBreakdownChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100">
+      <div class="font-mono-code small text-gold mb-3">COMPLETED PYTHON CODE LAB TOPICS</div>
+      {% if analytics.prog_topics %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr class="small text-muted-noir">
+                <th>Topic</th>
+                <th>Trial</th>
+                <th>XP</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pt in analytics.prog_topics %}
+              <tr>
+                <td class="small font-mono-code">{{ pt.topic }}</td>
+                <td class="small">{{ pt.title }}</td>
+                <td class="small text-gold font-mono-code">+{{ pt.score_awarded }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="small text-muted-noir mb-0">No Python Code Lab modules completed yet. <a href="{{ url_for('game.programming_list') }}" class="text-gold">Enter Code Lab &rarr;</a></p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="font-mono-code small text-gold">RECENT LEARNING REFLECTIONS</span>
+        <a href="{{ url_for('main.reflections_archive') }}" class="small text-gold">View All &rarr;</a>
+      </div>
+      {% if analytics.recent_reflections %}
+        {% for ref in analytics.recent_reflections %}
+        <div class="p-2 mb-2 rounded border border-secondary">
+          <div class="d-flex justify-content-between small">
+            <strong>{{ ref.challenge_title }}</strong>
+            <span class="text-gold font-mono-code">Diff {{ ref.difficulty_rating }}/5 &bull; {{ ref.enjoyment_rating }}&#9733;</span>
+          </div>
+          <div class="small text-muted-noir mt-1">{{ ref.what_learned[:120] }}{% if ref.what_learned|length > 120 %}...{% endif %}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="small text-muted-noir mb-0">No reflections recorded yet. Complete a challenge or coding trial to log your takeaways.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const WEEKLY_LABELS = {{ analytics.weekly_labels|tojson }};
+const WEEKLY_VALUES = {{ analytics.weekly_values|tojson }};
+const TOPIC_LABELS = {{ analytics.topic_labels|tojson }};
+const TOPIC_COUNTS = {{ analytics.topic_counts|tojson }};
+
+if (document.getElementById("weeklyActivityChart")) {
+  new Chart(document.getElementById("weeklyActivityChart"), {
+    type: "bar",
+    data: {
+      labels: WEEKLY_LABELS,
+      datasets: [{
+        label: "Solved Trials",
+        data: WEEKLY_VALUES,
+        backgroundColor: "rgba(212, 175, 55, 0.72)",
+        borderColor: "#d4af37",
+        borderWidth: 1,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+      }
+    }
+  });
+}
+
+if (document.getElementById("topicBreakdownChart") && TOPIC_LABELS.length > 0) {
+  new Chart(document.getElementById("topicBreakdownChart"), {
+    type: "doughnut",
+    data: {
+      labels: TOPIC_LABELS,
+      datasets: [{
+        data: TOPIC_COUNTS,
+        backgroundColor: ["#6b1d2f", "#d4af37", "#38bdf8", "#9e2a3b", "#10b981"],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "bottom" } }
+    }
+  });
+}
+</script>
+{% endblock %}

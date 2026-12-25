@@ -1,0 +1,36 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Puzzle Dimension — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+  <div>
+    <div class="font-mono-code small text-gold">DIVISION II // 16 INTERACTIVE MECHANICS</div>
+    <h1 class="h2 fw-bold mb-0">Puzzle Dimension</h1>
+  </div>
+  <form method="GET" class="d-flex gap-2">
+    <select name="difficulty" class="form-select form-select-sm form-select-noir" onchange="this.form.submit()">
+      <option value="">All Difficulties</option>
+      <option value="Easy" {% if difficulty_filter == 'Easy' %}selected{% endif %}>Easy (50 XP)</option>
+      <option value="Medium" {% if difficulty_filter == 'Medium' %}selected{% endif %}>Medium (100 XP)</option>
+      <option value="Hard" {% if difficulty_filter == 'Hard' %}selected{% endif %}>Hard (200 XP)</option>
+    </select>
+  </form>
+</div>
+
+<div class="row g-3">
+  {% for p in puzzles %}
+  <div class="col-md-6 col-xl-4">
+    <div class="dossier-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="font-mono-code small text-muted-noir">{{ p.puzzle_type|replace('_', ' ')|upper }}</span>
+        <span class="badge badge-{{ p.difficulty|lower }}">{{ p.difficulty }} · {{ p.base_xp }} XP</span>
+      </div>
+      <h3 class="h5 fw-bold">{{ p.title }}</h3>
+      <p class="small text-muted-noir flex-grow-1">{{ p.description }}</p>
+      <a href="{{ url_for('game.play_challenge', challenge_id=p.challenge_id) }}" class="btn {% if p.status == 'completed' %}btn-outline-gold{% else %}btn-gold{% endif %} btn-sm w-100">
+        {{ 'Solved (' ~ p.score_awarded ~ ' XP)' if p.status == 'completed' else 'Launch Trial' }}
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

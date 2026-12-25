@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Enlist Operative — ENIGMAVERSE{% endblock %}
+{% block body %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="text-center mb-4">
+        <a href="{{ url_for('main.landing') }}" class="text-decoration-none font-serif-noir h2 text-gold">ENIGMAVERSE</a>
+        <div class="font-mono-code small text-muted-noir">NEW INVESTIGATOR DOSSIER REGISTRATION</div>
+      </div>
+      <div class="dossier-card p-4">
+        <form method="POST" action="{{ url_for('auth.register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="full_name" class="form-label small font-mono-code">FULL NAME</label>
+            <input type="text" class="form-control form-control-noir" id="full_name" name="full_name" value="{{ form_data.get('full_name', '') }}" required>
+          </div>
+          <div class="mb-3">
+            <label for="username" class="form-label small font-mono-code">CODENAME (USERNAME)</label>
+            <input type="text" class="form-control form-control-noir" id="username" name="username" value="{{ form_data.get('username', '') }}" pattern="[A-Za-z0-9_]{3,24}" required>
+          </div>
+          <div class="mb-3">
+            <label for="email" class="form-label small font-mono-code">EMAIL ADDRESS</label>
+            <input type="email" class="form-control form-control-noir" id="email" name="email" value="{{ form_data.get('email', '') }}" required>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              <label for="password" class="form-label small font-mono-code">PASSWORD (8+ CHARS, 1 NUM)</label>
+              <input type="password" class="form-control form-control-noir" id="password" name="password" minlength="8" required>
+            </div>
+            <div class="col-sm-6">
+              <label for="confirm_password" class="form-label small font-mono-code">CONFIRM PASSWORD</label>
+              <input type="password" class="form-control form-control-noir" id="confirm_password" name="confirm_password" minlength="8" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold w-100 py-2">Issue Investigator Credentials</button>
+        </form>
+        <div class="text-center mt-3 small text-muted-noir">
+          Already enlisted? <a href="{{ url_for('auth.login') }}" class="text-gold">Sign In to Headquarters</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
