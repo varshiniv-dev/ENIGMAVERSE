@@ -5,6 +5,7 @@ from config import Config
 from database import close_db, get_db, init_schema
 from services.scoring_service import get_level_progress
 from seed_programming import seed_programming_challenges
+from scripts.seed_data import seed_all
 
 csrf = CSRFProtect()
 
@@ -20,6 +21,10 @@ def create_app(config_class=Config) -> Flask:
     with app.app_context():
         db = get_db()
         init_schema(db)
+        has_categories = db.execute(
+            "SELECT COUNT(*) AS c FROM categories").fetchone()["c"]
+        if has_categories == 0:
+            seed_all(db)
         seed_programming_challenges(db)
 
     # Register Blueprints
@@ -85,7 +90,8 @@ def create_app(config_class=Config) -> Flask:
     return app
 
 
+app = create_app()
+
 if __name__ == "__main__":
-    application = create_app()
     is_debug = os.environ.get("FLASK_ENV") != "production"
-    application.run(debug=is_debug, host="127.0.0.1", port=5000)
+    app.run(debug=is_debug, host="127.0.0.1", port=5000)
