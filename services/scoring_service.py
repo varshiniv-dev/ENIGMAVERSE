@@ -32,20 +32,6 @@ def calculate_level(total_xp: int) -> int:
     return 1 + (max(0, total_xp) // 250)
 
 
-def get_rank_title(level: int) -> str:
-    if level >= 12:
-        return "Grand Cipher Architect"
-    if level >= 9:
-        return "Director of Intelligence"
-    if level >= 6:
-        return "Senior Cryptanalyst"
-    if level >= 4:
-        return "Lead Field Detective"
-    if level >= 2:
-        return "Junior Investigator"
-    return "Probationary Agent"
-
-
 def get_level_progress(total_xp: int) -> dict:
     level = calculate_level(total_xp)
     current_floor = (level - 1) * 250

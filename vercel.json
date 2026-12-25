@@ -1,7 +1,0 @@
-{
-    "$schema": "https://openai.vercel.sh/vercel.json","rewrites":[{
-        
-        "source": "/(.*)",
-        "destination": "/app"
-    }]
-}
