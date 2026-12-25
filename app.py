@@ -11,7 +11,9 @@ csrf = CSRFProtect()
 
 
 def create_app(config_class=Config) -> Flask:
-    app = Flask(__name__, instance_relative_config=True)
+    instance_dir = "/tmp/instance" if os.environ.get("VERCEL") else None
+    app = Flask(__name__, instance_relative_config=True,
+                instance_path=instance_dir)
     app.config.from_object(config_class)
 
     os.makedirs(app.instance_path, exist_ok=True)
