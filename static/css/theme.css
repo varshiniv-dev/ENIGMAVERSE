@@ -1,8 +1,10 @@
 /* ==========================================================================
-   ENIGMAVERSE — TACTILE INDIE-MYSTERY & ARCANE DESK THEME ENGINE
-   Inspired by Unsolved Case, Corkboard Yarn Mysteries & Arcane Tabletops
+   ENIGMAVERSE — THEME ENGINE (Midnight Noir + Light Archive)
+   Palette follows the Master Plan: deep charcoal / ink / burgundy / plum /
+   warm ivory, with one accent per game area so each division has its colour.
    ========================================================================== */
 
+/* ---------- 1. Palette tokens ---------------------------------------------- */
 :root,
 [data-theme="dark"] {
   --ev-bg-primary: #100e12;
@@ -14,67 +16,123 @@
   --ev-border: #d4af37;
   --ev-border-subtle: rgba(244, 239, 230, 0.16);
   --ev-text-primary: #f6f1e7;
-  --ev-text-muted: #c2b8aa;
+  --ev-text-muted: #c9bfb0;
   --ev-accent-gold: #f5b942;
   --ev-accent-gold-hover: #ffd166;
   --ev-accent-burgundy: #8b1e2f;
-  --ev-accent-crimson: #d62839;
-  --ev-yarn-color: #d62839;
+  --ev-accent-crimson: #e0505e;
+  --ev-accent-plum: #b98ad6;
+  --ev-accent-teal: #4fd1c5;
+  --ev-accent-green: #7bd389;
   --ev-hard-shadow: 5px 5px 0px #070608;
-  --ev-hard-shadow-hover: 8px 8px 0px #d62839;
+  --ev-hard-shadow-hover: 8px 8px 0px #e0505e;
   --ev-nav-bg: rgba(16, 14, 18, 0.96);
   --ev-desk-pattern: radial-gradient(circle at 20% 20%, rgba(245, 185, 66, 0.08) 0%, transparent 45%),
-                     radial-gradient(circle at 80% 75%, rgba(214, 40, 57, 0.09) 0%, transparent 50%),
+                     radial-gradient(circle at 80% 75%, rgba(224, 80, 94, 0.10) 0%, transparent 50%),
                      repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 48px);
+  --ev-grain-opacity: 0.5;
 }
 
 [data-theme="light"] {
-  --ev-bg-primary: #f4f1ea;
-  --ev-bg-secondary: #ffffff;
-  --ev-bg-elevated: #ebe4d5;
-  --ev-bg-input: #ffffff;
-  --ev-paper-card: #fffdf8;
-  --ev-ink-border: #181518;
-  --ev-border: #181518;
-  --ev-border-subtle: rgba(24, 21, 24, 0.18);
-  --ev-text-primary: #141214;
-  --ev-text-muted: #4a4348;
-  --ev-accent-gold: #b83227;
-  --ev-accent-gold-hover: #8f1d14;
-  --ev-accent-burgundy: #181518;
-  --ev-accent-crimson: #c92a2a;
-  --ev-yarn-color: #c92a2a;
-  --ev-hard-shadow: 5px 5px 0px #181518;
-  --ev-hard-shadow-hover: 8px 8px 0px #c92a2a;
-  --ev-nav-bg: rgba(255, 255, 255, 0.97);
-  --ev-desk-pattern: radial-gradient(rgba(24, 21, 24, 0.08) 1px, transparent 1px),
-                     linear-gradient(180deg, #faf8f3 0%, #efe9dc 100%);
+  --ev-bg-primary: #efe6d2;          /* warm paper */
+  --ev-bg-secondary: #f8f2e4;        /* sidebar / nav */
+  --ev-bg-elevated: #e6dbc4;         /* raised surfaces */
+  --ev-bg-input: #fffdf7;
+  --ev-paper-card: #fffaf0;          /* cards */
+  --ev-ink-border: #2a2226;
+  --ev-border: #2a2226;
+  --ev-border-subtle: rgba(42, 34, 38, 0.2);
+  --ev-text-primary: #1e1a1d;        /* ink */
+  --ev-text-muted: #554a52;          /* 7:1 on paper */
+  --ev-accent-gold: #8a5a00;         /* ochre: readable as text on paper */
+  --ev-accent-gold-hover: #6b4400;
+  --ev-accent-burgundy: #7a1c2c;
+  --ev-accent-crimson: #b8323f;
+  --ev-accent-plum: #5b3a6b;
+  --ev-accent-teal: #1f6f6a;
+  --ev-accent-green: #2f6b2f;
+  --ev-hard-shadow: 5px 5px 0px #2a2226;
+  --ev-hard-shadow-hover: 8px 8px 0px #b8323f;
+  --ev-nav-bg: rgba(248, 242, 228, 0.97);
+  --ev-desk-pattern: radial-gradient(rgba(42, 34, 38, 0.08) 1px, transparent 1px),
+                     linear-gradient(180deg, #f5eee0 0%, #e9dcc3 100%);
+  --ev-grain-opacity: 0.12;
 }
 
+/* Legacy variable names used by the dashboard markup, remapped per theme */
+:root,
+[data-theme="dark"] {
+  --bg-obsidian: #100e12;
+  --bg-secondary: #1b171e;
+  --bg-card: #1f1a22;
+  --bg-card-elevated: #251f29;
+  --burgundy: #8b1e2f;
+  --crimson: #e0505e;
+  --gold: #f5b942;
+  --gold-dim: rgba(245, 185, 66, 0.22);
+  --text-primary: #f6f1e7;
+  --text-muted: #c9bfb0;
+  --border-subtle: rgba(244, 239, 230, 0.16);
+}
+
+[data-theme="light"] {
+  --bg-obsidian: #efe6d2;
+  --bg-secondary: #f8f2e4;
+  --bg-card: #fffaf0;
+  --bg-card-elevated: #e6dbc4;
+  --burgundy: #7a1c2c;
+  --crimson: #b8323f;
+  --gold: #8a5a00;
+  --gold-dim: rgba(138, 90, 0, 0.18);
+  --text-primary: #1e1a1d;
+  --text-muted: #554a52;
+  --border-subtle: rgba(42, 34, 38, 0.2);
+}
+
+/* ---------- 2. Per-division accent (set by data-section on <body>) --------- */
+:root,
+[data-theme="dark"] {
+  --sec: var(--ev-accent-gold);
+}
+[data-theme="dark"] body[data-section^="game.investigations"] { --sec: var(--ev-accent-crimson); }
+[data-theme="dark"] body[data-section^="game.puzzles"]        { --sec: var(--ev-accent-teal); }
+[data-theme="dark"] body[data-section^="game.vault"]          { --sec: var(--ev-accent-gold); }
+[data-theme="dark"] body[data-section^="game.programming"]    { --sec: var(--ev-accent-plum); }
+
+[data-theme="light"] {
+  --sec: var(--ev-accent-gold);
+}
+[data-theme="light"] body[data-section^="game.investigations"] { --sec: var(--ev-accent-crimson); }
+[data-theme="light"] body[data-section^="game.puzzles"]        { --sec: var(--ev-accent-teal); }
+[data-theme="light"] body[data-section^="game.vault"]          { --sec: var(--ev-accent-gold); }
+[data-theme="light"] body[data-section^="game.programming"]    { --sec: var(--ev-accent-plum); }
+
+/* ---------- 3. Base surfaces ---------------------------------------------- */
 html,
 body {
   background-color: var(--ev-bg-primary) !important;
-  background-image: var(--ev-desk-pattern) !important;
-  background-size: 24px 24px, 100% 100%;
+  background-image:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--sec) 16%, transparent) 0%, transparent 42%),
+    var(--ev-desk-pattern) !important;
+  background-size: auto, 24px 24px, 100% 100%;
   color: var(--ev-text-primary) !important;
   font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* ==========================================================================
-   RANSOM-CUTOUT & ARCANE GAME TYPOGRAPHY
-   ========================================================================== */
+.film-grain { opacity: var(--ev-grain-opacity); }
+
+/* ---------- 4. Typography ------------------------------------------------- */
 h1, .h1, .game-headline {
   font-family: 'Special Elite', 'Cinzel', Georgia, serif !important;
   letter-spacing: 0.02em;
 }
-
 h2, .h2, h3, .h3, .arcane-title {
   font-family: 'Cinzel', Georgia, serif !important;
   font-weight: 800 !important;
 }
 
-/* Ransom-note paper cutout label (like "Unsolved Case" / "CODE" pins) */
+/* Ransom-note paper label */
 .ransom-tag {
   display: inline-block;
   background: #f7f3e8;
@@ -87,29 +145,27 @@ h2, .h2, h3, .h3, .arcane-title {
   font-weight: 700;
   text-transform: uppercase;
 }
-
 [data-theme="light"] .ransom-tag {
-  background: #141214;
-  color: #fffdf8 !important;
-  border-color: #141214;
-  box-shadow: 3px 3px 0px #c92a2a;
+  background: #2a2226;
+  color: #fffaf0 !important;
+  border-color: #2a2226;
+  box-shadow: 3px 3px 0px #b8323f;
 }
 
-/* ==========================================================================
-   PINNED EVIDENCE CARDS & COMIC-NOIR INK BORDERS
-   ========================================================================== */
+/* ---------- 5. Cards with a coloured top bar and pinned tab --------------- */
 .dossier-card,
 .card {
   position: relative;
   background-color: var(--ev-paper-card) !important;
   color: var(--ev-text-primary) !important;
   border: 2px solid var(--ev-border) !important;
+  border-top: 6px solid var(--sec) !important;
   border-radius: 0.55rem !important;
   box-shadow: var(--ev-hard-shadow) !important;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-/* Top Crimson Push-Pin on Evidence Cards */
+/* Coloured push-pin on evidence cards (takes the division accent) */
 .dossier-card::before {
   content: "";
   position: absolute;
@@ -119,163 +175,138 @@ h2, .h2, h3, .h3, .arcane-title {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ff6b6b, #b51727 70%, #4a070e);
+  background: radial-gradient(circle at 35% 35%, #ffffff55, var(--sec) 45%, #0b0a0c 110%);
   border: 1.5px solid #121013;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
   z-index: 3;
   pointer-events: none;
 }
 
-/* Subtle organic desk tilt on grid cards that snaps crisp on hover */
 .row > [class*="col-"]:nth-child(odd) > .dossier-card:hover {
   transform: translateY(-4px) rotate(-0.6deg);
   box-shadow: var(--ev-hard-shadow-hover) !important;
 }
-
 .row > [class*="col-"]:nth-child(even) > .dossier-card:hover {
   transform: translateY(-4px) rotate(0.6deg);
   box-shadow: var(--ev-hard-shadow-hover) !important;
 }
 
-/* Glowing Arcane Ritual Ring (for Secret Vault & Featured Hero) */
+/* Arcane glow ring (vault and featured hero) */
 .arcane-ring-glow {
-  border: 2px solid var(--ev-accent-gold) !important;
-  box-shadow: 0 0 24px rgba(245, 185, 66, 0.25), inset 0 0 18px rgba(214, 40, 57, 0.16), var(--ev-hard-shadow) !important;
+  border: 2px solid var(--sec) !important;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--sec) 35%, transparent), var(--ev-hard-shadow) !important;
 }
 
-.text-gold {
-  color: var(--ev-accent-gold) !important;
-}
+.text-gold { color: var(--ev-accent-gold) !important; }
+.text-muted-noir, .text-muted { color: var(--ev-text-muted) !important; }
 
-.text-muted-noir,
-.text-muted {
-  color: var(--ev-text-muted) !important;
-}
-
-/* ==========================================================================
-   NAVIGATION & SIDEBAR (INKED BUREAU HEADER)
-   ========================================================================== */
-.navbar,
-.sidebar,
-aside {
+/* ---------- 6. Navigation ------------------------------------------------- */
+.navbar, .sidebar, aside, .hq-sidebar {
   background-color: var(--ev-nav-bg) !important;
-  border-bottom: 2px solid var(--ev-border) !important;
-  border-right: 2px solid var(--ev-border) !important;
+  border-color: var(--ev-border) !important;
 }
-
-.nav-link {
+.nav-link, .hq-nav-link {
   color: var(--ev-text-primary) !important;
   font-weight: 600;
   border-radius: 0.4rem;
   border: 1.5px solid transparent;
   transition: all 0.16s ease;
 }
-
-.nav-link:hover,
-.nav-link.active {
-  color: var(--ev-accent-gold) !important;
-  background-color: var(--ev-bg-elevated) !important;
-  border-color: var(--ev-border) !important;
-  transform: translateX(2px);
+.nav-link:hover, .hq-nav-link:hover,
+.nav-link.active, .hq-nav-link.active {
+  color: var(--ev-text-primary) !important;
+  background-color: color-mix(in srgb, var(--sec) 16%, var(--ev-bg-elevated)) !important;
+  border-color: var(--sec) !important;
+  border-left-color: var(--sec) !important;
 }
 
-/* ==========================================================================
-   TACTILE GAME BUTTONS (HARD COMIC PRESS EFFECT)
-   ========================================================================== */
+/* ---------- 7. Buttons ---------------------------------------------------- */
 .btn-gold {
-  background: linear-gradient(135deg, var(--ev-accent-burgundy), var(--ev-accent-crimson)) !important;
+  background: linear-gradient(135deg, var(--sec), var(--ev-accent-burgundy)) !important;
   border: 2px solid var(--ev-ink-border) !important;
-  color: #fffdf8 !important;
+  color: #fffaf0 !important;
   font-weight: 700 !important;
   letter-spacing: 0.03em;
   box-shadow: 3px 3px 0px var(--ev-ink-border);
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-
 .btn-gold:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0px var(--ev-accent-gold);
+  box-shadow: 4px 4px 0px var(--sec);
   color: #ffffff !important;
 }
-
 .btn-gold:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0px var(--ev-ink-border);
 }
-
 .btn-outline-gold {
-  border: 2px solid var(--ev-accent-gold) !important;
-  color: var(--ev-accent-gold) !important;
+  border: 2px solid var(--sec) !important;
+  color: var(--sec) !important;
   background: var(--ev-paper-card) !important;
   font-weight: 700 !important;
   box-shadow: 2px 2px 0px var(--ev-ink-border);
 }
-
 .btn-outline-gold:hover {
-  background-color: var(--ev-accent-gold) !important;
+  background-color: var(--sec) !important;
   color: #141214 !important;
 }
-
-[data-theme="light"] .btn-outline-gold:hover {
-  color: #ffffff !important;
-}
+[data-theme="light"] .btn-outline-gold:hover { color: #ffffff !important; }
 
 [data-theme="light"] .btn-outline-light {
-  border: 2px solid #181518 !important;
-  color: #181518 !important;
+  border: 2px solid #2a2226 !important;
+  color: #2a2226 !important;
   font-weight: 600;
 }
-
 [data-theme="light"] .btn-outline-light:hover {
-  background-color: #181518 !important;
-  color: #ffffff !important;
+  background-color: #2a2226 !important;
+  color: #fffaf0 !important;
 }
 
-/* ==========================================================================
-   FORMS, MODALS & TABLES
-   ========================================================================== */
-.form-control-noir,
-.form-control,
-.form-select {
+/* ---------- 8. Forms, modals, tables -------------------------------------- */
+.form-control-noir, .form-control, .form-select {
   background-color: var(--ev-bg-input) !important;
   color: var(--ev-text-primary) !important;
   border: 2px solid var(--ev-border) !important;
   border-radius: 0.45rem !important;
 }
+.form-control::placeholder { color: var(--ev-text-muted) !important; opacity: 0.8; }
 
 .modal-content {
   background-color: var(--ev-paper-card) !important;
   color: var(--ev-text-primary) !important;
   border: 2.5px solid var(--ev-border) !important;
-  box-shadow: 8px 8px 0px #000000 !important;
-}
-
-[data-theme="light"] .modal-content.bg-dark,
-[data-theme="light"] .bg-dark {
-  background-color: var(--ev-bg-elevated) !important;
-  color: var(--ev-text-primary) !important;
-}
-
-[data-theme="light"] .text-light {
-  color: var(--ev-text-primary) !important;
-}
-
-[data-theme="light"] .btn-close-white {
-  filter: none !important;
+  box-shadow: 8px 8px 0px var(--ev-ink-border) !important;
 }
 
 .table {
   color: var(--ev-text-primary) !important;
   border-color: var(--ev-border-subtle) !important;
 }
-
 .table > :not(caption) > * > * {
   background-color: transparent !important;
   color: var(--ev-text-primary) !important;
   border-bottom-color: var(--ev-border-subtle) !important;
 }
 
-/* Theme & Audio Control Pills */
+/* Bootstrap utilities that are hard-wired to dark, remapped for light */
+[data-theme="light"] .bg-dark,
+[data-theme="light"] .modal-content.bg-dark {
+  background-color: var(--ev-bg-elevated) !important;
+  color: var(--ev-text-primary) !important;
+}
+[data-theme="light"] .text-light,
+[data-theme="light"] .text-white {
+  color: var(--ev-text-primary) !important;
+}
+[data-theme="light"] .btn-close-white { filter: none !important; }
+[data-theme="light"] .border-secondary { border-color: var(--ev-border-subtle) !important; }
+
+/* Difficulty badges: legible on paper in light mode */
+[data-theme="light"] .badge-easy   { background-color: #dcefd2 !important; color: #2f6b2f !important; border-color: #2f6b2f !important; }
+[data-theme="light"] .badge-medium { background-color: #f6e6b8 !important; color: #6b4400 !important; border-color: #8a5a00 !important; }
+[data-theme="light"] .badge-hard   { background-color: #f6d4d8 !important; color: #8a1d2a !important; border-color: #b8323f !important; }
+
+/* ---------- 9. Theme toggle and audio pills ------------------------------- */
 .theme-toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -291,13 +322,12 @@ aside {
   cursor: pointer;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
-
 .theme-toggle-btn:hover {
   transform: translate(-1px, -1px);
-  color: var(--ev-accent-gold);
+  color: var(--sec);
 }
 
-/* Red Yarn SVG Overlay Container */
+/* ---------- 10. Red yarn overlay (desk_fx) and content layering ----------- */
 #enigma-yarn-layer {
   position: fixed;
   inset: 0;
@@ -307,8 +337,35 @@ aside {
   z-index: 1;
   opacity: 0.32;
 }
-
 main, .container, .container-fluid {
   position: relative;
   z-index: 2;
 }
+
+/* ---------- 11. Cinematic intro on the public landing page ---------------- */
+[data-theme="light"] .cinematic-intro {
+  background: radial-gradient(circle at center, #fbf6ea 0%, #e6dbc4 80%) !important;
+}
+[data-theme="light"] .intro-title {
+  color: #2a2226 !important;
+  background: none !important;
+  -webkit-text-fill-color: #2a2226 !important;
+  text-shadow: 0 2px 0 rgba(184, 50, 63, 0.25) !important;
+}
+[data-theme="light"] .intro-crest {
+  border-color: var(--ev-accent-gold) !important;
+  background: rgba(138, 90, 0, 0.08) !important;
+}
+
+/* Dashboard pages already have a toggle in the sidebar; hide the floating copy. */
+.hq-wrapper ~ .theme-toggle-btn { display: none !important; }
+
+/* ---------- Walk-through scene ------------------------------------------- */
+.scene-frame { overflow: hidden; }
+#sceneCanvas { width: 100%; height: auto; display: block; border-radius: 0.4rem; cursor: crosshair; touch-action: none; }
+.scene-pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 6px; }
+.pad-btn { border: 2px solid var(--ev-border); background: var(--ev-bg-elevated); color: var(--ev-text-primary);
+           border-radius: 0.5rem; font-size: 1.1rem; touch-action: none; user-select: none; }
+.pad-btn:active { background: var(--sec); color: #fffaf0; }
+.pad-up { grid-column: 2; grid-row: 1; } .pad-left { grid-column: 1; grid-row: 2; }
+.pad-down { grid-column: 2; grid-row: 3; } .pad-right { grid-column: 3; grid-row: 2; }

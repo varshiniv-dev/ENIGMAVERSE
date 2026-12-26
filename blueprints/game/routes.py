@@ -1,4 +1,4 @@
-﻿import json
+import json
 from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, session, url_for
 from blueprints.decorators import login_required
 from database import get_db
@@ -18,6 +18,8 @@ from services.reflection_service import (
     get_reflection_for_programming,
 )
 from services.story_service import get_character_briefing
+
+from services.feature_service import get_technique_note, is_bookmarked, get_note
 
 game_bp = Blueprint("game", __name__)
 
@@ -141,6 +143,9 @@ def play_challenge(challenge_id: int):
         solved_vault_digit=solved_vault_digit,
         existing_reflection=existing_reflection,
         guide=guide,
+        technique=get_technique_note(ch["puzzle_type"]) if prog["status"] == "completed" else None,
+        bookmarked=is_bookmarked(db, uid, challenge_id),
+        note=get_note(db, uid, challenge_id),
     )
 
 

@@ -33,11 +33,17 @@ def create_app(config_class=Config) -> Flask:
     from blueprints.admin.routes import admin_bp
     from blueprints.auth.routes import auth_bp
     from blueprints.game.routes import game_bp
+    from blueprints.journal.routes import journal_bp
+    from blueprints.scene.routes import scene_bp
+    from blueprints.play.routes import play_bp
     from blueprints.main.routes import main_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(game_bp)
+    app.register_blueprint(journal_bp)
+    app.register_blueprint(scene_bp)
+    app.register_blueprint(play_bp)
     app.register_blueprint(admin_bp)
 
     @app.context_processor
@@ -105,4 +111,3 @@ except Exception:
 if __name__ == "__main__":
     is_debug = os.environ.get("FLASK_ENV") != "production"
     app.run(debug=is_debug, host="127.0.0.1", port=5000)
-app = create_app()
