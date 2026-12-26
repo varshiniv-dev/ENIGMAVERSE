@@ -49,6 +49,28 @@
   </div>
 </div>
 
+<!-- Unresolved Leads -->
+{% if leads %}
+<div class="dossier-card p-4 mb-4">
+  <h2 class="h5 fw-bold mb-3"><i class="bi bi-pin-map text-gold me-2"></i>Unresolved Leads</h2>
+  <ul class="list-unstyled mb-0">
+    {% for lead in leads %}
+      <li class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-2 border-bottom border-secondary">
+        <div>
+          <div class="fw-semibold">{{ lead.title }}</div>
+          <div class="small text-muted-noir">{{ lead.detail }}</div>
+        </div>
+        {% if lead.url_endpoint == 'scene.walkthrough' %}
+          <a href="{{ url_for('scene.walkthrough') }}" class="btn btn-sm btn-outline-gold">Open</a>
+        {% else %}
+          <a href="{{ url_for('game.play_challenge', challenge_id=lead.challenge_id) }}" class="btn btn-sm btn-outline-gold">Open</a>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
 <!-- Daily Mission Banner -->
 {% if daily_mission %}
 <div class="dossier-card p-4 mb-4" style="border-left: 4px solid var(--gold);">

@@ -4,28 +4,28 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-IS_VERCEL = bool(os.environ.get("VERCEL"))
+
+
+IS_PRODUCTION = bool(os.environ.get("VERCEL")) or os.environ.get("FLASK_ENV") == "production"
+
+_dev_secret = "enigmaverse-dev-secret-change-me"
+SECRET_KEY_VALUE = os.environ.get("SECRET_KEY", "")
+if IS_PRODUCTION and not SECRET_KEY_VALUE:
+    raise RuntimeError(
+        "SECRET_KEY environment variable must be set in production.")
 
 
 class Config:
-    SECRET_KEY = os.environ.get("SECRET_KEY")
-
-    if not SECRET_KEY:
-        if IS_VERCEL:
-            raise RuntimeError("SECRET_KEY environment variable is required.")
-        SECRET_KEY = "enigmaverse-local-development-key"
-
+    SECRET_KEY = SECRET_KEY_VALUE or _dev_secret
     WTF_CSRF_ENABLED = True
-
-    # Local SQLite path. Persistent cloud database support is configured
-    # separately so Vercel does not silently rely on temporary SQLite storage.
-    DATABASE_PATH = os.environ.get(
-        "DATABASE_PATH",
-        os.path.join(BASE_DIR, "instance", "enigmaverse.db"),
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_SECURE = IS_PRODUCTION
+    DATABASE_PATH = (
+        "/tmp/enigmaverse.db"
+        if os.environ.get("VERCEL")
+        else os.environ.get("DATABASE_PATH", os.path.join(BASE_DIR, "instance", "enigmaverse.db"))
     )
-
-    TURSO_DATABASE_URL = os.environ.get("TURSO_DATABASE_URL")
-    TURSO_AUTH_TOKEN = os.environ.get("TURSO_AUTH_TOKEN")
 
 
 class TestConfig(Config):

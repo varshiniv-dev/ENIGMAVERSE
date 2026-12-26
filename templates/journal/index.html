@@ -1,0 +1,56 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Field Journal — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <div class="font-mono-code small text-gold">YOUR FIELD JOURNAL</div>
+  <h1 class="h2 fw-bold mb-0">Notes, Techniques & Saved Puzzles</h1>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-bookmark-fill text-gold me-2"></i>Saved for later</h2>
+      {% for p in journal.saved_for_later %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom border-secondary">
+          <a href="{{ url_for('game.play_challenge', challenge_id=p.challenge_id) }}" class="fw-semibold">{{ p.title }}</a>
+          <span class="badge badge-{{ p.difficulty|lower }}">{{ p.difficulty }} · {{ p.base_xp }} XP</span>
+        </div>
+      {% else %}
+        <p class="small text-muted-noir mb-0">Nothing saved yet. Use "Save for later" on any puzzle to keep it here.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-lightbulb text-gold me-2"></i>Techniques you have used</h2>
+      {% for t in journal.techniques %}
+        <div class="mb-3">
+          <div class="font-mono-code small text-gold">{{ t.technique|upper }} · solved {{ t.solved_count }}×</div>
+          <p class="small mb-1">{{ t.why }}</p>
+          <p class="small text-muted-noir mb-0"><strong>Next time:</strong> {{ t.tip }}</p>
+        </div>
+      {% else %}
+        <p class="small text-muted-noir mb-0">Solve a puzzle to unlock its technique notes here.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="dossier-card p-4">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-pencil-square text-gold me-2"></i>Your notes</h2>
+      {% for n in journal.notes %}
+        <div class="p-3 mb-2 rounded border border-secondary">
+          <div class="d-flex justify-content-between flex-wrap gap-2 mb-1">
+            <a href="{{ url_for('game.play_challenge', challenge_id=n.challenge_id) }}" class="fw-semibold">{{ n.title }}</a>
+            <span class="font-mono-code small text-muted-noir">{{ n.updated_at }}</span>
+          </div>
+          <p class="small mb-0" style="white-space: pre-wrap;">{{ n.note }}</p>
+        </div>
+      {% else %}
+        <p class="small text-muted-noir mb-0">No notes yet. Open a puzzle and write what you noticed.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

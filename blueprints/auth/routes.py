@@ -64,7 +64,8 @@ def login():
         remember = request.form.get("remember") == "on"
 
         db = get_db()
-        user, error = authenticate_user(db, identifier, password)
+        user, error = authenticate_user(
+            db, identifier, password, client_ip=request.remote_addr or "")
         if error:
             flash(error, "danger")
             return render_template("auth/login.html", identifier=identifier), 401
@@ -79,7 +80,7 @@ def login():
             f"Welcome back, Agent {user['username']}. Clearance verified.", "success")
         if user["role"] == "admin":
             return redirect(url_for("admin.overview"))
-        return redirect(url_for("main.dashboard"))
+        return redirect(url_for("play.choose"))
 
     return render_template("auth/login.html", identifier="")
 

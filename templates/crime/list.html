@@ -1,0 +1,39 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Crime Scenes — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <div class="font-mono-code small text-gold">DIVISION I // OPEN CASES</div>
+    <h1 class="h2 fw-bold mb-0">Choose a case</h1>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('play.crime_list') }}" class="btn btn-sm btn-outline-gold"><i class="bi bi-shuffle me-1"></i>Skip these, show new cases</a>
+    <a href="{{ url_for('play.choose') }}" class="btn btn-sm btn-outline-light">Back</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for b in briefs %}
+  <div class="col-md-6 col-xl-4">
+    <div class="dossier-card p-4 h-100 d-flex flex-column">
+      <div class="font-mono-code small text-muted-noir mb-1">{{ b.location|upper }}</div>
+      <h3 class="h4 fw-bold">{{ b.title }}</h3>
+      <p class="small text-muted-noir flex-grow-1">{{ b.briefing }}</p>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('play.crime_scene', seed=b.seed) }}" class="btn btn-gold btn-sm flex-grow-1">Enter scene</a>
+        <a href="{{ url_for('play.crime_list') }}" class="btn btn-outline-light btn-sm" title="Skip this case">Skip</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="col-md-6 col-xl-4">
+    <div class="dossier-card p-4 h-100 d-flex flex-column">
+      <div class="font-mono-code small text-muted-noir mb-1">SNOWCREST LODGE // CLASSIC CASE</div>
+      <h3 class="h4 fw-bold">{{ snowfall.title }}</h3>
+      <p class="small text-muted-noir flex-grow-1">{{ snowfall.briefing }}</p>
+      <a href="{{ url_for('scene.walkthrough') }}" class="btn btn-gold btn-sm">Enter scene</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

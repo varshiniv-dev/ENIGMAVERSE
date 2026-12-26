@@ -95,13 +95,14 @@ def clear_failed_logins(identifier: str) -> None:
 
 
 def authenticate_user(
-    conn: sqlite3.Connection, identifier: str, password: str
+    conn: sqlite3.Connection, identifier: str, password: str, client_ip: str = ""
 ) -> tuple[dict | None, str | None]:
     clean_id = (identifier or "").strip()
     if not clean_id or not password:
         return None, "Please enter both your username/email and password."
 
-    if is_rate_limited(clean_id):
+    throttle_key = f"{client_ip}|{clean_id}"
+    if is_rate_limited(throttle_key):
         return None, "Too many failed login attempts. Please wait 5 minutes before retrying."
 
     row = conn.execute(
@@ -114,13 +115,13 @@ def authenticate_user(
     ).fetchone()
 
     if not row or not check_password_hash(row["password_hash"], password):
-        record_failed_login(clean_id)
+        record_failed_login(throttle_key)
         return None, "Invalid credentials. Access to EnigmaVerse denied."
 
     if row["account_status"] != "active":
         return None, "This investigator account has been suspended by Headquarters."
 
-    clear_failed_logins(clean_id)
+    clear_failed_logins(throttle_key)
     conn.execute(
         "UPDATE users SET last_login = datetime('now') WHERE user_id = ?",
         (row["user_id"],),
