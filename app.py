@@ -1,5 +1,4 @@
 import os
-import traceback
 from flask import Flask, render_template, send_from_directory, session
 from flask_wtf.csrf import CSRFProtect
 from config import Config
@@ -31,6 +30,8 @@ def create_app(config_class=Config) -> Flask:
         seed_programming_challenges(db)
         from scripts.seed_data import seed_new_cases
         seed_new_cases(db)
+        from scripts.seed_data import seed_puzzle_series
+        seed_puzzle_series(db)
 
     from blueprints.admin.routes import admin_bp
     from blueprints.auth.routes import auth_bp
@@ -72,7 +73,7 @@ def create_app(config_class=Config) -> Flask:
     @app.route("/version")
     def version():
         """Shows which build is running, so a deployment can be checked in one click."""
-        return {"app": "ENIGMAVERSE", "version": "v12", "features": [
+        return {"app": "ENIGMAVERSE", "version": "v13", "features": [
             "choose-your-path", "generated-crime-scenes", "field-journal",
             "walkthrough-scene", "daily-puzzle"]}
 

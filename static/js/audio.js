@@ -143,13 +143,8 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     updateSoundButtons();
-    updateAmbienceButtons(false);
-
     document.querySelectorAll("[data-sound-toggle]").forEach((btn) => {
       btn.addEventListener("click", () => window.EnigmaAudio.toggleMute());
-    });
-    document.querySelectorAll("[data-ambience-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => window.EnigmaAudio.toggleAmbience());
     });
   });
 })();

@@ -7,6 +7,7 @@
     <h1 class="h2 fw-bold mb-0">Choose a puzzle</h1>
   </div>
   <div class="d-flex gap-2">
+    <a href="{{ url_for('play.series_index') }}" class="btn btn-sm btn-gold"><i class="bi bi-collection me-1"></i>Puzzle Series</a>
     <a href="{{ url_for('play.puzzle_choice') }}" class="btn btn-sm btn-outline-gold"><i class="bi bi-shuffle me-1"></i>Show me others</a>
     <a href="{{ url_for('play.choose') }}" class="btn btn-sm btn-outline-light">Back</a>
   </div>

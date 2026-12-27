@@ -90,3 +90,25 @@ Notes:
 - **Typewriter** effect on the incident summary.
 - **Copy protection:** case text, puzzle content, and answers cannot be selected or copied. Form fields, the code editor, and drag-and-drop still work. Note: no website can fully stop copying (a screenshot or the browser's developer tools always show the text), so the real protection is keeping answers on the server.
 - Tests: 46 passing on SQLite and on PostgreSQL.
+
+
+## Version 13: soundtrack, puzzle series, bug fixes
+- **Soundtrack:** a looping groove plays throughout the site (generated in the browser, nothing to download). Clues, interviews, and wrong accusations switch to a tense layer (low drone, heartbeat, dissonant bells) and fade back. A solved case plays a short victory sting. The button in the top bar turns the music on or off, and your choice is remembered.
+  - Note: the music starts after your first click or key press (browsers require this). Playback restarts on each new page, so there is a brief pause when you move between pages.
+- **Puzzle series** (/series): three families, each unlocking one trial at a time.
+  - Cipher Chain: 11 trials of shifted messages.
+  - Pattern Run: 16 trials of number sequences.
+  - Scramble Vault: 11 trials of scrambled words.
+  The server enforces the unlock order, so the next trial can't be opened or answered early. Series trials are kept off the random lists.
+- **Bug fixes:**
+  - Admin Code Lab and Reflections pages linked to a missing page (admin.dashboard). Fixed.
+  - Unused imports removed.
+  - PostgreSQL: literal % signs in queries were being read as placeholders. Fixed.
+- **Tests:** 54 passing on SQLite and on PostgreSQL.
+
+## Not yet built
+- The 100-case library, with linked documents, photos, and highlighting. Only Case #04 is hand-written so far.
+- Document highlighting and connections between files on the board.
+- Case-specific hints and a silly-premise case generator.
+- Unlocking a hidden room after collecting 4 vault clues.
+- Music that continues across page loads without a pause.

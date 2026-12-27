@@ -21,6 +21,7 @@ from services.story_service import get_character_briefing
 
 from services.feature_service import get_technique_note, is_bookmarked, get_note
 from services.evidence_board import get_board
+from services.puzzle_series import series_unlocked
 
 game_bp = Blueprint("game", __name__)
 
@@ -71,6 +72,7 @@ def puzzles():
         JOIN categories cat ON ch.category_id = cat.category_id
         LEFT JOIN progress p ON ch.challenge_id = p.challenge_id AND p.user_id = ?
         WHERE cat.category_name = 'Puzzle Dimension' AND ch.is_active = 1
+          AND ch.payload_json NOT LIKE '%"series"%'
     """
     params = [uid]
     if difficulty_filter in ("Easy", "Medium", "Hard"):
@@ -110,6 +112,8 @@ def play_challenge(challenge_id: int):
         abort(404)
 
     if not is_challenge_unlocked(db, uid, ch):
+        abort(403)
+    if not series_unlocked(db, uid, ch):
         abort(403)
 
     prog = start_or_get_progress(db, uid, challenge_id)

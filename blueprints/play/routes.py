@@ -1,10 +1,10 @@
 import random
 
-from flask import Blueprint, abort, render_template, session, url_for
+from flask import Blueprint, abort, render_template, session
 from blueprints.decorators import login_required
 from database import get_db
 from services.scene_generator import MAX_SEED, build_scene
-from services.scene_service import GENERATED_PREFIX, SCENE, SCENE_ID, get_state
+from services.scene_service import GENERATED_PREFIX, SCENE, get_state
 
 play_bp = Blueprint("play", __name__)
 
@@ -42,6 +42,14 @@ def crime_scene(seed: int):
     return render_template("scene/walkthrough.html", state=state, scene_id=scene_id, is_generated=True)
 
 
+@play_bp.route("/series")
+@login_required
+def series_index():
+    """Puzzle series: one family at a time, each trial unlocking the next."""
+    from services.puzzle_series import series_overview
+    return render_template("play/series.html", families=series_overview(get_db(), session["user_id"]))
+
+
 @play_bp.route("/play/puzzles")
 @login_required
 def puzzle_choice():
@@ -57,6 +65,7 @@ def puzzle_choice():
         LEFT JOIN progress p ON p.challenge_id = ch.challenge_id AND p.user_id = ?
         WHERE cat.category_name = 'Puzzle Dimension' AND ch.is_active = 1 AND ch.room_id IS NULL
           AND ch.puzzle_type != 'detective_case'
+          AND ch.payload_json NOT LIKE '%"series"%'
         """,
         (uid,),
     ).fetchall()

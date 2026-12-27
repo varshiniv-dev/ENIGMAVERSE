@@ -11,7 +11,7 @@ def test_all_seeded_challenges_render_without_error(app, client):
         db = get_db()
         # Only test unlocked challenges (room_id IS NULL or stage_no == 1)
         rows = db.execute(
-            "SELECT challenge_id, title FROM challenges WHERE is_active = 1 AND (room_id IS NULL OR stage_no = 1)"
+            "SELECT challenge_id, title FROM challenges WHERE is_active = 1 AND (room_id IS NULL OR stage_no = 1) AND payload_json NOT LIKE '%\"series\"%'"
         ).fetchall()
 
     assert len(rows) >= 20

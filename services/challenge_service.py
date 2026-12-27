@@ -88,6 +88,12 @@ def submit_challenge_answer(
             "ok": False,
             "error": "This stage is sealed. Complete the preceding vault stage first.",
         }
+    from services.puzzle_series import series_unlocked
+    if not series_unlocked(conn, user_id, challenge):
+        return 403, {
+            "ok": False,
+            "error": "Solve the previous trial in this series first.",
+        }
 
     prog = start_or_get_progress(conn, user_id, challenge_id)
     if prog["status"] == "completed":

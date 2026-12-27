@@ -916,3 +916,18 @@ def seed_new_cases(conn):
         if not exists:
             insert_challenge(conn, cat_map, item)
     conn.commit()
+
+
+def seed_puzzle_series(conn):
+    """Adds the puzzle series (idempotent): Cipher Chain, Pattern Run, Scramble Vault."""
+    from services.puzzle_series import FAMILIES, build_series
+    cat_map = {r["category_name"]: r["category_id"]
+               for r in conn.execute("SELECT category_id, category_name FROM categories").fetchall()}
+    if "Puzzle Dimension" not in cat_map:
+        return
+    for fam in FAMILIES:
+        for item in build_series(fam):
+            item = {**item, "category": "Puzzle Dimension"}
+            if not conn.execute("SELECT 1 FROM challenges WHERE title = ?", (item["title"],)).fetchone():
+                insert_challenge(conn, cat_map, item)
+    conn.commit()

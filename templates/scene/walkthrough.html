@@ -235,6 +235,7 @@
     let html = "<div class='font-mono-code small text-gold mb-1'>" + nearest.data.label.toUpperCase() + "</div><p class='mb-2'>" + data.text + "</p>";
     if (data.clue) html += "<div class='small'><strong>New evidence:</strong> " + data.clue.text + "</div>";
     showResult(html);
+    if (data.clue && window.Score) Score.sting('clue');
     await refresh();
   }
 
@@ -265,6 +266,7 @@
       let html = "<p class='small mb-1'>" + data.reply + "</p>";
       if (data.clue) html += "<div class='small'><strong>New evidence:</strong> " + data.clue.text + "</div>";
       showResult(html);
+      if (data.clue && window.Score) Score.sting('clue');
       await refresh();
     }));
 
@@ -281,7 +283,8 @@
       const msg = document.getElementById("deduceMsg");
       msg.textContent = data.message || data.error || "";
       msg.className = "small mt-2 " + (data.correct ? "text-gold" : "text-danger");
-      if (data.correct) { state.solved = true; renderPanels(); }
+      if (data.correct) { state.solved = true; if (window.Score) Score.sting('win'); renderPanels(); }
+      else if (window.Score) Score.sting('wrong');
     }));
   }
 

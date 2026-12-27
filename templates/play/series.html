@@ -1,0 +1,46 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Puzzle Series — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <div class="font-mono-code small text-gold">DIVISION II // PUZZLE SERIES</div>
+    <h1 class="h2 fw-bold mb-0">Pick a series, then climb it</h1>
+  </div>
+  <a href="{{ url_for('play.puzzle_choice') }}" class="btn btn-sm btn-outline-light">Back</a>
+</div>
+
+<div class="row g-4">
+  {% for fam in families %}
+  <div class="col-lg-4">
+    <div class="dossier-card p-4 h-100 d-flex flex-column">
+      <div class="font-mono-code small text-muted-noir mb-1">{{ fam.total }} TRIALS</div>
+      <h2 class="h4 fw-bold">{{ fam.name }}</h2>
+      <p class="small text-muted-noir">{{ fam.blurb }}</p>
+      <div class="d-flex justify-content-between small font-mono-code mb-1">
+        <span>Progress</span><span class="text-gold">{{ fam.done }}/{{ fam.total }}</span>
+      </div>
+      <div class="progress mb-3" style="height:6px;">
+        <div class="progress-bar bg-warning" style="width: {{ (fam.done * 100 // fam.total) if fam.total else 0 }}%;"></div>
+      </div>
+      <div class="flex-grow-1">
+        {% for t in fam.trials %}
+          {% if t.status == 'completed' %}
+            <a href="{{ url_for('game.play_challenge', challenge_id=t.challenge_id) }}" class="d-flex justify-content-between small py-1 text-decoration-none text-reset border-bottom border-secondary">
+              <span><i class="bi bi-check-circle-fill text-success me-1"></i>{{ t.order }}. Solved</span><span class="font-mono-code text-muted-noir">{{ t.difficulty }}</span>
+            </a>
+          {% elif fam.next and fam.next.challenge_id == t.challenge_id %}
+            <a href="{{ url_for('game.play_challenge', challenge_id=t.challenge_id) }}" class="d-flex justify-content-between small py-1 text-decoration-none text-reset border-bottom border-secondary fw-bold text-gold">
+              <span><i class="bi bi-play-fill me-1"></i>{{ t.order }}. Next up</span><span class="font-mono-code">{{ t.difficulty }}</span>
+            </a>
+          {% else %}
+            <div class="d-flex justify-content-between small py-1 border-bottom border-secondary text-muted-noir">
+              <span><i class="bi bi-lock me-1"></i>{{ t.order }}. Locked</span><span class="font-mono-code">{{ t.difficulty }}</span>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

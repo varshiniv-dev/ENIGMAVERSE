@@ -106,6 +106,7 @@ def get_daily_puzzle(conn: sqlite3.Connection, day: date_cls | None = None):
         FROM challenges ch
         JOIN categories cat ON ch.category_id = cat.category_id
         WHERE cat.category_name = 'Puzzle Dimension' AND ch.is_active = 1 AND ch.room_id IS NULL
+          AND ch.payload_json NOT LIKE '%"series"%'
         ORDER BY ch.challenge_id ASC
         """
     ).fetchall()

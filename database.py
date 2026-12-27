@@ -287,6 +287,7 @@ def _translate(sql: str):
     sql = sql.replace("datetime('now')", "enigma_now()")
     if ignore and "ON CONFLICT" not in sql.upper():
         sql = sql.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
+    sql = sql.replace("%", "%%")  # literal percent signs (e.g. LIKE patterns) must be escaped
     sql = sql.replace("?", "%s")
     return sql, ignore
 
@@ -359,11 +360,11 @@ class PgConnection:
         cur = self._conn.cursor()
         if is_insert and "RETURNING" not in sql_t.upper():
             # Ask for the new row straight away, so the id is right even if more inserts follow.
-            cur.execute(sql_t.rstrip().rstrip(";") + " RETURNING *", tuple(params) if params else None)
+            cur.execute(sql_t.rstrip().rstrip(";") + " RETURNING *", tuple(params or ()))
             row = cur.fetchone()
             lastrowid = row[0] if row else None
             return _PgCursor(cur, lastrowid)
-        cur.execute(sql_t, tuple(params) if params else None)
+        cur.execute(sql_t, tuple(params or ()))
         return _PgCursor(cur, lastrowid)
 
     def executescript(self, script: str) -> None:

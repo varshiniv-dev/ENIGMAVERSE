@@ -297,11 +297,13 @@ document.getElementById("caseSubmitForm")?.addEventListener("submit", async (e) 
   const fb = document.getElementById("feedbackBox");
   if (data.correct) {
     EnigmaAudio.success();
+    if (window.Score) Score.sting('win');
     stampCaseClosed();
     fb.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
     window.EnigmaCompletion.show(data, () => window.location.reload());
   } else {
     EnigmaAudio.error();
+    if (window.Score) Score.sting('wrong');
     fb.innerHTML = `<div class="alert alert-danger">${data.message || data.error}</div>`;
   }
 });
