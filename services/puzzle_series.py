@@ -12,7 +12,42 @@ FAMILIES = [
      "blurb": "Numbers that follow a hidden rule. Find the rule, then predict the next number."},
     {"key": "scramble", "name": "Scramble Vault", "puzzle_type": "word_scramble", "count": 11,
      "blurb": "Letters tossed into the wrong order. Put the evidence back together."},
+    {"key": "riddle", "name": "Riddle Run", "puzzle_type": "riddle", "count": 16,
+     "blurb": "Sly riddles with one-word answers. Read every word, the trick is usually in the wording."},
+    {"key": "binary", "name": "Binary Wire", "puzzle_type": "binary_morse", "count": 12,
+     "blurb": "Words sent as 8-bit machine code. Turn each byte into a letter."},
+    {"key": "morse", "name": "Telegraph Run", "puzzle_type": "binary_morse", "count": 12,
+     "blurb": "Telegraph operators sent words as dots and dashes. Decode each letter."},
 ]
+
+RIDDLES = [
+    ("I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What am I?", "MAP"),
+    ("The more you take, the more you leave behind. What am I?", "FOOTSTEPS"),
+    ("I am always hungry and must always be fed. The finger I touch will soon turn red. What am I?", "FIRE"),
+    ("What has keys but can't open locks?", "PIANO"),
+    ("I can be cracked, made, told, and played. What am I?", "CODE"),
+    ("What gets wetter the more it dries?", "TOWEL"),
+    ("I have a face and two hands, but no arms or legs. What am I?", "CLOCK"),
+    ("What can you catch, but not throw?", "COLD"),
+    ("The more of me you have, the less you see. What am I?", "DARKNESS"),
+    ("What comes once in a minute, twice in a moment, but never in a thousand years?", "M"),
+    ("What has an eye, but cannot see?", "NEEDLE"),
+    ("I speak without a mouth and hear without ears. What am I?", "ECHO"),
+    ("What is full of holes but still holds water?", "SPONGE"),
+    ("What has a neck but no head?", "BOTTLE"),
+    ("What can travel around the world while staying in one corner?", "STAMP"),
+    ("What has many teeth but cannot bite?", "COMB"),
+]
+
+MORSE = {
+    "A": ".-", "B": "-...", "C": "-.-.", "D": "-..", "E": ".", "F": "..-.", "G": "--.", "H": "....",
+    "I": "..", "J": ".---", "K": "-.-", "L": ".-..", "M": "--", "N": "-.", "O": "---", "P": ".--.",
+    "Q": "--.-", "R": ".-.", "S": "...", "T": "-", "U": "..-", "V": "...-", "W": ".--", "X": "-..-",
+    "Y": "-.--", "Z": "--..",
+}
+
+CODE_WORDS = ["SIGNAL", "TRAIN", "PORT", "BRIDGE", "CAMERA", "KEYS", "MAPLE", "STORM", "LEDGER", "ANCHOR",
+              "BEACON", "COMPASS", "FALCON", "GHOST", "HARBOR", "JUNGLE"]
 
 PHRASES = [
     "MEET AT THE PIER", "CHECK THE LAMP ROOM", "THE KEY IS HIDDEN", "WATCH THE NORTH GATE",
@@ -75,7 +110,35 @@ def build_series(family: dict) -> list[dict]:
     for order in range(1, total + 1):
         diff, xp = _difficulty(order, total)
         title = f"{family['name']} {order:02d} of {total}"
-        if family["key"] == "cipher":
+        if family["key"] == "riddle":
+            text, answer = RIDDLES[(order - 1) % len(RIDDLES)]
+            payload = {"riddle": text, "prompt": "Enter your single-word answer:"}
+            hints = [
+                "Read the riddle twice. Which word is doing double duty?",
+                f"The answer has {len(answer)} letters and starts with {answer[0]}.",
+                "Test the answer against every clue, not just the first.",
+            ]
+        elif family["key"] == "binary":
+            word = CODE_WORDS[(order - 1) % len(CODE_WORDS)]
+            payload = {"mode": "binary", "encoded": " ".join(format(ord(c), "08b") for c in word),
+                       "prompt": f"Enter the {len(word)}-letter word:"}
+            answer = word
+            hints = [
+                "Each group of eight digits is one letter.",
+                "Convert each group to a number, then to a letter (65 = A).",
+                f"The word has {len(word)} letters.",
+            ]
+        elif family["key"] == "morse":
+            word = CODE_WORDS[(order + 3) % len(CODE_WORDS)]
+            payload = {"mode": "morse", "encoded": " ".join(MORSE[c] for c in word),
+                       "prompt": f"Enter the {len(word)}-letter word:"}
+            answer = word
+            hints = [
+                "Each group of dots and dashes is one letter.",
+                "E is a single dot. T is a single dash.",
+                f"The word has {len(word)} letters.",
+            ]
+        elif family["key"] == "cipher":
             phrase = PHRASES[(order - 1) % len(PHRASES)]
             amount = rng.randint(1, 25) if order > 1 else 3
             payload = {"ciphertext": _shift(phrase, amount), "prompt": "Enter the decoded message:",

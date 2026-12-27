@@ -931,3 +931,59 @@ def seed_puzzle_series(conn):
             if not conn.execute("SELECT 1 FROM challenges WHERE title = ?", (item["title"],)).fetchone():
                 insert_challenge(conn, cat_map, item)
     conn.commit()
+
+
+def seed_second_vault(conn):
+    """The Captain's Ledger: opens only after The Lost Pirate Vault (4729) is unsealed. Idempotent."""
+    from services.validation_service import generate_salt, hash_answer
+    if conn.execute("SELECT 1 FROM rooms WHERE title = ?", ("The Captain's Ledger",)).fetchone():
+        return
+    cat_map = {r["category_name"]: r["category_id"]
+               for r in conn.execute("SELECT category_id, category_name FROM categories").fetchall()}
+    if "Secret Vault" not in cat_map:
+        return
+    salt = generate_salt()
+    cur = conn.execute(
+        """
+        INSERT INTO rooms (title, description, difficulty, final_code_hash, final_code_salt, bonus_xp, is_active)
+        VALUES (?, ?, ?, ?, ?, ?, 1)
+        """,
+        ("The Captain's Ledger",
+         "Captain Blackwood's private ledger is locked behind four more puzzles. Solve them in order to unseal the second vault.",
+         "Hard", hash_answer("1837", salt), salt, 400),
+    )
+    room_id = cur.lastrowid
+    stages = [
+        {"category": "Secret Vault", "stage_no": 1, "title": "Ledger Stage 1 — The Front Page",
+         "description": "The first page is written in a Caesar shift of 5. Read it to find the first digit.",
+         "difficulty": "Easy", "puzzle_type": "caesar_cipher", "base_xp": 60,
+         "payload": {"ciphertext": "TWTS YMJ QTZRNSL GWTF", "hint_shift": "Shift of 5 places.",
+                     "vault_digit": "1", "stage_note": "The first digit is 1.",
+                     "prompt": "Enter the decoded page heading:"},
+         "answer": "OPEN THE LEDGER BOOK",
+         "hints": ["Each letter moved forward by 5 places.", "Look for the word THE.", "The heading has 4 words."]},
+        {"category": "Secret Vault", "stage_no": 2, "title": "Ledger Stage 2 — The Doubling Entries",
+         "description": "The captain kept his accounts in doubling figures. Continue the sequence.",
+         "difficulty": "Easy", "puzzle_type": "number_sequence", "base_xp": 60,
+         "payload": {"sequence": [2, 4, 8, 16, 32, "?"], "vault_digit": "8",
+                     "stage_note": "The second digit is 8.", "prompt": "Enter the next number:"},
+         "answer": "64",
+         "hints": ["Look at how each number compares to the one before.", "Each step doubles.", "32 doubled is 64."]},
+        {"category": "Secret Vault", "stage_no": 3, "title": "Ledger Stage 3 — The Riddle of the Keys",
+         "description": "A riddle is written in the margin, guarding the third digit.",
+         "difficulty": "Medium", "puzzle_type": "riddle", "base_xp": 100,
+         "payload": {"riddle": "What has keys but can't open locks?", "vault_digit": "3",
+                     "stage_note": "The third digit is 3.", "prompt": "Enter your single-word answer:"},
+         "answer": "PIANO",
+         "hints": ["Think about something with black and white parts.", "It makes music.", "Starts with P."]},
+        {"category": "Secret Vault", "stage_no": 4, "title": "Ledger Stage 4 — The Final Entry",
+         "description": "The last entry is scrambled. Rebuild the name of the ledger itself.",
+         "difficulty": "Hard", "puzzle_type": "word_scramble", "base_xp": 120,
+         "payload": {"scrambled": "R E D G E L", "vault_digit": "7",
+                     "stage_note": "The last digit is 7.", "prompt": "Arrange the letters into the word:"},
+         "answer": "LEDGER",
+         "hints": ["It is the book itself.", "Starts with L.", "Six letters."]},
+    ]
+    for stage in stages:
+        insert_challenge(conn, cat_map, stage, room_id=room_id)
+    conn.commit()

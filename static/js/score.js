@@ -1,146 +1,177 @@
-/* ENIGMAVERSE score: a live, looping soundtrack built in the browser.
-   Calm groove plays through the session. A clue switches to a tense layer
-   (drone, heartbeat, dissonant bells) and fades back. Nothing is downloaded. */
+/* ENIGMAVERSE score v2.
+   The music is rendered once as a long loop and played by the audio engine itself,
+   so timers and busy pages cannot interrupt it. The playback position is remembered
+   for the session, so the song carries on from the same place on the next page.
+   A clue switches to a tense loop (drone, heartbeat, dissonant bells) and back. */
 (function () {
   var KEY = "enigmaverse_music";
-  var TEMPO = 104;
-  var EIGHTH = 60 / TEMPO / 2;
-  var ctx = null, master = null, calmBus = null, tenseBus = null;
-  var started = false, timer = null, nextTime = 0, step = 0;
-  var tenseNodes = [], tenseTimer = null, backTimer = null, mode = "calm";
+  var T0_KEY = "enigmaverse_music_t0";
+  var TENSE_KEY = "enigmaverse_tense_until";
+  var BPM = 100;
+  var EIGHTH = 60 / BPM / 2;
+  var CALM_BARS = 16;
+  var CALM_SECONDS = CALM_BARS * 8 * EIGHTH;   // 38.4 s
+  var TENSE_SECONDS = 8;
+
+  var CHORDS = [
+    { root: 45, notes: [57, 60, 64, 69] },   // Am
+    { root: 41, notes: [53, 57, 60, 65] },   // F
+    { root: 48, notes: [48, 52, 55, 60] },   // C
+    { root: 43, notes: [55, 59, 62, 67] }    // G
+  ];
+  var PATTERN = [0, 1, 2, 3, 2, 1, 2, 1];
+
+  var ctx = null, master = null, calmGain = null, tenseGain = null;
+  var calmBuf = null, tenseBuf = null, calmSrc = null, tenseSrc = null;
+  var started = false, starting = false, backTimer = null;
   var enabled = localStorage.getItem(KEY) !== "off";
-  var noiseBuf = null;
+  var mode = "calm";
 
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-  function ensure() {
-    if (ctx || !(window.AudioContext || window.webkitAudioContext)) return ctx;
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain();
-    master.gain.value = 0.9;
-    master.connect(ctx.destination);
-    calmBus = ctx.createGain(); calmBus.gain.value = 1; calmBus.connect(master);
-    tenseBus = ctx.createGain(); tenseBus.gain.value = 0; tenseBus.connect(master);
-    var len = ctx.sampleRate * 0.25;
-    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var d = noiseBuf.getChannelData(0);
-    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    return ctx;
-  }
-
-  function tone(bus, type, freq, t, dur, vol, endFreq) {
-    var o = ctx.createOscillator(), g = ctx.createGain();
+  function addTone(c, dest, type, freq, t, dur, vol, endFreq) {
+    var o = c.createOscillator(), g = c.createGain();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
     if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(bus);
+    o.connect(g); g.connect(dest);
     o.start(t); o.stop(t + dur + 0.05);
   }
 
-  function hat(bus, t, vol) {
-    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = 7000;
+  function noiseBuffer(c) {
+    var len = Math.floor(c.sampleRate * 0.25);
+    var b = c.createBuffer(1, len, c.sampleRate);
+    var d = b.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+
+  function addHat(c, dest, t, vol, noise) {
+    var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = noise; f.type = "highpass"; f.frequency.value = 7000;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-    s.connect(f); f.connect(g); g.connect(bus);
+    s.connect(f); f.connect(g); g.connect(dest);
     s.start(t); s.stop(t + 0.06);
   }
 
-  // Calm groove: Am - F - C - G, eighth-note arpeggio, bass on the pulse, light hats.
-  var CHORDS = [
-    { root: 45, notes: [57, 60, 64, 69] },
-    { root: 41, notes: [53, 57, 60, 65] },
-    { root: 48, notes: [48, 52, 55, 60] },
-    { root: 43, notes: [55, 59, 62, 67] }
-  ];
-  var PATTERN = [0, 1, 2, 3, 2, 1, 2, 1];
+  function renderCalm(sr) {
+    var c = new OfflineAudioContext(2, Math.ceil(sr * CALM_SECONDS), sr);
+    var noise = noiseBuffer(c);
+    for (var i = 0; i < CALM_BARS * 8; i++) {
+      var t = i * EIGHTH;
+      var chord = CHORDS[Math.floor(i / 8) % CHORDS.length];
+      var idx = i % 8;
+      addTone(c, c.destination, "triangle", hz(chord.notes[PATTERN[idx]]), t, EIGHTH * 1.6, 0.05);
+      if (idx === 0 || idx === 4) addTone(c, c.destination, "sine", hz(chord.root), t, EIGHTH * 3.2, 0.16);
+      if (idx % 2 === 1) addHat(c, c.destination, t, 0.035, noise);
+    }
+    return c.startRendering();
+  }
 
-  function scheduleCalm() {
-    while (nextTime < ctx.currentTime + 0.2) {
-      var bar = Math.floor(step / 8) % CHORDS.length;
-      var idx = step % 8;
-      var chord = CHORDS[bar];
-      tone(calmBus, "triangle", hz(chord.notes[PATTERN[idx]]), nextTime, EIGHTH * 1.6, 0.05);
-      if (idx === 0 || idx === 4) tone(calmBus, "sine", hz(chord.root), nextTime, EIGHTH * 3.2, 0.16);
-      if (idx % 2 === 1) hat(calmBus, nextTime, 0.035);
-      nextTime += EIGHTH;
-      step++;
+  function renderTense(sr) {
+    var c = new OfflineAudioContext(2, Math.ceil(sr * TENSE_SECONDS), sr);
+    var fade = 0.5;
+    [38, 45].forEach(function (m) {
+      [-7, 7].forEach(function (cents) {
+        var o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+        o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = cents;
+        f.type = "lowpass"; f.frequency.value = 320; f.Q.value = 4;
+        g.gain.setValueAtTime(0, 0);
+        g.gain.linearRampToValueAtTime(0.035, fade);
+        g.gain.setValueAtTime(0.035, TENSE_SECONDS - fade);
+        g.gain.linearRampToValueAtTime(0, TENSE_SECONDS);
+        o.connect(f); f.connect(g); g.connect(c.destination);
+        o.start(0); o.stop(TENSE_SECONDS);
+      });
+    });
+    for (var beat = 0; beat < TENSE_SECONDS; beat++) {
+      addTone(c, c.destination, "sine", 58, beat, 0.22, 0.4, 34);
+      addTone(c, c.destination, "sine", 58, beat + 0.28, 0.16, 0.22, 34);
+    }
+    [1.3, 3.4, 5.1, 6.9].forEach(function (t, i) {
+      addTone(c, c.destination, "sine", hz(70 + (i % 2)), t, 2.2, 0.05);
+    });
+    return c.startRendering();
+  }
+
+  function ensureCtx() {
+    if (ctx || !(window.AudioContext || window.webkitAudioContext)) return ctx;
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain();
+    master.gain.value = enabled ? 0.9 : 0;
+    master.connect(ctx.destination);
+    calmGain = ctx.createGain(); calmGain.gain.value = 1; calmGain.connect(master);
+    tenseGain = ctx.createGain(); tenseGain.gain.value = 0; tenseGain.connect(master);
+    return ctx;
+  }
+
+  function sessionNow() { return Date.now(); }
+
+  function startLoops() {
+    var t0 = parseFloat(sessionStorage.getItem(T0_KEY));
+    if (!t0) { t0 = sessionNow(); sessionStorage.setItem(T0_KEY, String(t0)); }
+    var elapsed = (sessionNow() - t0) / 1000;
+
+    calmSrc = ctx.createBufferSource();
+    calmSrc.buffer = calmBuf; calmSrc.loop = true;
+    calmSrc.connect(calmGain);
+    calmSrc.start(0, elapsed % CALM_SECONDS);
+
+    tenseSrc = ctx.createBufferSource();
+    tenseSrc.buffer = tenseBuf; tenseSrc.loop = true;
+    tenseSrc.connect(tenseGain);
+    tenseSrc.start(0, elapsed % TENSE_SECONDS);
+
+    started = true;
+    var until = parseFloat(sessionStorage.getItem(TENSE_KEY) || "0");
+    if (until > sessionNow()) {
+      setMode("tense");
+      backTimer = setTimeout(function () { setMode("calm"); }, until - sessionNow());
     }
   }
 
-  function tick() {
-    if (!ctx || !started) return;
-    if (mode === "calm") scheduleCalm();
-  }
-
-  // Tense layer: a low detuned drone, a heartbeat and bells that clash with it.
-  function startTense() {
-    ensure();
-    stopTense();
-    [38, 45].forEach(function (m) {
-      [-7, 7].forEach(function (cents) {
-        var o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-        o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = cents;
-        f.type = "lowpass"; f.frequency.value = 320; f.Q.value = 4;
-        g.gain.value = 0.035;
-        o.connect(f); f.connect(g); g.connect(tenseBus);
-        o.start(); tenseNodes.push(o);
-      });
-    });
-    tenseTimer = setInterval(function () {
-      var t = ctx.currentTime;
-      tone(tenseBus, "sine", 58, t, 0.22, 0.4, 34);
-      tone(tenseBus, "sine", 58, t + 0.28, 0.16, 0.22, 34);
-    }, 900);
-    backTimer = setInterval(function () {
-      if (!ctx) return;
-      var t = ctx.currentTime;
-      if (Math.random() < 0.7) tone(tenseBus, "sine", hz(70 + Math.floor(Math.random() * 3)), t, 2.4, 0.05);
-    }, 2400);
-  }
-
-  function stopTense() {
-    tenseNodes.forEach(function (o) { try { o.stop(); } catch (e) {} });
-    tenseNodes = [];
-    clearInterval(tenseTimer); clearInterval(backTimer);
-    tenseTimer = null; backTimer = null;
-  }
-
-  function fadeTo(next) {
-    if (!ctx) return;
-    mode = next;
-    var t = ctx.currentTime;
-    calmBus.gain.cancelScheduledValues(t);
-    tenseBus.gain.cancelScheduledValues(t);
-    calmBus.gain.setTargetAtTime(next === "calm" ? 1 : 0, t, 0.35);
-    tenseBus.gain.setTargetAtTime(next === "tense" ? 1 : 0, t, 0.35);
-    if (next === "tense") startTense(); else setTimeout(function () { if (mode === "calm") stopTense(); }, 1500);
-  }
-
   function begin() {
-    ensure();
-    if (!ctx || started) return;
-    ctx.resume();
-    started = true;
-    nextTime = ctx.currentTime + 0.1;
-    timer = setInterval(tick, 25);
+    if (started || starting || !enabled) return;
+    var c = ensureCtx();
+    if (!c) return;
+    starting = true;
+    var go = function () {
+      Promise.all([renderCalm(c.sampleRate), renderTense(c.sampleRate)]).then(function (bufs) {
+        calmBuf = bufs[0]; tenseBuf = bufs[1];
+        startLoops();
+        starting = false;
+      });
+    };
+    c.resume().then(go).catch(function () { starting = false; });
   }
 
-  function stop() {
-    if (timer) clearInterval(timer);
-    timer = null; started = false;
-    stopTense();
-    if (ctx) { calmBus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); tenseBus.gain.setTargetAtTime(0, ctx.currentTime, 0.2); }
-    mode = "calm";
+  function setMode(next) {
+    mode = next;
+    if (!ctx) return;
+    var t = ctx.currentTime;
+    calmGain.gain.cancelScheduledValues(t);
+    tenseGain.gain.cancelScheduledValues(t);
+    calmGain.gain.setTargetAtTime(next === "calm" ? 1 : 0, t, 0.4);
+    tenseGain.gain.setTargetAtTime(next === "tense" ? 1 : 0, t, 0.4);
+  }
+
+  function tense(ms) {
+    if (!enabled) return;
+    begin();
+    sessionStorage.setItem(TENSE_KEY, String(sessionNow() + ms));
+    setMode("tense");
+    clearTimeout(backTimer);
+    backTimer = setTimeout(function () { setMode("calm"); }, ms);
   }
 
   function setEnabled(on) {
     enabled = on;
     localStorage.setItem(KEY, on ? "on" : "off");
-    if (on) { begin(); if (ctx) { calmBus.gain.setTargetAtTime(1, ctx.currentTime, 0.3); } }
-    else stop();
+    if (ctx) master.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, 0.2);
+    if (on) begin();
     paintButtons();
   }
 
@@ -152,49 +183,42 @@
     });
   }
 
-  // Creepy sting: when something is found, the tense layer plays for a few seconds, then the groove returns.
   function sting(kind) {
     if (!enabled) return;
-    begin(); ensure();
-    var t = ctx.currentTime;
+    begin();
+    var c = ensureCtx();
+    if (!c) return;
+    var t = c.currentTime;
     if (kind === "clue") {
-      tone(master, "sine", 1100, t, 1.4, 0.08, 260);
-      tone(master, "sawtooth", hz(65), t + 0.1, 1.2, 0.05, hz(52));
-      tone(master, "sine", hz(70), t + 0.55, 1.6, 0.05);
+      addTone(c, master, "sine", 1100, t, 1.4, 0.08, 260);
+      addTone(c, master, "sawtooth", hz(65), t + 0.1, 1.2, 0.05, hz(52));
+      addTone(c, master, "sine", hz(70), t + 0.55, 1.6, 0.05);
       tense(7000);
     } else if (kind === "wrong") {
-      tone(master, "sine", 110, t, 0.5, 0.35, 38);
-      tone(master, "sawtooth", hz(56), t, 0.8, 0.06);
-      tone(master, "sawtooth", hz(57), t, 0.8, 0.06);
+      addTone(c, master, "sine", 110, t, 0.5, 0.35, 38);
+      addTone(c, master, "sawtooth", hz(56), t, 0.8, 0.06);
+      addTone(c, master, "sawtooth", hz(57), t, 0.8, 0.06);
       tense(4000);
     } else if (kind === "win") {
-      [60, 64, 67, 72].forEach(function (m, i) { tone(master, "triangle", hz(m), t + i * 0.12, 0.5, 0.1); });
-      setTimeout(function () { if (enabled) fadeTo("calm"); }, 1200);
+      [60, 64, 67, 72].forEach(function (m, i) { addTone(c, master, "triangle", hz(m), t + i * 0.12, 0.5, 0.1); });
+      setTimeout(function () { setMode("calm"); }, 1200);
     }
   }
 
-  var backTimerTense = null;
-  function tense(ms) {
-    if (!enabled) return;
-    begin(); ensure();
-    fadeTo("tense");
-    clearTimeout(backTimerTense);
-    backTimerTense = setTimeout(function () { fadeTo("calm"); }, ms);
-  }
-
   window.Score = {
-    start: function () { if (enabled) begin(); },
+    start: function () { begin(); },
     toggle: function () { setEnabled(!enabled); },
     isOn: function () { return enabled; },
     sting: sting,
-    tense: tense
+    tense: tense,
+    status: function () { return { started: started, mode: mode, enabled: enabled, sessionPosition: sessionStorage.getItem(T0_KEY) ? 'set' : 'unset' }; }
   };
 
-  // Browsers only allow sound after a click or key press, so the music starts on the first one.
+  // Browsers only allow sound after a click or key press. Try at once, then on the first gesture.
   function firstGesture() {
     document.removeEventListener("pointerdown", firstGesture);
     document.removeEventListener("keydown", firstGesture);
-    if (enabled) begin();
+    begin();
   }
   document.addEventListener("pointerdown", firstGesture);
   document.addEventListener("keydown", firstGesture);
@@ -203,5 +227,5 @@
     var btn = e.target && e.target.closest ? e.target.closest("[data-ambience-toggle]") : null;
     if (btn) setEnabled(!enabled);
   });
-  document.addEventListener("DOMContentLoaded", paintButtons);
+  document.addEventListener("DOMContentLoaded", function () { paintButtons(); begin(); });
 })();

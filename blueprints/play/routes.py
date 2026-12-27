@@ -8,7 +8,7 @@ from services.scene_service import GENERATED_PREFIX, SCENE, get_state
 
 play_bp = Blueprint("play", __name__)
 
-CASES_PER_PAGE = 3
+CASES_PER_PAGE = 5
 PUZZLES_PER_PAGE = 4
 
 
@@ -71,3 +71,55 @@ def puzzle_choice():
     ).fetchall()
     picks = random.sample(list(rows), min(PUZZLES_PER_PAGE, len(rows)))
     return render_template("play/puzzles.html", puzzles=picks)
+
+
+@play_bp.route("/puzzle-tab")
+@login_required
+def puzzle_tab():
+    """The Puzzle Tab: every puzzle type, what it is, and how far the player has got."""
+    from services.puzzle_catalog import describe
+    rows = get_db().execute(
+        """
+        SELECT ch.puzzle_type, COUNT(*) AS total,
+               SUM(CASE WHEN COALESCE(p.status, '') = 'completed' THEN 1 ELSE 0 END) AS solved
+        FROM challenges ch
+        JOIN categories cat ON cat.category_id = ch.category_id
+        LEFT JOIN progress p ON p.challenge_id = ch.challenge_id AND p.user_id = ?
+        WHERE cat.category_name = 'Puzzle Dimension' AND ch.is_active = 1
+          AND ch.puzzle_type != 'detective_case'
+        GROUP BY ch.puzzle_type
+        ORDER BY ch.puzzle_type
+        """,
+        (session["user_id"],),
+    ).fetchall()
+    types = []
+    for r in rows:
+        name, blurb = describe(r["puzzle_type"])
+        types.append({"key": r["puzzle_type"], "name": name, "blurb": blurb,
+                      "total": r["total"], "solved": r["solved"] or 0})
+    return render_template("play/tab.html", types=types)
+
+
+@play_bp.route("/puzzle-tab/<puzzle_type>")
+@login_required
+def puzzle_type_list(puzzle_type: str):
+    """Every puzzle of one type. Series trials are opened from the series page."""
+    from services.puzzle_catalog import describe
+    rows = get_db().execute(
+        """
+        SELECT ch.challenge_id, ch.title, ch.description, ch.difficulty, ch.base_xp,
+               ch.payload_json, COALESCE(p.status, 'not_started') AS status
+        FROM challenges ch
+        LEFT JOIN progress p ON p.challenge_id = ch.challenge_id AND p.user_id = ?
+        WHERE ch.puzzle_type = ? AND ch.is_active = 1 AND ch.room_id IS NULL
+        ORDER BY ch.challenge_id ASC
+        """,
+        (session["user_id"], puzzle_type),
+    ).fetchall()
+    if not rows:
+        abort(404)
+    standalone = [r for r in rows if '"series"' not in r["payload_json"]]
+    series = [r for r in rows if '"series"' in r["payload_json"]]
+    name, blurb = describe(puzzle_type)
+    return render_template("play/type.html", name=name, blurb=blurb,
+                           puzzles=standalone, series_count=len(series))

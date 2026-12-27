@@ -44,6 +44,39 @@ SUSPECT_NAMES = [
 ITEMS = ["silver pen", "torn glove", "brass key", "wool scarf", "pocket watch", "red ribbon", "steel cufflink"]
 TIMES = ["21:40", "22:15", "23:05", "23:50", "00:20", "01:10"]
 
+SILLY_ITEMS = ["Golden Trophy", "Championship Cake", "Bike Helmet", "Class Hamster", "Robot Dog",
+                "Grandma's Ukulele", "Birthday Ice Cream Tub", "Lucky Rubber Duck"]
+
+SILLY_LOCATIONS = [
+    {"name": "the school gym", "places": ["the trophy cabinet", "the scoreboard", "the equipment shed"],
+     "rooms": ["trophy cabinet", "equipment shed", "changing room"],
+     "objects": ["Whistle", "Muddy sneaker", "Lost-and-found box", "Clipboard", "Bag of marbles", "Sports drink"],
+     "sky": ["#101a10", "#244024", "#cdeccd"]},
+    {"name": "the petting zoo", "places": ["the goat pen", "the feed barrel", "the ticket hut"],
+     "rooms": ["goat pen", "feed store", "ticket hut"],
+     "objects": ["Half-eaten carrot", "Goat bell", "Ticket stub", "Muddy wellington", "Bucket", "Hay bale"],
+     "sky": ["#1a1408", "#4a3a1a", "#f0dca0"]},
+    {"name": "the county fair", "places": ["the ferris wheel", "the prize booth", "the lemonade stand"],
+     "rooms": ["prize booth", "tent", "ferris wheel cabin"],
+     "objects": ["Candyfloss stick", "Sticky receipt", "Raffle ticket", "Balloon", "Popcorn box", "Fair map"],
+     "sky": ["#1b0b1f", "#43204a", "#ffd1a6"]},
+    {"name": "the public library", "places": ["the reading room", "the returns desk", "the stairwell"],
+     "rooms": ["reading room", "returns desk", "stairwell"],
+     "objects": ["Overdue book", "Library card", "Pencil stub", "Sticky note", "Cold tea", "Bookmark"],
+     "sky": ["#0f0d08", "#2e2a1c", "#e8e0c4"]},
+    {"name": "the water park", "places": ["the slide tower", "the changing room", "the snack bar"],
+     "rooms": ["slide tower", "changing room", "snack bar"],
+     "objects": ["Wet towel", "Flip-flop", "Sunscreen bottle", "Ice cream receipt", "Locker key", "Swim cap"],
+     "sky": ["#07202a", "#124a5c", "#bff0ff"]},
+]
+
+SILLY_SUSPECTS = [
+    ("Marta Kell", "Head of the Bake Sale"), ("Dev Anand", "Unicycle Instructor"),
+    ("Helena Strand", "Class Gossip Reporter"), ("Jonah Park", "Ice Cream Van Driver"),
+    ("Yara Haddon", "Tuck Shop Accountant"), ("Silas Moreau", "Pigeon Whisperer"),
+    ("Priya Nair", "School Nurse"), ("Leon Castell", "Official Balloon Inflator"),
+]
+
 SLOTS_HOTSPOT = [(90, 120, 110, 90), (360, 70, 120, 70), (640, 330, 130, 90), (300, 300, 80, 60), (740, 90, 90, 90)]
 SLOTS_CHARACTER = [(150, 220), (520, 230), (740, 230)]
 
@@ -54,9 +87,15 @@ def _slug(name: str) -> str:
 
 def build_scene(seed: int) -> dict:
     rng = random.Random(seed)
-    loc = rng.choice(LOCATIONS)
-    victim = rng.choice(VICTIMS)
-    picked = rng.sample(SUSPECT_NAMES, 3)
+    silly = random.Random(f"silly-{seed}").random() < 0.5
+    if silly:
+        loc = rng.choice(SILLY_LOCATIONS)
+        victim = rng.choice(SILLY_ITEMS)
+        picked = rng.sample(SILLY_SUSPECTS, 3)
+    else:
+        loc = rng.choice(LOCATIONS)
+        victim = rng.choice(VICTIMS)
+        picked = rng.sample(SUSPECT_NAMES, 3)
     suspects = [{"id": _slug(n), "name": n, "role": r} for n, r in picked]
     culprit = rng.choice(suspects)
     innocents = [s for s in suspects if s is not culprit]
@@ -73,7 +112,7 @@ def build_scene(seed: int) -> dict:
     cn = culprit["name"]
     culprit_clues = [
         f"{cn} was seen leaving the {room} shortly before {time}.",
-        f"A {item} belonging to {cn} was found near {victim}.",
+        f"A {item} belonging to {cn} was found at the scene.",
         f"The {room} was locked from the inside, and only {cn} carried a key to it.",
     ]
     innocent_clues = [
@@ -120,12 +159,20 @@ def build_scene(seed: int) -> dict:
             ],
         }
 
-    title = f"The {victim} Case"
-    briefing = (
-        f"{victim} was found at the {loc['name']} with the lights off and the door bolted from inside. "
-        f"Three people were on the premises that night. Walk the scene, inspect what looks wrong, "
-        f"and question each suspect. Gather at least 3 pieces of evidence before you accuse anyone."
-    )
+    if silly:
+        title = f"The Case of the {victim}"
+        briefing = (
+            f"The {victim.lower()} vanished from {loc['name']} at {time}. Three suspects were nearby, "
+            f"and one of them is suspiciously sticky with ice cream. Walk the scene, question everyone, "
+            f"and find out who took it. Gather at least 3 pieces of evidence before you accuse anyone."
+        )
+    else:
+        title = f"The {victim} Case"
+        briefing = (
+            f"{victim} was found at the {loc['name']} with the lights off and the door bolted from inside. "
+            f"Three people were on the premises that night. Walk the scene, inspect what looks wrong, "
+            f"and question each suspect. Gather at least 3 pieces of evidence before you accuse anyone."
+        )
 
     return {
         "title": title,

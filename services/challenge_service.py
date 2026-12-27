@@ -8,16 +8,42 @@ from services.scoring_service import calculate_level, calculate_score
 from services.validation_service import verify_answer
 
 
+# A vault that can only be opened after another vault has been unsealed.
+ROOM_PREREQUISITES = {"The Captain's Ledger": "The Lost Pirate Vault"}
+
+
+def room_unlocked(conn: sqlite3.Connection, user_id: int, room_id: int) -> bool:
+    title = conn.execute("SELECT title FROM rooms WHERE room_id = ?", (room_id,)).fetchone()
+    if title is None:
+        return False
+    prereq = ROOM_PREREQUISITES.get(title["title"])
+    if prereq is None:
+        return True
+    done = conn.execute(
+        """
+        SELECT 1 FROM room_completions rc
+        JOIN rooms r ON r.room_id = rc.room_id
+        WHERE rc.user_id = ? AND r.title = ?
+        """,
+        (user_id, prereq),
+    ).fetchone()
+    return done is not None
+
+
 def is_challenge_unlocked(
     conn: sqlite3.Connection, user_id: int, challenge_row: sqlite3.Row
 ) -> bool:
     """
-    Standalone challenges (room_id IS NULL or stage_no <= 1) are unlocked by default.
-    Escape room stages > 1 require stage_no - 1 in the same room to be completed.
+    Standalone challenges (room_id IS NULL) are unlocked by default.
+    A vault needs its prerequisite vault unsealed first, and its stages open in order.
     """
     room_id = challenge_row["room_id"]
     stage_no = challenge_row["stage_no"] or 0
-    if room_id is None or stage_no <= 1:
+    if room_id is None:
+        return True
+    if not room_unlocked(conn, user_id, room_id):
+        return False
+    if stage_no <= 1:
         return True
 
     prev_stage = conn.execute(
@@ -251,6 +277,8 @@ def submit_vault_master_code(
     ).fetchone()
     if not room:
         return 404, {"ok": False, "error": "Escape vault not found."}
+    if not room_unlocked(conn, user_id, room_id):
+        return 403, {"ok": False, "error": "This vault is still sealed. Unseal the vault before it first."}
 
     stages = conn.execute(
         """

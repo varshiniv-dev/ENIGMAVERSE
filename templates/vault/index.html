@@ -2,11 +2,18 @@
 {% block title %}Secret Vault — ENIGMAVERSE{% endblock %}
 {% block content %}
 <div class="mb-4">
-  <div class="font-mono-code small text-gold">DIVISION III // SEQUENTIAL ESCAPE ROOM</div>
+  <div class="font-mono-code small text-gold">DIVISION III // SEQUENTIAL ESCAPE ROOMS</div>
   <h1 class="h2 fw-bold">The Secret Vaults</h1>
 </div>
 
 {% for v in vaults %}
+{% if v.locked %}
+<div class="dossier-card p-4 mb-4 text-center">
+  <div class="font-mono-code small text-muted-noir mb-2">SEALED</div>
+  <h2 class="h3 fw-bold mb-2"><i class="bi bi-lock-fill text-gold me-2"></i>{{ v.room.title }}</h2>
+  <p class="text-muted-noir mb-0">This vault is still sealed. Unseal <strong>The Lost Pirate Vault</strong> first, then come back.</p>
+</div>
+{% else %}
 <div class="dossier-card p-4 mb-4 {% if v.is_unsealed %}vault-unsealed-glow{% endif %}" id="vaultCard{{ v.room.room_id }}">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <div>
@@ -19,7 +26,6 @@
   </div>
   <p class="text-muted-noir">{{ v.room.description }}</p>
 
-  <!-- 4 Sequential Stages -->
   <div class="row g-3 mb-4">
     {% for stg in v.stages %}
     <div class="col-md-6 col-xl-3">
@@ -46,7 +52,6 @@
     {% endfor %}
   </div>
 
-  <!-- Master Combination Dial -->
   <div class="vault-dial-box text-center">
     <div class="font-mono-code small text-gold mb-2">MASTER 4-DIGIT COMBINATION LOCK</div>
     {% if v.is_unsealed %}
@@ -62,6 +67,7 @@
     {% endif %}
   </div>
 </div>
+{% endif %}
 {% endfor %}
 {% endblock %}
 
@@ -79,11 +85,13 @@ async function unlockVault(e, roomId) {
   const fb = document.getElementById(`vaultFeedback${roomId}`);
   if (data.correct) {
     EnigmaAudio.success();
+    if (window.Score) Score.sting('win');
     document.getElementById(`vaultCard${roomId}`).classList.add("vault-unsealed-glow");
     fb.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
     setTimeout(() => window.location.reload(), 1600);
   } else {
     EnigmaAudio.error();
+    if (window.Score) Score.sting('wrong');
     fb.innerHTML = `<div class="alert alert-danger">${data.message || data.error}</div>`;
   }
 }

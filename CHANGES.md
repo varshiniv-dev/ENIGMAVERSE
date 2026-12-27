@@ -112,3 +112,21 @@ Notes:
 - Case-specific hints and a silly-premise case generator.
 - Unlocking a hidden room after collecting 4 vault clues.
 - Music that continues across page loads without a pause.
+
+
+## Version 14: music, Puzzle Tab, more puzzles, comedy cases, second vault
+- **Music rebuilt.** The track is rendered once as a 38-second loop and played by the audio engine, not scheduled by timers, so it no longer cuts out. The position in the song is remembered for the session, so it carries on from the same place on the next page. Clues switch to a tense loop, which fades back.
+- **Puzzle Tab** (Puzzle Dimension in the sidebar): every puzzle type, with a plain description and how many trials and how many are solved. Choose a type to see its puzzles and play them.
+- **Three new puzzle families** (each unlocks one trial at a time):
+  - Riddle Run: 16 riddles with one-word answers.
+  - Binary Wire: 12 words sent as 8-bit code.
+  - Telegraph Run: 12 words in Morse code.
+- **Comedy cases:** about half of the generated crime scenes are now silly, such as "The Case of the Golden Trophy" or "The Case of the Birthday Ice Cream Tub." The crime list shows five cases.
+- **The Captain's Ledger** (second vault): opens only after The Lost Pirate Vault (4729) is unsealed. Four stages, master code 1837. Until then the vault shows as sealed.
+- **Bug fix:** PostgreSQL treats a percent sign in a query as a placeholder. All queries are now escaped correctly.
+- **Tests:** 60 passing on SQLite and on PostgreSQL.
+
+## Still to build
+- Documents you can highlight, and string connections between documents and photos on the case board.
+- Hints that point toward the culprit, for each generated case.
+- Hand-written silly cases with real documents (the generated ones use the same clue templates).

@@ -33,7 +33,7 @@
       <a class="hq-nav-link {% if request.endpoint in ('game.investigations', 'game.play_challenge') and challenge is defined and challenge.puzzle_type == 'detective_case' %}active{% endif %}" href="{{ url_for('game.investigations') }}">
         <i class="bi bi-search"></i> Investigation Mode
       </a>
-      <a class="hq-nav-link {% if request.endpoint == 'game.puzzles' %}active{% endif %}" href="{{ url_for('game.puzzles') }}">
+      <a class="hq-nav-link {% if request.endpoint in ('play.puzzle_tab', 'play.puzzle_type_list', 'play.series_index', 'game.puzzles') %}active{% endif %}" href="{{ url_for('play.puzzle_tab') }}">
         <i class="bi bi-cpu"></i> Puzzle Dimension
       </a>
       <a class="hq-nav-link {% if request.endpoint == 'game.vault' %}active{% endif %}" href="{{ url_for('game.vault') }}">

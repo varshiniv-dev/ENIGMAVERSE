@@ -164,8 +164,13 @@ def vault():
         "SELECT * FROM rooms WHERE is_active = 1 ORDER BY room_id ASC"
     ).fetchall()
 
+    from services.challenge_service import room_unlocked
     vault_data = []
     for r in rooms:
+        if not room_unlocked(db, uid, r["room_id"]):
+            vault_data.append({"room": dict(r), "stages": [], "all_stages_solved": False,
+                               "is_unsealed": False, "locked": True})
+            continue
         stages = db.execute(
             """
             SELECT ch.challenge_id, ch.stage_no, ch.title, ch.difficulty, ch.base_xp,
@@ -212,6 +217,7 @@ def vault():
                 "stages": stage_list,
                 "all_stages_solved": all_solved and len(stage_list) > 0,
                 "is_unsealed": completion is not None,
+                "locked": False,
             }
         )
 
