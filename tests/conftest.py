@@ -1,4 +1,4 @@
-﻿from seed_programming import seed_programming_challenges
+from seed_programming import seed_programming_challenges
 from services.auth_service import register_user
 from scripts.seed_data import seed_all
 from database import get_db
@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.abspath(
 
 @pytest.fixture
 def app():
+    from database import reset_postgres_schema
+    reset_postgres_schema()
     db_fd, db_path = tempfile.mkstemp(suffix=".db")
 
     class TempTestConfig(Config):

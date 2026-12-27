@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import datetime, timedelta
 from typing import Any, Dict, List
 from services.scoring_service import calculate_level, get_rank_title
 
@@ -280,35 +281,26 @@ def get_learning_journey_analytics(db: sqlite3.Connection, user_id: int) -> Dict
         (user_id,),
     ).fetchall()
 
-    # Weekly completions (last 7 days)
+    # Weekly completions (last 7 days), computed in Python so it works on any database
+    today = datetime.utcnow().date()
+    days = [(today - timedelta(days=i)).isoformat() for i in range(6, -1, -1)]
     weekly_rows = db.execute(
         """
-        SELECT date(completed_at) AS day, COUNT(*) AS cnt
+        SELECT substr(completed_at, 1, 10) AS day, COUNT(*) AS cnt
         FROM (
             SELECT completed_at FROM progress WHERE user_id = ? AND status = 'completed' AND completed_at IS NOT NULL
             UNION ALL
             SELECT completed_at FROM programming_progress WHERE user_id = ? AND status = 'completed' AND completed_at IS NOT NULL
-        )
-        WHERE date(completed_at) >= date('now', '-6 days')
-        GROUP BY date(completed_at)
+        ) AS done
+        WHERE substr(completed_at, 1, 10) >= ?
+        GROUP BY substr(completed_at, 1, 10)
         ORDER BY day ASC
         """,
-        (user_id, user_id),
+        (user_id, user_id, days[0]),
     ).fetchall()
     weekly_map = {r["day"]: r["cnt"] for r in weekly_rows}
-
-    days_list = db.execute(
-        """
-        WITH RECURSIVE dates(d) AS (
-            SELECT date('now', '-6 days')
-            UNION ALL
-            SELECT date(d, '+1 day') FROM dates WHERE d < date('now')
-        )
-        SELECT d FROM dates
-        """
-    ).fetchall()
-    weekly_labels = [r["d"][5:] for r in days_list]  # MM-DD
-    weekly_values = [weekly_map.get(r["d"], 0) for r in days_list]
+    weekly_labels = [d[5:] for d in days]  # MM-DD
+    weekly_values = [weekly_map.get(d, 0) for d in days]
 
     recent_reflections = db.execute(
         """

@@ -46,5 +46,8 @@ You should see **36 passed**. If any fail, copy the error and send it to me.
 
 IMPORTANT: on Vercel the database lives in `/tmp`, so user accounts and progress can disappear when the server restarts. This is the biggest thing still to fix. Until the Postgres move is done, treat the live site as a demo, not a place to store real user accounts.
 
-## 5. Next big step (not in this release yet)
+## 5. Database
+- On your computer the app uses SQLite (the `instance/` folder). You don't need to set anything.
+- On Vercel, set `DATABASE_URL` to your Neon connection string. The app then uses PostgreSQL, so accounts and progress persist.
+- To run the tests against PostgreSQL, set `DATABASE_URL` first. Otherwise the tests use SQLite.
 Move to Postgres (Neon or Supabase both have free tiers). Ask me and I'll write that migration next.

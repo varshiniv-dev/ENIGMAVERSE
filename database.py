@@ -1,6 +1,14 @@
 import os
+import re
 import sqlite3
 from flask import current_app, g
+
+try:
+    import psycopg
+except ImportError:  # local SQLite-only installs
+    psycopg = None
+
+IntegrityError = (sqlite3.IntegrityError,) if psycopg is None else (sqlite3.IntegrityError, psycopg.IntegrityError)
 
 SCHEMA_SQL = """
 PRAGMA foreign_keys = ON;
@@ -15,7 +23,11 @@ CREATE TABLE IF NOT EXISTS users (
     account_status TEXT NOT NULL DEFAULT 'active' CHECK(account_status IN ('active', 'suspended')),
     total_xp INTEGER NOT NULL DEFAULT 0 CHECK(total_xp >= 0),
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    last_login TEXT
+    last_login TEXT,
+    avatar_id TEXT NOT NULL DEFAULT 'detective_1',
+    current_streak INTEGER NOT NULL DEFAULT 0,
+    longest_streak INTEGER NOT NULL DEFAULT 0,
+    last_active_date TEXT
 );
 
 CREATE TABLE IF NOT EXISTS categories (
@@ -191,6 +203,28 @@ CREATE TABLE IF NOT EXISTS programming_progress (
     FOREIGN KEY (prog_challenge_id) REFERENCES programming_challenges(prog_challenge_id) ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS learning_reflections (
+    reflection_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    challenge_id INTEGER,
+    prog_challenge_id INTEGER,
+    what_learned TEXT NOT NULL,
+    approach_used TEXT NOT NULL,
+    most_challenging TEXT NOT NULL,
+    difficulty_rating INTEGER NOT NULL CHECK (difficulty_rating BETWEEN 1 AND 5),
+    enjoyment_rating INTEGER NOT NULL CHECK (enjoyment_rating BETWEEN 1 AND 5),
+    improved_logic TEXT NOT NULL CHECK (improved_logic IN ('Yes, significantly.', 'Somewhat.', 'Not really.')),
+    solve_similar TEXT NOT NULL CHECK (solve_similar IN ('Definitely.', 'Maybe.', 'No.')),
+    comments TEXT DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (challenge_id) REFERENCES challenges(challenge_id) ON DELETE CASCADE
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_reflections_user_challenge ON learning_reflections(user_id, challenge_id) WHERE challenge_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_reflections_user_prog ON learning_reflections(user_id, prog_challenge_id) WHERE prog_challenge_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_reflections_user_created ON learning_reflections(user_id, created_at DESC);
+
 CREATE INDEX IF NOT EXISTS idx_challenges_category ON challenges(category_id);
 CREATE INDEX IF NOT EXISTS idx_challenges_room ON challenges(room_id, stage_no);
 CREATE INDEX IF NOT EXISTS idx_progress_user ON progress(user_id, status);
@@ -200,7 +234,135 @@ CREATE INDEX IF NOT EXISTS idx_logs_timestamp ON activity_logs(timestamp DESC);
 """
 
 
-def create_connection(db_path: str) -> sqlite3.Connection:
+
+PG_FUNCTIONS = """
+CREATE OR REPLACE FUNCTION enigma_now() RETURNS TEXT AS $$
+  SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+$$ LANGUAGE SQL STABLE;
+"""
+
+
+def _pg_schema() -> str:
+    s = SCHEMA_SQL.replace("PRAGMA foreign_keys = ON;", "")
+    s = s.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+    s = s.replace("UNIQUE COLLATE NOCASE", "")
+    s = s.replace("DEFAULT (datetime('now'))", "DEFAULT (enigma_now())")
+    s += (
+        "\nCREATE UNIQUE INDEX IF NOT EXISTS users_username_uq ON users (lower(username));"
+        "\nCREATE UNIQUE INDEX IF NOT EXISTS users_email_uq ON users (lower(email));\n"
+    )
+    return PG_FUNCTIONS + s
+
+
+PG_SCHEMA_SQL = None  # built lazily so SQLite-only installs never touch it
+
+
+def using_postgres() -> bool:
+    return bool(os.environ.get("DATABASE_URL"))
+
+
+def _translate(sql: str):
+    """Converts the SQLite-only syntax used across the app into PostgreSQL."""
+    ignore = bool(re.search(r"INSERT\s+OR\s+IGNORE\s+INTO", sql, re.IGNORECASE))
+    sql = re.sub(r"INSERT\s+OR\s+IGNORE\s+INTO", "INSERT INTO", sql, flags=re.IGNORECASE)
+    sql = sql.replace("datetime('now')", "enigma_now()")
+    if ignore and "ON CONFLICT" not in sql.upper():
+        sql = sql.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
+    sql = sql.replace("?", "%s")
+    return sql, ignore
+
+
+class _PgRow(tuple):
+    """Behaves like sqlite3.Row: by name (row["x"]), by position, unpacking gives values."""
+
+    def __getitem__(self, key):
+        if isinstance(key, str):
+            return tuple.__getitem__(self, self._names.index(key))
+        return tuple.__getitem__(self, key)
+
+    def keys(self):
+        return list(self._names)
+
+    def get(self, key, default=None):
+        return self[key] if key in self._names else default
+
+
+def _pg_row_factory(cursor):
+    if cursor.description is None:  # statements that return no rows, such as CREATE TABLE
+        return lambda values: values
+    names = [col.name for col in cursor.description]
+
+    def make(values):
+        row = _PgRow(values)
+        row._names = names
+        return row
+
+    return make
+
+
+class _PgCursor:
+    def __init__(self, cur, lastrowid=None):
+        self._cur = cur
+        self._lastrowid = lastrowid
+
+    def fetchone(self):
+        return self._cur.fetchone()
+
+    def fetchall(self):
+        return self._cur.fetchall()
+
+    def fetchmany(self, size=None):
+        return self._cur.fetchmany(size) if size else self._cur.fetchmany()
+
+    def __iter__(self):
+        return iter(self._cur.fetchall())
+
+    @property
+    def rowcount(self):
+        return self._cur.rowcount
+
+    @property
+    def lastrowid(self):
+        """Matches sqlite3: the id of the row this INSERT just created."""
+        return self._lastrowid
+
+
+class PgConnection:
+    """A small sqlite3-compatible wrapper around psycopg, so services need no changes."""
+
+    def __init__(self, url: str):
+        self._conn = psycopg.connect(url, row_factory=_pg_row_factory)
+
+    def execute(self, sql: str, params=None):
+        sql_t, _ = _translate(sql)
+        is_insert = sql_t.lstrip().upper().startswith("INSERT")
+        lastrowid = None
+        cur = self._conn.cursor()
+        if is_insert and "RETURNING" not in sql_t.upper():
+            # Ask for the new row straight away, so the id is right even if more inserts follow.
+            cur.execute(sql_t.rstrip().rstrip(";") + " RETURNING *", tuple(params) if params else None)
+            row = cur.fetchone()
+            lastrowid = row[0] if row else None
+            return _PgCursor(cur, lastrowid)
+        cur.execute(sql_t, tuple(params) if params else None)
+        return _PgCursor(cur, lastrowid)
+
+    def executescript(self, script: str) -> None:
+        self._conn.execute(script)
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def rollback(self) -> None:
+        self._conn.rollback()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def create_connection(db_path: str):
+    if using_postgres():
+        return PgConnection(os.environ["DATABASE_URL"])
     if db_path != ":memory:":
         os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
     conn = sqlite3.connect(db_path)
@@ -209,10 +371,12 @@ def create_connection(db_path: str) -> sqlite3.Connection:
     return conn
 
 
-def get_db() -> sqlite3.Connection:
+def get_db():
     if "db" not in g:
-        db_path = current_app.config["DATABASE_PATH"]
-        g.db = create_connection(db_path)
+        if using_postgres():
+            g.db = PgConnection(os.environ["DATABASE_URL"])
+        else:
+            g.db = create_connection(current_app.config["DATABASE_PATH"])
     return g.db
 
 
@@ -222,79 +386,38 @@ def close_db(e=None) -> None:
         db.close()
 
 
-def _column_exists(conn: sqlite3.Connection, table_name: str, column_name: str) -> bool:
+def reset_postgres_schema() -> None:
+    """Test helper: wipes the PostgreSQL schema so every test starts clean."""
+    if not using_postgres():
+        return
+    with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as c:
+        c.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+
+
+def _column_exists(conn, table_name: str, column_name: str) -> bool:
     cols = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
     return any(col["name"] == column_name for col in cols)
 
 
-def run_safe_migrations(conn: sqlite3.Connection) -> None:
-    """Idempotent, non-destructive schema upgrades for existing EnigmaVerse DBs."""
-    if _column_exists(conn, "users", "user_id"):
-        if not _column_exists(conn, "users", "avatar_id"):
-            conn.execute(
-                "ALTER TABLE users ADD COLUMN avatar_id TEXT NOT NULL DEFAULT 'detective_1'"
-            )
-        if not _column_exists(conn, "users", "current_streak"):
-            conn.execute(
-                "ALTER TABLE users ADD COLUMN current_streak INTEGER NOT NULL DEFAULT 0"
-            )
-        if not _column_exists(conn, "users", "longest_streak"):
-            conn.execute(
-                "ALTER TABLE users ADD COLUMN longest_streak INTEGER NOT NULL DEFAULT 0"
-            )
-        if not _column_exists(conn, "users", "last_active_date"):
-            conn.execute("ALTER TABLE users ADD COLUMN last_active_date TEXT")
-
-    conn.execute(
-        """
-        CREATE TABLE IF NOT EXISTS learning_reflections (
-            reflection_id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            challenge_id INTEGER,
-            prog_challenge_id INTEGER,
-            what_learned TEXT NOT NULL,
-            approach_used TEXT NOT NULL,
-            most_challenging TEXT NOT NULL,
-            difficulty_rating INTEGER NOT NULL CHECK (difficulty_rating BETWEEN 1 AND 5),
-            enjoyment_rating INTEGER NOT NULL CHECK (enjoyment_rating BETWEEN 1 AND 5),
-            improved_logic TEXT NOT NULL CHECK (
-                improved_logic IN ('Yes, significantly.', 'Somewhat.', 'Not really.')
-            ),
-            solve_similar TEXT NOT NULL CHECK (
-                solve_similar IN ('Definitely.', 'Maybe.', 'No.')
-            ),
-            comments TEXT DEFAULT '',
-            created_at TEXT NOT NULL DEFAULT (datetime('now')),
-            updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-            FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-            FOREIGN KEY (challenge_id) REFERENCES challenges(challenge_id) ON DELETE CASCADE
-        );
-        """
-    )
-
-    conn.execute(
-        """
-        CREATE UNIQUE INDEX IF NOT EXISTS idx_reflections_user_challenge
-        ON learning_reflections(user_id, challenge_id)
-        WHERE challenge_id IS NOT NULL;
-        """
-    )
-    conn.execute(
-        """
-        CREATE UNIQUE INDEX IF NOT EXISTS idx_reflections_user_prog
-        ON learning_reflections(user_id, prog_challenge_id)
-        WHERE prog_challenge_id IS NOT NULL;
-        """
-    )
-    conn.execute(
-        """
-        CREATE INDEX IF NOT EXISTS idx_reflections_user_created
-        ON learning_reflections(user_id, created_at DESC);
-        """
-    )
+def run_safe_migrations(conn) -> None:
+    """Upgrades older SQLite databases. The base schema now includes every column."""
+    if isinstance(conn, PgConnection):
+        return
+    if not _column_exists(conn, "users", "avatar_id"):
+        conn.execute("ALTER TABLE users ADD COLUMN avatar_id TEXT NOT NULL DEFAULT 'detective_1'")
+    if not _column_exists(conn, "users", "current_streak"):
+        conn.execute("ALTER TABLE users ADD COLUMN current_streak INTEGER NOT NULL DEFAULT 0")
+    if not _column_exists(conn, "users", "longest_streak"):
+        conn.execute("ALTER TABLE users ADD COLUMN longest_streak INTEGER NOT NULL DEFAULT 0")
+    if not _column_exists(conn, "users", "last_active_date"):
+        conn.execute("ALTER TABLE users ADD COLUMN last_active_date TEXT")
 
 
-def init_schema(conn: sqlite3.Connection) -> None:
+def init_schema(conn) -> None:
+    if isinstance(conn, PgConnection):
+        conn.executescript(_pg_schema())
+        conn.commit()
+        return
     conn.executescript(SCHEMA_SQL)
     run_safe_migrations(conn)
     conn.commit()

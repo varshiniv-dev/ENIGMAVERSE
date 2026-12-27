@@ -244,7 +244,7 @@ def programming_list():
     topics = [
         r["topic"]
         for r in db.execute(
-            "SELECT DISTINCT topic FROM programming_challenges WHERE is_active = 1 ORDER BY prog_challenge_id ASC"
+            "SELECT topic FROM programming_challenges WHERE is_active = 1 GROUP BY topic ORDER BY MIN(prog_challenge_id) ASC"
         ).fetchall()
     ]
     guide = get_character_briefing("byte")

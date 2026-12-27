@@ -2,6 +2,7 @@ import re
 import sqlite3
 import time
 from werkzeug.security import check_password_hash, generate_password_hash
+from database import IntegrityError
 
 EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 USERNAME_REGEX = re.compile(r"^[A-Za-z0-9_]{3,24}$")
@@ -68,7 +69,7 @@ def register_user(
             conn, user_id, f"Registered new {role} account ({clean_user})")
         conn.commit()
         return True, user_id
-    except sqlite3.IntegrityError as exc:
+    except IntegrityError as exc:
         err_msg = str(exc).lower()
         if "username" in err_msg:
             return False, "That investigator codename (username) is already taken."
@@ -109,9 +110,9 @@ def authenticate_user(
         """
         SELECT user_id, full_name, username, email, password_hash, role, account_status, total_xp
         FROM users
-        WHERE username = ? OR email = ?
+        WHERE lower(username) = lower(?) OR lower(email) = lower(?)
         """,
-        (clean_id, clean_id.lower()),
+        (clean_id, clean_id),
     ).fetchone()
 
     if not row or not check_password_hash(row["password_hash"], password):
