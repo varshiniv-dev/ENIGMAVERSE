@@ -1,0 +1,10 @@
+{% if progress.status == 'completed' and not solved_vault_digit %}
+<div class="dossier-card p-4 mb-4" style="border-top-color: var(--ev-accent-crimson) !important;">
+  <div class="font-mono-code small text-gold mb-1">A LEAD FROM THIS TRIAL</div>
+  <p class="mb-3">This puzzle was a clue in an open case. Step into the crime scene, or keep solving.</p>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('play.crime_list') }}" class="btn btn-gold">Follow the lead to a crime scene</a>
+    <a href="{{ url_for('play.puzzle_choice') }}" class="btn btn-outline-gold">Keep solving puzzles</a>
+  </div>
+</div>
+{% endif %}

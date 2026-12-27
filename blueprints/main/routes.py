@@ -1,4 +1,4 @@
-﻿from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 from blueprints.decorators import login_required
 from database import get_db
@@ -14,6 +14,9 @@ from services.story_service import (
     get_learning_journey_analytics,
     get_world_map_locations,
 )
+
+from services.feature_service import get_daily_puzzle
+from services.scene_service import get_unresolved_leads
 
 main_bp = Blueprint("main", __name__)
 
@@ -78,19 +81,7 @@ def dashboard():
         (uid,),
     ).fetchall()
 
-    daily_mission = db.execute(
-        """
-        SELECT ch.challenge_id, ch.title, ch.description, ch.difficulty, ch.base_xp, cat.category_name
-        FROM challenges ch
-        JOIN categories cat ON ch.category_id = cat.category_id
-        WHERE ch.is_active = 1 AND ch.room_id IS NULL
-          AND ch.challenge_id NOT IN (
-              SELECT challenge_id FROM progress WHERE user_id = ? AND status = 'completed'
-          )
-        ORDER BY ch.challenge_id ASC LIMIT 1
-        """,
-        (uid,),
-    ).fetchone()
+    daily_mission = get_daily_puzzle(db)
 
     recent_badges = db.execute(
         """
@@ -119,6 +110,7 @@ def dashboard():
         total_active=total_active,
         active_cases=active_cases,
         daily_mission=daily_mission,
+        leads=get_unresolved_leads(db, uid),
         recent_badges=recent_badges,
         recent_activity=recent_activity,
         guide=guide,

@@ -3,10 +3,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
-{%endblock%}
-{%block extra_js%}
-<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 {%endblock%}
 {% block body %}
 <div class="hq-wrapper">
@@ -21,13 +17,16 @@
       <div class="font-mono-code text-gold" style="font-size: 0.78rem;">
         LVL {{ level_info.level }} · {{ level_info.rank }}
       </div>
-      <div class="progress mt-1" style="height: 5px; background: #08090D;">
+      <div class="progress mt-1" style="height: 5px; background: var(--bg-obsidian);">
         <div class="progress-bar bg-warning" style="width: {{ level_info.percent }}%;"></div>
       </div>
     </div>
     {% endif %}
 
     <nav class="flex-grow-1">
+      <a class="hq-nav-link {% if request.endpoint == 'play.choose' %}active{% endif %}" href="{{ url_for('play.choose') }}">
+        <i class="bi bi-signpost-split"></i> Choose Your Path
+      </a>
       <a class="hq-nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
         <i class="bi bi-grid-1x2"></i> Headquarters
       </a>
@@ -45,6 +44,12 @@
       </a>
       <a class="hq-nav-link {% if request.endpoint == 'main.achievements' %}active{% endif %}" href="{{ url_for('main.achievements') }}">
         <i class="bi bi-award"></i> Achievements
+      </a>
+      <a class="hq-nav-link {% if request.endpoint == 'scene.walkthrough' %}active{% endif %}" href="{{ url_for('scene.walkthrough') }}">
+        <i class="bi bi-compass"></i> Snowfall Scene
+      </a>
+      <a class="hq-nav-link {% if request.endpoint == 'journal.index' %}active{% endif %}" href="{{ url_for('journal.index') }}">
+        <i class="bi bi-journal-bookmark"></i> Field Journal
       </a>
       <a class="hq-nav-link {% if request.endpoint == 'main.leaderboard' %}active{% endif %}" href="{{ url_for('main.leaderboard') }}">
         <i class="bi bi-trophy"></i> Leaderboard
@@ -91,7 +96,6 @@
   </button>
 
   <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/desk_fx.js') }}"></script>
   {% block content %}{% endblock %}
   </div>
 </div>

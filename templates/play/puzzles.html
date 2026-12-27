@@ -1,0 +1,37 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Puzzle Choice — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <div class="font-mono-code small text-gold">DIVISION II // PICK A TRIAL</div>
+    <h1 class="h2 fw-bold mb-0">Choose a puzzle</h1>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('play.puzzle_choice') }}" class="btn btn-sm btn-outline-gold"><i class="bi bi-shuffle me-1"></i>Show me others</a>
+    <a href="{{ url_for('play.choose') }}" class="btn btn-sm btn-outline-light">Back</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  {% for p in puzzles %}
+  <div class="col-md-6 col-xl-3">
+    <div class="dossier-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="font-mono-code small text-muted-noir">{{ p.puzzle_type|replace('_', ' ')|upper }}</span>
+        <span class="badge badge-{{ p.difficulty|lower }}">{{ p.difficulty }} · {{ p.base_xp }} XP</span>
+      </div>
+      <h3 class="h5 fw-bold">{{ p.title }}</h3>
+      <p class="small text-muted-noir flex-grow-1">{{ p.description }}</p>
+      <a href="{{ url_for('game.play_challenge', challenge_id=p.challenge_id) }}"
+         class="btn {{ 'btn-outline-gold' if p.status == 'completed' else 'btn-gold' }} btn-sm w-100">
+        {{ 'Solved · revisit' if p.status == 'completed' else 'Launch trial' }}
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<p class="small text-muted-noir mt-4 mb-0">
+  Want the full list instead? <a href="{{ url_for('game.puzzles') }}">Browse all puzzles</a>.
+</p>
+{% endblock %}

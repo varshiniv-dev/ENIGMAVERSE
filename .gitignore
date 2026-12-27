@@ -1,6 +1,4 @@
-@'
-
-# Python environments
+# Python environments (never push these)
 venv/
 .venv/
 __pycache__/
@@ -8,15 +6,12 @@ __pycache__/
 
 # Secrets
 .env
-.env.*
 
-# Databases and backups
+# Local databases
 instance/
-backups/
 *.db
 *.sqlite
 *.sqlite3
 
 # Test/cache
 .pytest_cache/
-'@ | Add-Content .gitignore

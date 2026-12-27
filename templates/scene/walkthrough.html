@@ -1,0 +1,298 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}{{ state.title }} — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div>
+    <div class="font-mono-code small text-gold">WALK-THROUGH SCENE // DIVISION I</div>
+    <h1 class="h2 fw-bold mb-0">{{ state.title }}</h1>
+  </div>
+  <div class="font-mono-code small text-muted-noir">
+    Objects checked: <span id="statInspected">{{ state.inspected_count }}</span>/{{ state.total_hotspots }} ·
+    Evidence: <span id="statClues">{{ state.clue_count }}</span>
+  </div>
+</div>
+
+<div class="dossier-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <p class="small mb-0" style="max-width: 70ch;">{{ state.briefing }}</p>
+  {% if is_generated %}
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('play.crime_list') }}" class="btn btn-sm btn-outline-gold"><i class="bi bi-skip-forward me-1"></i>Skip this case</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-8">
+    <div class="dossier-card p-2 scene-frame">
+      <canvas id="sceneCanvas" width="{{ state.canvas.width }}" height="{{ state.canvas.height }}"
+              aria-label="Crime scene. Use arrow keys or the on-screen pad to move. Press E or tap Inspect to examine."></canvas>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+      <div class="scene-pad" aria-label="Movement pad">
+        <button type="button" class="pad-btn pad-up" data-key="up" aria-label="Move up">▲</button>
+        <button type="button" class="pad-btn pad-left" data-key="left" aria-label="Move left">◀</button>
+        <button type="button" class="pad-btn pad-down" data-key="down" aria-label="Move down">▼</button>
+        <button type="button" class="pad-btn pad-right" data-key="right" aria-label="Move right">▶</button>
+      </div>
+      <div class="d-flex flex-column gap-2 flex-grow-1" style="max-width: 360px;">
+        <div id="scenePrompt" class="font-mono-code small text-gold">Walk to an object and press E.</div>
+        <button type="button" id="inspectBtn" class="btn btn-gold" disabled>Inspect</button>
+        <div class="small text-muted-noir">Keyboard: arrow keys or WASD, E to inspect. Touch: use the pad. Click the scene to walk there.</div>
+      </div>
+    </div>
+
+    <div id="inspectResult" class="dossier-card p-3 mt-3 d-none"></div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="dossier-card p-3 mb-4">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-search text-gold me-2"></i>Evidence</h2>
+      <ul id="clueList" class="list-unstyled mb-0 small"></ul>
+    </div>
+
+    <div class="dossier-card p-3 mb-4">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-chat-square-text text-gold me-2"></i>Interviews</h2>
+      <div id="interviewPanel"></div>
+    </div>
+
+    <div class="dossier-card p-3">
+      <h2 class="h5 fw-bold mb-2"><i class="bi bi-gavel text-gold me-2"></i>Make your accusation</h2>
+      <p class="small text-muted-noir mb-2">Gather at least {{ state.min_clues_for_deduction }} pieces of evidence first.</p>
+      <div id="deduceArea"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const INITIAL = {{ state|tojson }};
+  const SCENE_ID = {{ scene_id|tojson }};
+  const csrf = document.querySelector('meta[name="csrf-token"]').content;
+  let state = INITIAL;
+  const W = state.canvas.width, H = state.canvas.height;
+  const canvas = document.getElementById("sceneCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const player = { x: state.start.x, y: state.start.y, speed: 3.2 };
+  const keys = {};
+  let target = null;
+  let nearest = null;
+
+  const KEYMAP = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down",
+                   ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
+
+  async function api(path, body) {
+    const opts = { method: body ? "POST" : "GET", headers: { "X-CSRFToken": csrf } };
+    if (body) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    const res = await fetch(path, opts);
+    return { ok: res.ok, data: await res.json() };
+  }
+
+  function showResult(html) {
+    const box = document.getElementById("inspectResult");
+    box.classList.remove("d-none");
+    box.innerHTML = html;
+  }
+
+  // ---------- drawing: a night scene that stays the same in both site themes ----------
+  function drawScene() {
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    const pal = (state.palette && state.palette.sky) || ["#0d1426", "#1d2a44", "#dfe8f2"];
+    sky.addColorStop(0, pal[0]); sky.addColorStop(0.6, pal[1]); sky.addColorStop(1, pal[2]);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // mountains
+    ctx.fillStyle = "#2b3a5c";
+    ctx.beginPath(); ctx.moveTo(0, 220);
+    for (let x = 0; x <= W; x += 110) ctx.lineTo(x, 150 + Math.sin(x * 0.02) * 40 + (x % 220 ? 0 : -30));
+    ctx.lineTo(W, 260); ctx.lineTo(0, 260); ctx.fill();
+
+    // snow ground
+    ctx.fillStyle = "#dfe8f2"; ctx.fillRect(0, 250, W, H - 250);
+    ctx.fillStyle = "rgba(180,196,216,0.6)";
+    for (let i = 0; i < 40; i++) ctx.fillRect((i * 97) % W, 260 + ((i * 53) % 200), 40, 3);
+
+    // lodge
+    ctx.fillStyle = "#5a3b2e"; ctx.fillRect(300, 40, 260, 170);
+    ctx.fillStyle = "#3d271e"; ctx.beginPath(); ctx.moveTo(280, 40); ctx.lineTo(430, 0); ctx.lineTo(580, 40); ctx.fill();
+    ctx.fillStyle = "#ffcc6b";
+    [[330, 70], [390, 70], [480, 70], [330, 130], [480, 130]].forEach(([x, y]) => ctx.fillRect(x, y, 26, 22));
+    ctx.fillStyle = "#2e1d16"; ctx.fillRect(400, 150, 36, 60);
+
+    // radio tower
+    ctx.strokeStyle = "#8ea3c2"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(785, 90); ctx.lineTo(760, 240); ctx.moveTo(785, 90); ctx.lineTo(810, 240); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(772, 150); ctx.lineTo(798, 150); ctx.moveTo(766, 200); ctx.lineTo(804, 200); ctx.stroke();
+
+    // trees
+    ctx.fillStyle = "#16324a";
+    [[60, 260], [180, 300], [560, 300], [700, 270], [40, 420]].forEach(([x, y]) => {
+      ctx.beginPath(); ctx.moveTo(x, y - 60); ctx.lineTo(x - 22, y); ctx.lineTo(x + 22, y); ctx.fill();
+    });
+  }
+
+  function drawHotspots(t) {
+    state.hotspots.forEach(h => {
+      const pulse = h.inspected ? 0.15 : 0.35 + Math.sin(t / 300 + h.x) * 0.15;
+      ctx.fillStyle = h.inspected ? "rgba(120,220,140," + pulse + ")" : "rgba(255,204,107," + pulse + ")";
+      ctx.fillRect(h.x, h.y, h.w, h.h);
+      ctx.strokeStyle = h.inspected ? "#7bd389" : "#ffcc6b"; ctx.lineWidth = 2;
+      ctx.strokeRect(h.x, h.y, h.w, h.h);
+    });
+  }
+
+  function drawCharacters() {
+    Object.values(state.characters).forEach(c => {
+      const x = c.x, y = c.y;
+      ctx.fillStyle = "#f6f1e7"; ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1e1a1d"; ctx.fillRect(x - 9, y + 12, 18, 26);
+      ctx.fillStyle = "#f6f1e7"; ctx.font = "12px monospace"; ctx.textAlign = "center";
+      ctx.fillText(c.name.split(" ")[0], x, y - 20);
+    });
+  }
+
+  function drawPlayer() {
+    ctx.fillStyle = "rgba(224,80,94,0.35)"; ctx.beginPath(); ctx.arc(player.x, player.y, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e0505e"; ctx.beginPath(); ctx.arc(player.x, player.y, 9, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function findNearest() {
+    let best = null, bestDist = 70;
+    state.hotspots.forEach(h => {
+      const cx = h.x + h.w / 2, cy = h.y + h.h / 2;
+      const d = Math.hypot(cx - player.x, cy - player.y);
+      if (d < bestDist) { bestDist = d; best = { type: "hotspot", data: h }; }
+    });
+    return best;
+  }
+
+  function updatePrompt() {
+    nearest = findNearest();
+    const prompt = document.getElementById("scenePrompt");
+    const btn = document.getElementById("inspectBtn");
+    if (nearest) {
+      const label = nearest.data.label;
+      prompt.textContent = nearest.data.inspected ? "Already inspected: " + label : "Press E to inspect: " + label;
+      btn.disabled = false;
+      btn.textContent = nearest.data.inspected ? "Inspected" : "Inspect " + label;
+      btn.disabled = !!nearest.data.inspected;
+    } else {
+      prompt.textContent = "Walk to an object and press E.";
+      btn.disabled = true; btn.textContent = "Inspect";
+    }
+  }
+
+  function step() {
+    let dx = 0, dy = 0;
+    if (keys.up) dy -= 1; if (keys.down) dy += 1; if (keys.left) dx -= 1; if (keys.right) dx += 1;
+    if (dx || dy) {
+      target = null;
+      const len = Math.hypot(dx, dy); dx /= len; dy /= len;
+      player.x += dx * player.speed; player.y += dy * player.speed;
+    } else if (target) {
+      const dx2 = target.x - player.x, dy2 = target.y - player.y, d = Math.hypot(dx2, dy2);
+      if (d < 4) target = null; else { player.x += dx2 / d * player.speed; player.y += dy2 / d * player.speed; }
+    }
+    player.x = Math.max(20, Math.min(W - 20, player.x));
+    player.y = Math.max(20, Math.min(H - 20, player.y));
+  }
+
+  function frame(t) {
+    step();
+    ctx.clearRect(0, 0, W, H);
+    drawScene(); drawHotspots(t); drawCharacters(); drawPlayer();
+    updatePrompt();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- input ----------
+  document.addEventListener("keydown", e => {
+    const k = KEYMAP[e.key] || KEYMAP[e.key.toLowerCase()];
+    if (k) { keys[k] = true; e.preventDefault(); }
+    if ((e.key === "e" || e.key === "E") && nearest && !nearest.data.inspected) inspectNearest();
+  });
+  document.addEventListener("keyup", e => {
+    const k = KEYMAP[e.key] || KEYMAP[e.key.toLowerCase()];
+    if (k) keys[k] = false;
+  });
+  document.querySelectorAll(".pad-btn").forEach(btn => {
+    const k = btn.dataset.key;
+    btn.addEventListener("pointerdown", e => { keys[k] = true; e.preventDefault(); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, () => keys[k] = false));
+  });
+  canvas.addEventListener("click", e => {
+    const r = canvas.getBoundingClientRect();
+    target = { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+  });
+  document.getElementById("inspectBtn").addEventListener("click", inspectNearest);
+
+  async function inspectNearest() {
+    if (!nearest || nearest.data.inspected) return;
+    const id = nearest.data.id;
+    const { ok, data } = await api("/api/scene/inspect", { scene: SCENE_ID, hotspot: id });
+    if (!ok) { showResult("<p class='small mb-0'>" + (data.error || "Could not inspect that object.") + "</p>"); return; }
+    let html = "<div class='font-mono-code small text-gold mb-1'>" + nearest.data.label.toUpperCase() + "</div><p class='mb-2'>" + data.text + "</p>";
+    if (data.clue) html += "<div class='small'><strong>New evidence:</strong> " + data.clue.text + "</div>";
+    showResult(html);
+    await refresh();
+  }
+
+  // ---------- panels ----------
+  function renderPanels() {
+    document.getElementById("statInspected").textContent = state.inspected_count;
+    document.getElementById("statClues").textContent = state.clue_count;
+
+    const list = document.getElementById("clueList");
+    list.innerHTML = state.clues.length
+      ? state.clues.map(c => "<li class='mb-2 pb-2 border-bottom border-secondary'>" + c.text + "</li>").join("")
+      : "<li class='text-muted-noir'>No evidence yet. Inspect objects in the scene.</li>";
+
+    const interview = document.getElementById("interviewPanel");
+    interview.innerHTML = Object.entries(state.characters).map(([cid, c]) => {
+      const opts = c.options.map(o => {
+        const disabled = o.locked || o.asked ? "disabled" : "";
+        const cls = o.locked ? "btn-outline-light" : (o.asked ? "btn-outline-gold" : "btn-outline-gold");
+        const reply = o.reply ? "<div class='small text-muted-noir mt-1 mb-2'>&ldquo;" + o.reply + "&rdquo;</div>" : "";
+        return "<button type='button' class='btn btn-sm " + cls + " w-100 text-start mb-1' " + disabled +
+               " data-char='" + cid + "' data-option='" + o.id + "'>" + o.label + (o.asked ? " ✓" : "") + "</button>" + reply;
+      }).join("");
+      return "<div class='mb-3'><div class='fw-bold small'>" + c.name + " <span class='text-muted-noir'>· " + c.role + "</span></div>" + opts + "</div>";
+    }).join("");
+    interview.querySelectorAll("button[data-char]").forEach(b => b.addEventListener("click", async () => {
+      const { ok, data } = await api("/api/scene/talk", { scene: SCENE_ID, character: b.dataset.char, option: b.dataset.option });
+      if (!ok) { showResult("<p class='small mb-0'>" + data.error + "</p>"); return; }
+      let html = "<p class='small mb-1'>" + data.reply + "</p>";
+      if (data.clue) html += "<div class='small'><strong>New evidence:</strong> " + data.clue.text + "</div>";
+      showResult(html);
+      await refresh();
+    }));
+
+    const deduce = document.getElementById("deduceArea");
+    if (state.solved) {
+      deduce.innerHTML = "<div class='alert alert-success mb-0'>Case closed. The accusation was correct.</div>";
+      return;
+    }
+    deduce.innerHTML = Object.entries(state.suspects).map(([sid, name]) =>
+      "<button type='button' class='btn btn-outline-gold btn-sm w-100 mb-2' data-suspect='" + sid + "'>Accuse " + name + "</button>").join("") +
+      "<div id='deduceMsg' class='small mt-2'></div>";
+    deduce.querySelectorAll("button[data-suspect]").forEach(b => b.addEventListener("click", async () => {
+      const { data } = await api("/api/scene/deduce", { scene: SCENE_ID, suspect: b.dataset.suspect });
+      const msg = document.getElementById("deduceMsg");
+      msg.textContent = data.message || data.error || "";
+      msg.className = "small mt-2 " + (data.correct ? "text-gold" : "text-danger");
+      if (data.correct) { state.solved = true; renderPanels(); }
+    }));
+  }
+
+  async function refresh() {
+    const { data } = await api("/api/scene/state?scene=" + encodeURIComponent(SCENE_ID));
+    state = data;
+    renderPanels();
+  }
+
+  renderPanels();
+  requestAnimationFrame(frame);
+})();
+</script>
+{% endblock %}

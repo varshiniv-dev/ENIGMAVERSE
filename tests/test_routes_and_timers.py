@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import timezone, datetime, timedelta
 from database import get_db
 from services.validation_service import generate_salt, hash_answer
 
@@ -47,7 +47,7 @@ def test_server_timer_enforcement_and_leaderboard_privacy(app, client):
         cid = cur.lastrowid
         uid = db.execute(
             "SELECT user_id FROM users WHERE username = 'agent_one'").fetchone()["user_id"]
-        expired_time = (datetime.utcnow() - timedelta(seconds=25)
+        expired_time = (datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(seconds=25)
                         ).strftime("%Y-%m-%d %H:%M:%S")
         db.execute(
             "INSERT INTO progress (user_id, challenge_id, status, started_at) VALUES (?, ?, 'in_progress', ?)",

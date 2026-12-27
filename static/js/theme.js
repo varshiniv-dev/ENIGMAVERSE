@@ -1,48 +1,49 @@
+/* ENIGMAVERSE theme engine: runs in <head> so the right theme paints first. */
 (function () {
-  const STORAGE_KEY = "enigmaverse_theme";
+  var KEY = "enigmaverse_theme";
 
-  function getPreferredTheme() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "light" || saved === "dark") {
-      return saved;
-    }
-    return "dark";
+  function saved() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return v === "light" || v === "dark" ? v : null;
+    } catch (e) { return null; }
   }
 
-  function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem(STORAGE_KEY, theme);
+  function current() {
+    return document.documentElement.getAttribute("data-theme") || saved() || "dark";
+  }
 
-    document.querySelectorAll("[data-theme-label]").forEach((el) => {
+  function apply(theme) {
+    var root = document.documentElement;
+    root.setAttribute("data-theme", theme);
+    // Bootstrap components follow this attribute, so both must change together.
+    root.setAttribute("data-bs-theme", theme === "light" ? "light" : "dark");
+    try { localStorage.setItem(KEY, theme); } catch (e) {}
+
+    document.querySelectorAll("[data-theme-label]").forEach(function (el) {
       el.textContent = theme === "light" ? "Light Archive" : "Midnight Noir";
     });
-
-    document.querySelectorAll("[data-theme-icon]").forEach((el) => {
+    document.querySelectorAll("[data-theme-icon]").forEach(function (el) {
       el.className = theme === "light" ? "bi bi-sun-fill text-gold" : "bi bi-moon-stars-fill text-gold";
     });
-
-    // Sync any active CodeMirror editors on the page
-    document.querySelectorAll(".CodeMirror").forEach((cmEl) => {
-      if (cmEl.CodeMirror) {
-        cmEl.CodeMirror.setOption("theme", theme === "light" ? "default" : "material-darker");
+    document.querySelectorAll(".CodeMirror").forEach(function (cm) {
+      if (cm.CodeMirror) {
+        cm.CodeMirror.setOption("theme", theme === "light" ? "default" : "material-darker");
       }
     });
-
-    window.dispatchEvent(new CustomEvent("enigmaverse:themechange", { detail: { theme } }));
+    window.dispatchEvent(new CustomEvent("enigmaverse:themechange", { detail: { theme: theme } }));
   }
 
-  // Apply immediately before first paint to prevent theme flash
-  applyTheme(getPreferredTheme());
+  // First paint: use the saved choice (default dark).
+  apply(saved() || "dark");
 
-  document.addEventListener("DOMContentLoaded", () => {
-    applyTheme(getPreferredTheme());
-
-    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const current = document.documentElement.getAttribute("data-theme") || "dark";
-        const next = current === "dark" ? "light" : "dark";
-        applyTheme(next);
-      });
-    });
+  // Delegated click handler: works for every toggle button on every page, bound once.
+  document.addEventListener("click", function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest("[data-theme-toggle]") : null;
+    if (!btn) return;
+    apply(current() === "light" ? "dark" : "light");
   });
+
+  // Refresh labels and icons once the buttons exist in the DOM.
+  document.addEventListener("DOMContentLoaded", function () { apply(current()); });
 })();

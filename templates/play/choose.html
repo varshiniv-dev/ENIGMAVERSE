@@ -1,0 +1,33 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Choose Your Path — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="text-center mb-4 mt-2">
+  <div class="font-mono-code small text-gold">INCOMING TRANSMISSION</div>
+  <h1 class="h2 fw-bold mb-2">What do you want to do tonight, Agent?</h1>
+  <p class="text-muted-noir mb-0">Step into a crime scene, or just solve puzzles and see where they lead.</p>
+</div>
+
+<div class="row g-4 justify-content-center">
+  <div class="col-md-6 col-xl-5">
+    <a href="{{ url_for('play.crime_list') }}" class="text-decoration-none text-reset d-block h-100">
+      <div class="dossier-card p-4 h-100" style="border-top-color: var(--ev-accent-crimson) !important;">
+        <div class="font-mono-code small text-gold mb-2">DIVISION I</div>
+        <h2 class="h3 fw-bold mb-3"><i class="bi bi-search-heart me-2"></i>Enter a Crime Scene</h2>
+        <p class="mb-3">Choose from a set of fresh cases. Walk the scene, question the suspects, and make your accusation. Skip any case you don't like.</p>
+        <span class="btn btn-gold">Browse cases</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-6 col-xl-5">
+    <a href="{{ url_for('play.puzzle_choice') }}" class="text-decoration-none text-reset d-block h-100">
+      <div class="dossier-card p-4 h-100" style="border-top-color: var(--ev-accent-teal) !important;">
+        <div class="font-mono-code small text-gold mb-2">DIVISION II</div>
+        <h2 class="h3 fw-bold mb-3"><i class="bi bi-puzzle me-2"></i>Just Solve Puzzles</h2>
+        <p class="mb-3">Pick from a handful of puzzles. Some solves leave a lead behind. Follow it into a crime if you like it, or keep solving.</p>
+        <span class="btn btn-outline-gold">Pick a puzzle</span>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}

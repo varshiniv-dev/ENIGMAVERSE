@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import sqlite3
 from services.achievement_service import evaluate_achievements
@@ -52,6 +52,9 @@ def start_or_get_progress(
 def get_safe_challenge_payload(challenge_row: sqlite3.Row) -> dict:
     """Returns challenge metadata strictly WITHOUT answer_hash, salt, or alias_hashes."""
     payload = json.loads(challenge_row["payload_json"])
+    # Vault digits are only revealed server-side after a correct solve.
+    payload.pop("vault_digit", None)
+    payload.pop("stage_note", None)
     return {
         "challenge_id": challenge_row["challenge_id"],
         "category_id": challenge_row["category_id"],
@@ -102,7 +105,7 @@ def submit_challenge_answer(
                 prog["started_at"], "%Y-%m-%d %H:%M:%S"
             )
             elapsed_sec = max(
-                0.0, (datetime.utcnow() - started_dt).total_seconds()
+                0.0, (datetime.now(timezone.utc).replace(tzinfo=None) - started_dt).total_seconds()
             )
         except ValueError:
             elapsed_sec = 0.0

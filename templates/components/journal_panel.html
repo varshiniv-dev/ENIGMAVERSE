@@ -1,0 +1,29 @@
+<div class="dossier-card p-4 mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="h5 fw-bold mb-0"><i class="bi bi-journal-bookmark-fill text-gold me-2"></i>Field Journal</h3>
+  </div>
+
+  <form method="POST" action="{{ url_for('journal.bookmark', challenge_id=challenge.challenge_id) }}" class="mb-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-sm w-100 {{ 'btn-gold' if bookmarked else 'btn-outline-gold' }}">
+      <i class="bi {{ 'bi-bookmark-fill' if bookmarked else 'bi-bookmark' }} me-1"></i>
+      {{ 'Saved for later' if bookmarked else 'Save for later' }}
+    </button>
+  </form>
+
+  {% if technique %}
+  <div class="p-3 rounded mb-3 border border-secondary">
+    <div class="font-mono-code small text-gold mb-2">TECHNIQUE: {{ technique.technique|upper }}</div>
+    <p class="small mb-2"><strong>Why it works:</strong> {{ technique.why }}</p>
+    <p class="small mb-0"><strong>Next time:</strong> {{ technique.tip }}</p>
+  </div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('journal.note', challenge_id=challenge.challenge_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label small font-mono-code">Your notes</label>
+    <textarea name="note" rows="4" maxlength="2000" class="form-control form-control-noir mb-2"
+              placeholder="Write down what you noticed...">{{ note }}</textarea>
+    <button type="submit" class="btn btn-sm btn-outline-gold w-100">Save notes</button>
+  </form>
+</div>
