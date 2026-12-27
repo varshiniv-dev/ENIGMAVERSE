@@ -1,8 +1,22 @@
+@'
+
+# Python environments
 venv/
+.venv/
 __pycache__/
 *.pyc
+
+# Secrets
 .env
-.env.example
-instance/*.db
-instance/*.db-journal
+.env.*
+
+# Databases and backups
+instance/
+backups/
+*.db
+*.sqlite
+*.sqlite3
+
+# Test/cache
 .pytest_cache/
+'@ | Add-Content .gitignore
