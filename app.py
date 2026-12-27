@@ -68,7 +68,7 @@ def create_app(config_class=Config) -> Flask:
     @app.route("/version")
     def version():
         """Shows which build is running, so a deployment can be checked in one click."""
-        return {"app": "ENIGMAVERSE", "version": "v9", "features": [
+        return {"app": "ENIGMAVERSE", "version": "v10", "features": [
             "choose-your-path", "generated-crime-scenes", "field-journal",
             "walkthrough-scene", "daily-puzzle"]}
 
@@ -103,16 +103,8 @@ def create_app(config_class=Config) -> Flask:
     return app
 
 
-try:
-    app = create_app()
-except Exception:
-    boot_trace = traceback.format_exc()
-    app = Flask(__name__)
-
-    @app.route("/", defaults={"path": ""})
-    @app.route("/<path:path>")
-    def show_boot_error(path):
-        return f"<pre style='background:#111;color:#ff6b6b;padding:20px;white-space:pre-wrap'>{boot_trace}</pre>", 500
+# Top-level app object: Vercel finds the Flask app by reading this line.
+app = create_app()
 
 
 if __name__ == "__main__":
