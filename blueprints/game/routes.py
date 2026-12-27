@@ -20,6 +20,7 @@ from services.reflection_service import (
 from services.story_service import get_character_briefing
 
 from services.feature_service import get_technique_note, is_bookmarked, get_note
+from services.evidence_board import get_board
 
 game_bp = Blueprint("game", __name__)
 
@@ -146,6 +147,7 @@ def play_challenge(challenge_id: int):
         technique=get_technique_note(ch["puzzle_type"]) if prog["status"] == "completed" else None,
         bookmarked=is_bookmarked(db, uid, challenge_id),
         note=get_note(db, uid, challenge_id),
+        board_state=get_board(db, uid, challenge_id),
     )
 
 

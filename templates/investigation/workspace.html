@@ -12,7 +12,7 @@
 <!-- Incident Briefing -->
 <div class="dossier-card p-4 mb-4">
   <div class="font-mono-code small text-gold mb-1">INCIDENT SUMMARY</div>
-  <p class="mb-0">{{ challenge.payload.incident_summary }}</p>
+  <p class="mb-0" data-typing-text="{{ challenge.payload.incident_summary }}">{{ challenge.payload.incident_summary }}</p>
 </div>
 
 <div class="row g-4 mb-4">
@@ -32,11 +32,11 @@
     </div>
   </div>
 
-  <!-- Evidence Locker + Draggable Pin Board -->
+  <!-- Evidence Locker + Evidence Board -->
   <div class="col-lg-7">
     <div class="dossier-card p-4 mb-3">
       <h3 class="h5 fw-bold mb-2"><i class="bi bi-file-earmark-text text-gold me-2"></i>Forensic Evidence Locker</h3>
-      <p class="small text-muted-noir">Drag key documents onto your Investigation Pinboard below to compare contradictions.</p>
+      <p class="small text-muted-noir">Drag key documents onto the board below. Then click two pinned records to connect them with a string.</p>
       <div class="row g-2" id="evidencePool">
         {% for ev in challenge.payload.evidence %}
         <div class="col-md-6">
@@ -54,9 +54,14 @@
     </div>
 
     <div class="dossier-card p-4">
-      <div class="font-mono-code small text-gold mb-2"><i class="bi bi-pin-angle"></i> PINNED EVIDENCE COMPARISON BOARD</div>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div class="font-mono-code small text-gold"><i class="bi bi-pin-angle"></i> EVIDENCE BOARD</div>
+        <button type="button" id="clearBoardBtn" class="btn btn-sm btn-outline-light">Clear board</button>
+      </div>
+      <p class="small text-muted-noir mb-2" id="boardHelp">Drop evidence here. Click one pin, then another, to connect them. Double-click a pin to remove it.</p>
       <div id="pinBoard" class="pin-dropzone">
-        <div class="small text-muted-noir text-center py-4" id="pinPlaceholder">Drag evidence files here to cross-examine side by side</div>
+        <svg id="boardStrings" class="board-strings" aria-hidden="true"></svg>
+        <div id="pinPlaceholder" class="small text-muted-noir text-center py-4">Drag evidence files here to cross-examine them side by side</div>
       </div>
     </div>
   </div>
@@ -134,6 +139,14 @@
 {% block extra_js %}
 <script>
 const CHALLENGE_ID = {{ challenge.challenge_id }};
+const EVIDENCE_TITLES = [{% for ev in challenge.payload.evidence %}[{{ ev.id|tojson }}, {{ ev.title|tojson }}]{% if not loop.last %}, {% endif %}{% endfor %}];
+let BOARD = {{ board_state|tojson }};
+let selectedPin = null;
+
+function titleOf(id) {
+  const pair = EVIDENCE_TITLES.find(p => p[0] === id);
+  return pair ? pair[1] : id;
+}
 
 function openPostSolveDebrief() {
   window.EnigmaCompletion.show({
@@ -148,32 +161,104 @@ function openPostSolveDebrief() {
   document.getElementById("reflectionFormPane").classList.remove("d-none");
 }
 
-// Drag and Drop Evidence Board
-document.querySelectorAll(".evidence-card-draggable").forEach(card => {
-  card.addEventListener("dragstart", e => {
-    e.dataTransfer.setData("text/plain", card.dataset.evId);
+async function boardApi(path, body) {
+  const res = await fetch(`/api/challenges/${CHALLENGE_ID}/board${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+    body: JSON.stringify(body || {})
   });
-});
-
-const pinBoard = document.getElementById("pinBoard");
-if (pinBoard) {
-  pinBoard.addEventListener("dragover", e => e.preventDefault());
-  pinBoard.addEventListener("drop", e => {
-    e.preventDefault();
-    const evId = e.dataTransfer.getData("text/plain");
-    const source = document.querySelector(`[data-ev-id="${evId}"]`);
-    if (source && !pinBoard.querySelector(`[data-pinned="${evId}"]`)) {
-      document.getElementById("pinPlaceholder")?.remove();
-      const clone = source.cloneNode(true);
-      clone.dataset.pinned = evId;
-      clone.classList.add("mb-2");
-      pinBoard.appendChild(clone);
-      EnigmaAudio.click();
-    }
-  });
+  const data = await res.json();
+  if (!res.ok) {
+    showNoirToast(data.error || "The board could not be updated.", "danger");
+    return null;
+  }
+  return data;
 }
 
-// Progressive Hint Request
+// ---------- Evidence board ----------
+const pinBoard = document.getElementById("pinBoard");
+const stringLayer = document.getElementById("boardStrings");
+
+function renderBoard() {
+  pinBoard.querySelectorAll(".pinned-item").forEach(el => el.remove());
+  document.getElementById("pinPlaceholder").classList.toggle("d-none", BOARD.pins.length > 0);
+
+  BOARD.pins.forEach(id => {
+    const pin = document.createElement("div");
+    pin.className = "pinned-item" + (selectedPin === id ? " selected" : "");
+    pin.dataset.pinned = id;
+    pin.innerHTML = `<div class="font-mono-code small text-gold">${id}</div><div class="small fw-semibold">${titleOf(id)}</div>`;
+    pin.addEventListener("click", () => onPinClick(id));
+    pin.addEventListener("dblclick", async () => {
+      const data = await boardApi("/pin", { evidence: id, pinned: false });
+      if (data) { BOARD = data; selectedPin = null; renderBoard(); }
+    });
+    pinBoard.appendChild(pin);
+  });
+  drawStrings();
+}
+
+function drawStrings() {
+  const box = pinBoard.getBoundingClientRect();
+  stringLayer.setAttribute("width", box.width);
+  stringLayer.setAttribute("height", box.height);
+  // Strings start at the top pin of each card and arch above the cards, so they stay visible.
+  const pinTop = el => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left - box.left + r.width / 2, y: r.top - box.top + 4 };
+  };
+  let svg = "";
+  BOARD.links.forEach(([a, b]) => {
+    const ea = pinBoard.querySelector(`[data-pinned="${a}"]`);
+    const eb = pinBoard.querySelector(`[data-pinned="${b}"]`);
+    if (!ea || !eb) return;
+    const p = pinTop(ea), q = pinTop(eb);
+    const mx = (p.x + q.x) / 2, my = Math.min(p.y, q.y) - 70;
+    svg += `<path d="M ${p.x} ${p.y} Q ${mx} ${my} ${q.x} ${q.y}" class="board-string" />`;
+    svg += `<circle cx="${p.x}" cy="${p.y}" r="4" class="board-string-dot" /><circle cx="${q.x}" cy="${q.y}" r="4" class="board-string-dot" />`;
+  });
+  stringLayer.innerHTML = svg;
+}
+
+async function onPinClick(id) {
+  if (selectedPin === null) {
+    selectedPin = id;
+    renderBoard();
+    return;
+  }
+  if (selectedPin === id) {
+    selectedPin = null;
+    renderBoard();
+    return;
+  }
+  const data = await boardApi("/link", { a: selectedPin, b: id });
+  selectedPin = null;
+  if (data) { BOARD = data; EnigmaAudio.click(); }
+  renderBoard();
+}
+
+pinBoard.addEventListener("dragover", e => e.preventDefault());
+pinBoard.addEventListener("drop", async e => {
+  e.preventDefault();
+  const evId = e.dataTransfer.getData("text/plain");
+  if (!evId || BOARD.pins.includes(evId)) return;
+  const data = await boardApi("/pin", { evidence: evId, pinned: true });
+  if (data) { BOARD = data; EnigmaAudio.click(); renderBoard(); }
+});
+
+document.querySelectorAll(".evidence-card-draggable").forEach(card => {
+  card.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", card.dataset.evId));
+});
+
+document.getElementById("clearBoardBtn")?.addEventListener("click", async () => {
+  const data = await boardApi("/clear", {});
+  if (data) { BOARD = data; selectedPin = null; renderBoard(); }
+});
+
+window.addEventListener("resize", drawStrings);
+renderBoard();
+
+// ---------- Hints ----------
 document.getElementById("requestHintBtn")?.addEventListener("click", async () => {
   const res = await fetch(`/api/challenges/${CHALLENGE_ID}/hint`, {
     method: "POST",
@@ -181,15 +266,22 @@ document.getElementById("requestHintBtn")?.addEventListener("click", async () =>
   });
   const data = await res.json();
   if (data.hints) {
-    const box = document.getElementById("hintsList");
-    box.innerHTML = data.hints.map(h =>
+    document.getElementById("hintsList").innerHTML = data.hints.map(h =>
       `<div class="p-2 mb-2 rounded bg-dark small border border-secondary"><strong class="text-gold font-mono-code">Hint #${h.hint_order}:</strong> ${h.hint_text}</div>`
     ).join("");
   }
   showNoirToast(data.ok ? `Hint #${data.hints_used} decrypted.` : data.error);
 });
 
-// Case Submission -> Triggers Celebration & Reflection Modal
+// ---------- Case submission ----------
+function stampCaseClosed() {
+  const stamp = document.createElement("div");
+  stamp.className = "case-stamp";
+  stamp.textContent = "CASE CLOSED";
+  document.body.appendChild(stamp);
+  setTimeout(() => stamp.remove(), 2800);
+}
+
 document.getElementById("caseSubmitForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const suspect = document.getElementById("suspectSelect").value;
@@ -205,6 +297,7 @@ document.getElementById("caseSubmitForm")?.addEventListener("submit", async (e) 
   const fb = document.getElementById("feedbackBox");
   if (data.correct) {
     EnigmaAudio.success();
+    stampCaseClosed();
     fb.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
     window.EnigmaCompletion.show(data, () => window.location.reload());
   } else {

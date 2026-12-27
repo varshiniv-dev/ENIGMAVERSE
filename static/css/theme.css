@@ -369,3 +369,30 @@ main, .container, .container-fluid {
 .pad-btn:active { background: var(--sec); color: #fffaf0; }
 .pad-up { grid-column: 2; grid-row: 1; } .pad-left { grid-column: 1; grid-row: 2; }
 .pad-down { grid-column: 2; grid-row: 3; } .pad-right { grid-column: 3; grid-row: 2; }
+
+/* ---------- Evidence board: pins and strings ----------------------------- */
+.pin-dropzone { position: relative; min-height: 220px; border: 2px dashed var(--ev-border-subtle); border-radius: 0.5rem; padding: 4.2rem 0.75rem 0.75rem; }
+.board-strings { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+.board-string { fill: none; stroke: var(--ev-accent-crimson); stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.35)); }
+.board-string-dot { fill: var(--ev-accent-crimson); stroke: #121013; stroke-width: 1.5; }
+.pinned-item { position: relative; z-index: 2; display: inline-block; vertical-align: top; width: 200px; margin: 0.5rem; padding: 0.6rem 0.75rem 0.6rem; background: var(--ev-paper-card); border: 2px solid var(--ev-border); border-radius: 0.45rem; box-shadow: var(--ev-hard-shadow); cursor: pointer; user-select: none; transition: transform 0.15s ease; }
+.pinned-item:hover { transform: translateY(-2px); }
+.pinned-item.selected { outline: 3px solid var(--ev-accent-gold); outline-offset: 2px; }
+.pinned-item::before { content: ""; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8a8a, var(--ev-accent-crimson) 60%, #4a070e); border: 1.5px solid #121013; }
+
+/* ---------- CASE CLOSED stamp --------------------------------------------- */
+.case-stamp { position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) rotate(-12deg); font-family: 'Special Elite', 'Courier New', monospace; font-weight: 700; font-size: clamp(2rem, 7vw, 4.5rem); letter-spacing: 0.14em; color: var(--ev-accent-crimson); border: 6px solid var(--ev-accent-crimson); border-radius: 0.3rem; padding: 0.15em 0.45em; background: rgba(255, 250, 240, 0.08); z-index: 10000; pointer-events: none; animation: stampIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards; }
+@keyframes stampIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); }
+  60% { opacity: 0.95; transform: translate(-50%, -50%) rotate(-12deg) scale(0.92); }
+  100% { opacity: 0.9; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .case-stamp { animation: none; opacity: 0.9; } }
+
+/* ---------- Copy protection: case text cannot be selected or copied ------- */
+body.no-copy { -webkit-user-select: none; user-select: none; }
+body.no-copy input, body.no-copy textarea, body.no-copy select,
+body.no-copy .CodeMirror, body.no-copy [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+
+/* The base stylesheet hard-codes a dark board background; use the theme surface instead. */
+.pin-dropzone { background-color: var(--ev-bg-secondary) !important; }

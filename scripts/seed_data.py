@@ -858,3 +858,61 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+NEW_CASES = [
+    {
+        "category": "Investigation Mode",
+        "title": "Case #04: The Lighthouse Signal",
+        "description": "The Ardent Point lamp went dark for four minutes. Someone in Harbour House was awake when it happened.",
+        "difficulty": "Hard",
+        "puzzle_type": "detective_case",
+        "base_xp": 220,
+        "payload": {
+            "case_code": "CASE-INV-004",
+            "incident_summary": "At 01:12 the Ardent Point lighthouse lamp went dark for four minutes. The keeper, Edwin Marsh, was found at 01:20 beside the signal panel with a bruise on his temple. The panel log shows a manual override.",
+            "suspects": [
+                {"id": "tomas", "name": "Tomas Greaves", "role": "Assistant Keeper",
+                 "alibi": "Says he was asleep in the bunkhouse from 22:00 until the alarm at 01:25."},
+                {"id": "ines", "name": "Ines Carrow", "role": "Harbour Pilot",
+                 "alibi": "Claims she was on the pier logging tide data until 01:40."},
+                {"id": "gideon", "name": "Gideon Hale", "role": "Shipping Agent",
+                 "alibi": "Says he left the harbour office at 00:30 and drove home by the coast road."},
+                {"id": "nell", "name": "Nell Ashby", "role": "Cook at Harbour House",
+                 "alibi": "Claims she was in the kitchen baking until 01:50."},
+            ],
+            "evidence": [
+                {"id": "EV-401", "title": "Signal Panel Override Log", "category": "Equipment Log",
+                 "content": "01:11 - MANUAL OVERRIDE engaged with the keeper's maintenance key. 01:15 - override released. No automatic fault was recorded."},
+                {"id": "EV-402", "title": "Bunkhouse Door Sensor", "category": "Access Control",
+                 "content": "The bunkhouse door opened at 00:58 and again at 01:09. Both events were logged against the staff fob of Tomas Greaves."},
+                {"id": "EV-403", "title": "Pier Tide Notebook", "category": "Witness Record",
+                 "content": "Ines Carrow's tide notebook has entries at 00:40, 01:00 and 01:30, all in her own hand. The pier is not visible from the lamp room."},
+                {"id": "EV-404", "title": "Coast Road Toll Camera", "category": "Surveillance",
+                 "content": "Gideon Hale's car passed the toll camera at 00:42, heading north, away from the lighthouse. No return pass is recorded before 02:10."},
+                {"id": "EV-405", "title": "Kitchen Oven Timer", "category": "Household Log",
+                 "content": "Nell Ashby's oven timer was set for 01:00 and reset at 01:05 while Nell was at the sink with a witness."},
+            ],
+            "question": "Identify who turned off the lighthouse lamp, and select the TWO records that prove it.",
+        },
+        "answer": json.dumps({"suspect": "tomas", "evidence": ["EV-401", "EV-402"]}),
+        "hints": [
+            "Ask who had a key to the signal panel, and when the doors were opened.",
+            "The bunkhouse door was opened twice, once just before the override.",
+            "Select Tomas Greaves, with the Signal Panel Override Log (EV-401) and the Bunkhouse Door Sensor (EV-402).",
+        ],
+    },
+]
+
+
+def seed_new_cases(conn):
+    """Adds hand-written cases that are missing. Safe to run on every start-up."""
+    cat_map = {r["category_name"]: r["category_id"]
+               for r in conn.execute("SELECT category_id, category_name FROM categories").fetchall()}
+    if not cat_map:
+        return
+    for item in NEW_CASES:
+        exists = conn.execute("SELECT 1 FROM challenges WHERE title = ?", (item["title"],)).fetchone()
+        if not exists:
+            insert_challenge(conn, cat_map, item)
+    conn.commit()

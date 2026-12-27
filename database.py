@@ -225,6 +225,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_reflections_user_challenge ON learning_ref
 CREATE UNIQUE INDEX IF NOT EXISTS idx_reflections_user_prog ON learning_reflections(user_id, prog_challenge_id) WHERE prog_challenge_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_reflections_user_created ON learning_reflections(user_id, created_at DESC);
 
+CREATE TABLE IF NOT EXISTS board_items (
+    user_id INTEGER NOT NULL,
+    challenge_id INTEGER NOT NULL,
+    evidence_id TEXT NOT NULL,
+    PRIMARY KEY (user_id, challenge_id, evidence_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (challenge_id) REFERENCES challenges(challenge_id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS board_links (
+    user_id INTEGER NOT NULL,
+    challenge_id INTEGER NOT NULL,
+    a TEXT NOT NULL,
+    b TEXT NOT NULL,
+    PRIMARY KEY (user_id, challenge_id, a, b),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (challenge_id) REFERENCES challenges(challenge_id) ON DELETE CASCADE
+);
+
 CREATE INDEX IF NOT EXISTS idx_challenges_category ON challenges(category_id);
 CREATE INDEX IF NOT EXISTS idx_challenges_room ON challenges(room_id, stage_no);
 CREATE INDEX IF NOT EXISTS idx_progress_user ON progress(user_id, status);

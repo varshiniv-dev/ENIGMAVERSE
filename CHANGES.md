@@ -81,3 +81,12 @@ Notes:
 ## Still not built
 - Postgres migration (needs your connection string). Accounts and progress reset on Vercel until this is done.
 - Pyodide Code Lab, Android APK, secret-code gateways into a new puzzle world, and player chat with moderation.
+
+
+## Version 12: Evidence board, new cold case, copy protection
+- **Evidence board:** pin evidence to the board by dragging, connect two pins with a string (the string arcs between them), remove a pin with a double-click, or clear the board. The board is saved for each player and comes back on the next visit. Only evidence from the case can be pinned or linked.
+- **New case:** Case #04, The Lighthouse Signal. Hand-written, 4 suspects, 5 documents. It is added automatically, including on existing databases.
+- **CASE CLOSED stamp** appears when you solve a case.
+- **Typewriter** effect on the incident summary.
+- **Copy protection:** case text, puzzle content, and answers cannot be selected or copied. Form fields, the code editor, and drag-and-drop still work. Note: no website can fully stop copying (a screenshot or the browser's developer tools always show the text), so the real protection is keeping answers on the server.
+- Tests: 46 passing on SQLite and on PostgreSQL.

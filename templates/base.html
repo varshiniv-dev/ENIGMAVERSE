@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
   {% block extra_css %}{% endblock %}
 </head>
-<body data-section="{{ request.endpoint or '' }}">
+<body class="no-copy" data-section="{{ request.endpoint or '' }}">
   <div class="film-grain" aria-hidden="true"></div>
   <div id="noirToastContainer" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;"></div>
 
@@ -47,6 +47,23 @@
         navigator.serviceWorker.register("/service-worker.js").catch(() => {});
       });
     }
+  </script>
+  <script>
+    // Stops copying of case text, puzzle content and answers. Form fields, the code editor
+    // and draggable evidence cards keep working.
+    (function () {
+      var editable = 'input, textarea, select, .CodeMirror, [contenteditable="true"]';
+      ['copy', 'cut'].forEach(function (ev) {
+        document.addEventListener(ev, function (e) {
+          if (!(e.target && e.target.closest && e.target.closest(editable))) e.preventDefault();
+        });
+      });
+      document.addEventListener('dragstart', function (e) {
+        var t = e.target;
+        var ok = t && t.closest && (t.closest(editable) || t.closest('[draggable="true"]'));
+        if (!ok) e.preventDefault();
+      });
+    })();
   </script>
   {% block extra_js %}{% endblock %}
   <button type="button" class="theme-toggle-btn" data-theme-toggle aria-label="Switch visual theme">

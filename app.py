@@ -29,6 +29,8 @@ def create_app(config_class=Config) -> Flask:
         if has_categories == 0:
             seed_all(db)
         seed_programming_challenges(db)
+        from scripts.seed_data import seed_new_cases
+        seed_new_cases(db)
 
     from blueprints.admin.routes import admin_bp
     from blueprints.auth.routes import auth_bp
@@ -36,6 +38,7 @@ def create_app(config_class=Config) -> Flask:
     from blueprints.journal.routes import journal_bp
     from blueprints.scene.routes import scene_bp
     from blueprints.play.routes import play_bp
+    from blueprints.board.routes import board_bp
     from blueprints.main.routes import main_bp
 
     app.register_blueprint(main_bp)
@@ -44,6 +47,7 @@ def create_app(config_class=Config) -> Flask:
     app.register_blueprint(journal_bp)
     app.register_blueprint(scene_bp)
     app.register_blueprint(play_bp)
+    app.register_blueprint(board_bp)
     app.register_blueprint(admin_bp)
 
     @app.context_processor
@@ -68,7 +72,7 @@ def create_app(config_class=Config) -> Flask:
     @app.route("/version")
     def version():
         """Shows which build is running, so a deployment can be checked in one click."""
-        return {"app": "ENIGMAVERSE", "version": "v11", "features": [
+        return {"app": "ENIGMAVERSE", "version": "v12", "features": [
             "choose-your-path", "generated-crime-scenes", "field-journal",
             "walkthrough-scene", "daily-puzzle"]}
 
