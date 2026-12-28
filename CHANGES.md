@@ -138,3 +138,19 @@ Notes:
 - At the end of a set, the page says "END OF THIS SET" and offers Explore other puzzles, which opens the Puzzle Tab.
 - Vault stages do not show a set, because they are played in order.
 - Tests: 65 passing on SQLite and on PostgreSQL.
+
+
+## Version 16: document highlighting, photo evidence, culprit hints, three new cases
+- **Highlight in documents:** select words in any case document and press Highlight. Highlights are saved for you and are still there when you come back. Click a highlight to remove it. Only text that really appears in the document can be highlighted. Copying is still blocked.
+- **Photo evidence:** some documents are photographs with a caption. Drag them onto the board with the other documents.
+- **Drag handle:** documents are dragged by their header, so you can select text in them without dragging.
+- **Detective's hints** on every scene: three hints unlock one at a time, from a nudge to a clear pointer.
+- **Three new hand-written cases**, each with real documents and photos:
+  - Case #05, The Stolen Golden Trophy.
+  - Case #06, The Ice Cream Getaway. The thief was found eating an ice cream in the park.
+  - Case #07, The Missing Robot Dog.
+- **Tests:** 72 passing on SQLite and on PostgreSQL.
+
+## Still to build
+- Strings connecting a document to a photo on the board (the board already connects any two pinned items).
+- More hand-written cases beyond the first seven.

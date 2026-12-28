@@ -40,13 +40,24 @@
       <div class="row g-2" id="evidencePool">
         {% for ev in challenge.payload.evidence %}
         <div class="col-md-6">
-          <div class="evidence-card-draggable" draggable="true" data-ev-id="{{ ev.id }}">
-            <div class="d-flex justify-content-between font-mono-code small text-gold mb-1">
-              <span>{{ ev.id }}</span>
+          <div class="evidence-card-draggable" data-ev-id="{{ ev.id }}">
+            <div class="ev-handle d-flex justify-content-between font-mono-code small text-gold mb-1" draggable="true" data-ev-id="{{ ev.id }}" title="Drag this to the board">
+              <span>&#8942;&#8942; {{ ev.id }}</span>
               <span>{{ ev.category }}</span>
             </div>
             <div class="fw-semibold small mb-1">{{ ev.title }}</div>
-            <div class="small text-muted-noir">{{ ev.content }}</div>
+            {% if ev.photo %}
+            <div class="ev-photo mb-2 p-2 rounded border border-secondary text-center">
+              <svg viewBox="0 0 120 80" width="100%" height="110" aria-hidden="true">
+                <rect width="120" height="80" fill="#2a2a33"/>
+                <circle cx="60" cy="30" r="14" fill="#6b6b7a"/>
+                <path d="M30 80 Q60 40 90 80 Z" fill="#6b6b7a"/>
+              </svg>
+              <div class="font-mono-code small text-gold">{{ ev.photo.label }}</div>
+              <div class="small text-muted-noir">{{ ev.photo.caption }}</div>
+            </div>
+            {% endif %}
+            <div class="small doc-text" data-ev="{{ ev.id }}">{{ ev.content|highlight(highlights.get(ev.id, [])) }}</div>
           </div>
         </div>
         {% endfor %}
@@ -162,7 +173,9 @@ function openPostSolveDebrief() {
 }
 
 async function boardApi(path, body) {
-  const res = await fetch(`/api/challenges/${CHALLENGE_ID}/board${path}`, {
+  const base = path.startsWith("/../") ? `/api/challenges/${CHALLENGE_ID}` : `/api/challenges/${CHALLENGE_ID}/board`;
+  const url = path.startsWith("/../") ? base + path.replace("/..", "") : base + path;
+  const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
     body: JSON.stringify(body || {})
@@ -246,8 +259,53 @@ pinBoard.addEventListener("drop", async e => {
   if (data) { BOARD = data; EnigmaAudio.click(); renderBoard(); }
 });
 
-document.querySelectorAll(".evidence-card-draggable").forEach(card => {
-  card.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", card.dataset.evId));
+document.querySelectorAll(".ev-handle").forEach(handle => {
+  handle.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", handle.dataset.evId));
+});
+
+// ---------- Highlighting inside documents ----------
+let pendingHighlight = null;
+const hlButton = document.createElement("button");
+hlButton.type = "button";
+hlButton.className = "btn btn-sm btn-gold hl-float";
+hlButton.textContent = "Highlight";
+hlButton.style.display = "none";
+document.body.appendChild(hlButton);
+
+document.querySelectorAll(".doc-text").forEach(doc => {
+  doc.addEventListener("mouseup", () => {
+    const sel = window.getSelection();
+    const text = sel ? sel.toString().trim() : "";
+    if (text.length < 2 || text.length > 200 || !sel.anchorNode || !doc.contains(sel.anchorNode)) {
+      hlButton.style.display = "none";
+      return;
+    }
+    const rect = sel.getRangeAt(0).getBoundingClientRect();
+    hlButton.style.left = (rect.left + window.scrollX) + "px";
+    hlButton.style.top = (rect.top + window.scrollY - 40) + "px";
+    hlButton.style.display = "inline-block";
+    pendingHighlight = { evidence: doc.dataset.ev, phrase: text };
+  });
+});
+
+hlButton.addEventListener("click", async () => {
+  if (!pendingHighlight) return;
+  const data = await boardApi("/../highlights/add", pendingHighlight);
+  hlButton.style.display = "none";
+  window.getSelection().removeAllRanges();
+  if (data) window.location.reload();
+});
+
+document.querySelectorAll(".doc-mark").forEach(mark => {
+  mark.addEventListener("click", async () => {
+    const docEl = mark.closest(".doc-text");
+    const res = await fetch(`/api/challenges/${CHALLENGE_ID}/highlights/remove`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+      body: JSON.stringify({ evidence: docEl.dataset.ev, phrase: mark.dataset.phrase })
+    });
+    if (res.ok) window.location.reload();
+  });
 });
 
 document.getElementById("clearBoardBtn")?.addEventListener("click", async () => {

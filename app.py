@@ -18,6 +18,8 @@ def create_app(config_class=Config) -> Flask:
 
     os.makedirs(app.instance_path, exist_ok=True)
     csrf.init_app(app)
+    from services.doc_highlights import highlight_html
+    app.jinja_env.filters["highlight"] = highlight_html
     app.teardown_appcontext(close_db)
 
     with app.app_context():
@@ -75,7 +77,7 @@ def create_app(config_class=Config) -> Flask:
     @app.route("/version")
     def version():
         """Shows which build is running, so a deployment can be checked in one click."""
-        return {"app": "ENIGMAVERSE", "version": "v15", "features": [
+        return {"app": "ENIGMAVERSE", "version": "v16", "features": [
             "choose-your-path", "generated-crime-scenes", "field-journal",
             "walkthrough-scene", "daily-puzzle"]}
 

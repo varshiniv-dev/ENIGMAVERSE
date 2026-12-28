@@ -23,6 +23,7 @@ from services.feature_service import get_technique_note, is_bookmarked, get_note
 from services.evidence_board import get_board
 from services.puzzle_series import series_unlocked
 from services.puzzle_sets import puzzle_sequence
+from services.doc_highlights import get_highlights
 
 game_bp = Blueprint("game", __name__)
 
@@ -154,6 +155,7 @@ def play_challenge(challenge_id: int):
         note=get_note(db, uid, challenge_id),
         board_state=get_board(db, uid, challenge_id),
         sequence=puzzle_sequence(db, uid, challenge_id),
+        highlights=get_highlights(db, uid, challenge_id),
     )
 
 

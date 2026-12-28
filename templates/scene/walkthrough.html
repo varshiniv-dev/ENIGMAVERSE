@@ -14,6 +14,9 @@
 
 <div class="dossier-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
   <p class="small mb-0" style="max-width: 70ch;">{{ state.briefing }}</p>
+  <div class="d-flex gap-2">
+    <button type="button" id="hintBtn" class="btn btn-sm btn-outline-gold">Detective's hint (<span id="hintCount">{{ state.hints_revealed|length }}</span>/{{ state.hints_total }})</button>
+  </div>
   {% if is_generated %}
   <div class="d-flex gap-2">
     <a href="{{ url_for('play.crime_list') }}" class="btn btn-sm btn-outline-gold"><i class="bi bi-skip-forward me-1"></i>Skip this case</a>
@@ -293,6 +296,13 @@
     state = data;
     renderPanels();
   }
+
+  document.getElementById("hintBtn").addEventListener("click", async () => {
+    const { ok, data } = await api("/api/scene/hint", { scene: SCENE_ID });
+    if (!ok) { showResult("<p class='small mb-0'>" + data.error + "</p>"); return; }
+    showResult("<div class='font-mono-code small text-gold mb-1'>DETECTIVE'S HINT " + data.number + "/" + data.total + "</div><p class='mb-0'>" + data.hint + "</p>");
+    document.getElementById("hintCount").textContent = data.number;
+  });
 
   renderPanels();
   requestAnimationFrame(frame);

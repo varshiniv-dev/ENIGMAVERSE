@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, render_template, request, session
 from blueprints.decorators import login_required
 from database import get_db
-from services.scene_service import SCENE_ID, deduce, get_state, inspect, resolve_scene, talk
+from services.scene_service import SCENE_ID, deduce, get_state, inspect, resolve_scene, reveal_next_hint, talk
 
 scene_bp = Blueprint("scene", __name__)
 
@@ -52,4 +52,11 @@ def api_talk():
 def api_deduce():
     body = _body()
     ok, data = deduce(get_db(), session["user_id"], str(body.get("suspect", "")), _scene_id_from(body))
+    return jsonify(data), (200 if ok else 400)
+
+
+@scene_bp.route("/api/scene/hint", methods=["POST"])
+@login_required
+def api_hint():
+    ok, data = reveal_next_hint(get_db(), session["user_id"], _scene_id_from(_body()))
     return jsonify(data), (200 if ok else 400)

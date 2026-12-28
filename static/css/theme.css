@@ -396,3 +396,12 @@ body.no-copy .CodeMirror, body.no-copy [contenteditable="true"] { -webkit-user-s
 
 /* The base stylesheet hard-codes a dark board background; use the theme surface instead. */
 .pin-dropzone { background-color: var(--ev-bg-secondary) !important; }
+
+
+/* ---------- Document highlighting --------------------------------------- */
+.doc-text { -webkit-user-select: text !important; user-select: text !important; cursor: text; line-height: 1.6; }
+.doc-mark { background: rgba(255, 214, 102, 0.6); color: inherit; border-radius: 3px; padding: 0 2px; cursor: pointer; }
+.doc-mark:hover { background: rgba(224, 80, 94, 0.45); }
+.hl-float { position: absolute; z-index: 9000; box-shadow: var(--ev-hard-shadow); }
+.ev-handle { cursor: grab; user-select: none; }
+.ev-photo { background: var(--ev-bg-elevated); }

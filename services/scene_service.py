@@ -77,6 +77,11 @@ SCENE = {
         },
     },
     "suspects": {"karma": "Karma Wangdi", "sonam": "Sonam Lhamo", "elena": "Elena Voss"},
+    "hints": [
+        "The boiler room was locked from the inside. Who could reach it?",
+        "Look at the logbook first. Someone signed out a key that night.",
+        "The culprit's name is on the store room key and on the boiler's glove print.",
+    ],
     "answer": "karma",
 }
 
@@ -153,6 +158,9 @@ def get_state(conn: sqlite3.Connection, user_id: int, scene_id: str = SCENE_ID) 
         "min_clues_for_deduction": DEDUCTION_MIN_CLUES,
         "suspects": scene["suspects"],
         "solved": solved,
+        "hints_total": len(scene.get("hints", [])),
+        "hints_revealed": [scene["hints"][i] for i in range(len(scene.get("hints", [])))
+                           if str(i + 1) in _events(conn, user_id, scene_id, "hint")],
         "inspected_count": len(inspected),
         "total_hotspots": len(scene["hotspots"]),
         "talked_count": len(talked),
@@ -241,3 +249,17 @@ def get_unresolved_leads(conn, user_id: int, limit: int = 5) -> list[dict]:
                       "detail": "Case file still open." if c["status"] == "in_progress" else "Case file not started.",
                       "url_endpoint": "game.play_challenge", "challenge_id": c["challenge_id"]})
     return leads[:limit]
+
+
+def reveal_next_hint(conn, user_id: int, scene_id: str = SCENE_ID):
+    scene = resolve_scene(scene_id)
+    if scene is None:
+        return False, {"error": "Unknown scene."}
+    hints = scene.get("hints", [])
+    revealed = _events(conn, user_id, scene_id, "hint")
+    for i, text in enumerate(hints, start=1):
+        if str(i) not in revealed:
+            _record(conn, user_id, scene_id, "hint", str(i))
+            conn.commit()
+            return True, {"hint": text, "number": i, "total": len(hints)}
+    return False, {"error": "You have used every hint for this case."}

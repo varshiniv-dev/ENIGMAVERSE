@@ -186,4 +186,9 @@ def build_scene(seed: int) -> dict:
         "characters": characters,
         "suspects": {s["id"]: s["name"] for s in suspects},
         "answer": culprit["id"],
+        "hints": [
+            "Not every alibi survives the clues. Start with the people whose stories don't match the evidence.",
+            f"Someone had a reason to be in the {room}. Ask who could get inside it.",
+            f"Count the evidence. The name {cn} appears in more of it than anyone else's.",
+        ],
     }
