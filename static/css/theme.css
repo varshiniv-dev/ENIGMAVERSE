@@ -405,3 +405,48 @@ body.no-copy .CodeMirror, body.no-copy [contenteditable="true"] { -webkit-user-s
 .hl-float { position: absolute; z-index: 9000; box-shadow: var(--ev-hard-shadow); }
 .ev-handle { cursor: grab; user-select: none; }
 .ev-photo { background: var(--ev-bg-elevated); }
+
+/* ==========================================================================
+   Inspector Lumen (walking guide)
+   ========================================================================== */
+.inspector-walker { position: fixed; left: 0; bottom: 4px; width: 74px; height: 110px; z-index: 500; pointer-events: none; }
+.inspector-walker.off { display: none; }
+.inspector-figure { position: absolute; left: 0; bottom: 0; pointer-events: auto; cursor: pointer; transform-origin: 50% 100%; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.35)); }
+.inspector-figure svg { display: block; overflow: visible; }
+.inspector-walker .leg, .inspector-walker .arm { transform-box: view-box; }
+.inspector-walker .leg-l { transform-origin: 25px 66px; }
+.inspector-walker .leg-r { transform-origin: 35px 66px; }
+.inspector-walker .arm-l { transform-origin: 18px 44px; }
+.inspector-walker .arm-r { transform-origin: 42px 44px; }
+.inspector-walker .leg, .inspector-walker .arm { animation: none; }
+.inspector-walker.is-walking .leg-l { animation: legSwingA 0.55s ease-in-out infinite alternate; }
+.inspector-walker.is-walking .leg-r { animation: legSwingB 0.55s ease-in-out infinite alternate; }
+.inspector-walker.is-walking .arm-l { animation: armSwingB 0.55s ease-in-out infinite alternate; }
+.inspector-walker.is-walking .arm-r { animation: armSwingA 0.55s ease-in-out infinite alternate; }
+.inspector-walker.is-walking .inspector-figure { animation: bob 0.275s ease-in-out infinite alternate; }
+@keyframes legSwingA { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes legSwingB { from { transform: rotate(22deg); } to { transform: rotate(-22deg); } }
+@keyframes armSwingA { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes armSwingB { from { transform: rotate(12deg); } to { transform: rotate(-12deg); } }
+@keyframes bob { from { translate: 0 0; } to { translate: 0 -3px; } }
+.inspector-bubble { position: absolute; left: 0; bottom: 118px; min-width: 180px; max-width: 260px; padding: 0.55rem 0.8rem; background: #fffaf0; color: #1e1a1d; border: 2px solid #181518; border-radius: 0.6rem; box-shadow: 4px 4px 0 #181518; font-size: 0.84rem; line-height: 1.35; opacity: 0; transform-origin: 0 100%; transition: opacity 0.25s ease; pointer-events: none; }
+.inspector-bubble.show { opacity: 1; }
+.inspector-bubble::after { content: ""; position: absolute; bottom: -10px; left: 26px; border: 8px solid transparent; border-top-color: #181518; border-bottom: 0; }
+[data-theme="dark"] .inspector-bubble { background: #1f1a22; color: #f6f1e7; border-color: #d4af37; box-shadow: 4px 4px 0 #070608; }
+[data-theme="dark"] .inspector-bubble::after { border-top-color: #d4af37; }
+@media (prefers-reduced-motion: reduce) { .inspector-walker * { animation: none !important; } }
+
+/* ==========================================================================
+   Paper case files, portraits, and the photo frame
+   ========================================================================== */
+.evidence-card-draggable { background: #f4ecd8 !important; color: #2a221a !important; border: 1px solid #c9b996 !important; box-shadow: 3px 4px 0 rgba(0,0,0,0.35) !important; border-radius: 0.3rem !important; position: relative; }
+.evidence-card-draggable::before { content: ""; position: absolute; top: -6px; left: 14px; width: 34px; height: 12px; background: rgba(230, 208, 150, 0.75); transform: rotate(-3deg); }
+.evidence-card-draggable .small, .evidence-card-draggable .fw-semibold, .evidence-card-draggable .doc-text { color: #2a221a !important; }
+.evidence-card-draggable .text-muted-noir { color: #5a4a3a !important; }
+.evidence-card-draggable .text-gold { color: #8a5a00 !important; }
+.doc-text { font-family: 'Special Elite', 'Courier New', monospace !important; font-size: 0.82rem; }
+.ev-stamp { color: #8a1d2a; letter-spacing: 0.08em; }
+.ev-ink { color: #2a221a; }
+.ev-photo { background: #e9dfc6; border: 2px solid #2a221a !important; box-shadow: inset 0 0 0 3px #efe6cf; }
+.suspect-portrait { width: 84px; height: 84px; border-radius: 0.5rem; overflow: hidden; border: 2px solid var(--ev-border); box-shadow: 3px 3px 0 var(--ev-ink-border); }
+.suspect-portrait svg { display: block; width: 100%; height: 100%; }

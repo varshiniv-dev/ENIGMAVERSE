@@ -22,11 +22,16 @@
       <h3 class="h5 fw-bold mb-3"><i class="bi bi-people text-gold me-2"></i>Suspect Dossiers</h3>
       {% for s in challenge.payload.suspects %}
       <div class="p-3 mb-2 rounded" style="background:var(--bg-secondary); border:1px solid var(--border-subtle);">
-        <div class="d-flex justify-content-between">
-          <strong class="text-gold">{{ s.name }}</strong>
-          <span class="small font-mono-code text-muted-noir">{{ s.role }}</span>
+        <div class="d-flex gap-3 align-items-start">
+          <div class="suspect-portrait flex-shrink-0">{{ s.name|portrait }}</div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between">
+              <strong class="text-gold">{{ s.name }}</strong>
+              <span class="small font-mono-code text-muted-noir">{{ s.role }}</span>
+            </div>
+            <div class="small mt-1"><strong>Alibi:</strong> {{ s.alibi }}</div>
+          </div>
         </div>
-        <div class="small mt-1"><strong>Alibi:</strong> {{ s.alibi }}</div>
       </div>
       {% endfor %}
     </div>
@@ -47,14 +52,14 @@
             </div>
             <div class="fw-semibold small mb-1">{{ ev.title }}</div>
             {% if ev.photo %}
-            <div class="ev-photo mb-2 p-2 rounded border border-secondary text-center">
-              <svg viewBox="0 0 120 80" width="100%" height="110" aria-hidden="true">
-                <rect width="120" height="80" fill="#2a2a33"/>
-                <circle cx="60" cy="30" r="14" fill="#6b6b7a"/>
-                <path d="M30 80 Q60 40 90 80 Z" fill="#6b6b7a"/>
-              </svg>
-              <div class="font-mono-code small text-gold">{{ ev.photo.label }}</div>
-              <div class="small text-muted-noir">{{ ev.photo.caption }}</div>
+            <div class="ev-photo mb-2 p-2 rounded text-center">
+              {% if evidence_image_url(ev.id) %}
+                <img src="{{ url_for('static', filename='evidence/' ~ evidence_image_url(ev.id)) }}" alt="{{ ev.photo.caption }}" class="w-100 rounded" style="max-height:200px; object-fit:cover;">
+              {% else %}
+                {{ ev.id|photo_art(ev.photo.caption) }}
+              {% endif %}
+              <div class="font-mono-code small mt-1 ev-stamp">{{ ev.photo.label }}</div>
+              <div class="small ev-ink">{{ ev.photo.caption }}</div>
             </div>
             {% endif %}
             <div class="small doc-text" data-ev="{{ ev.id }}">{{ ev.content|highlight(highlights.get(ev.id, [])) }}</div>

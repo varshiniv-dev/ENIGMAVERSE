@@ -154,3 +154,15 @@ Notes:
 ## Still to build
 - Strings connecting a document to a photo on the board (the board already connects any two pinned items).
 - More hand-written cases beyond the first seven.
+
+
+## Version 17: the Inspector, portraits, paper files, and a richer station
+- **Inspector Lumen**, a small walking detective. He walks along the bottom of every page, pauses, looks around, and gives tips in a speech bubble. Click him for a tip. He can be turned off.
+- **Suspect portraits** drawn for every suspect. Each portrait is generated from the suspect's name, so the same person always looks the same.
+- **Photo scenes** drawn to match each photograph's caption.
+- **Real pictures:** place an image named after the evidence ID (for example `static/evidence/EV-501.jpg`) and it replaces the drawn photo automatically.
+- **Paper case files:** documents look like typed paper, with a tape strip and a stamped reference.
+- **Tests:** 76 passing on SQLite and PostgreSQL.
+
+## Notes
+- The suspect portraits and photo scenes are drawn by the site. They are not AI-generated images. To use AI-generated pictures, generate them with an image tool and save them as described above.
