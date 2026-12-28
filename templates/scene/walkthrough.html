@@ -120,19 +120,32 @@
     s: 0.4 + (i % 5) * 0.25,
   }));
 
-  // Load real AI-painted Snowcrest Lodge backdrop (replaces flat canvas polygons!).
+  // Load real AI-painted Snowcrest Lodge backdrop (NEVER flash old flat polygons while loading!).
   const snowBackdrop = new Image();
   let snowBackdropReady = false;
+  snowBackdrop.decoding = "sync";
   snowBackdrop.onload = () => { snowBackdropReady = true; };
   snowBackdrop.src = "{{ url_for('static', filename='images/crime-scene-snowcrest.jpg') }}";
 
   function drawScene(t) {
     const theme = detectTheme();
-    if (theme === "snow" && snowBackdropReady) {
-      ctx.drawImage(snowBackdrop, 0, 0, W, H);
-      // Soft twilight tint + drifting atmospheric snow over the real artwork
-      ctx.fillStyle = "rgba(10, 12, 18, 0.18)";
-      ctx.fillRect(0, 0, W, H);
+    if (theme === "snow") {
+      if (snowBackdropReady) {
+        ctx.drawImage(snowBackdrop, 0, 0, W, H);
+        ctx.fillStyle = "rgba(10, 12, 18, 0.16)";
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        // Clean dark atmospheric placeholder while image finishes loading — zero flash of old shapes.
+        const loadingGrad = ctx.createLinearGradient(0, 0, 0, H);
+        loadingGrad.addColorStop(0, "#0b111d");
+        loadingGrad.addColorStop(1, "#182233");
+        ctx.fillStyle = loadingGrad;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(245, 185, 66, 0.75)";
+        ctx.font = "14px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("Loading Snowcrest Lodge...", W / 2, H / 2);
+      }
       ctx.fillStyle = "rgba(255,255,255,0.68)";
       motes.forEach(m => {
         const y = (m.y + t * 0.032 * m.s) % H;

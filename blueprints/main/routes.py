@@ -450,3 +450,28 @@ def edit_reflection(reflection_id: int):
 @login_required
 def settings():
     return render_template("profile/settings.html")
+
+
+@main_bp.route("/certificate")
+@login_required
+def certificate():
+    db = get_db()
+    uid = session["user_id"]
+    cases = db.execute(
+        "SELECT COUNT(*) AS c FROM progress WHERE user_id = ? AND status = 'completed'",
+        (uid,),
+    ).fetchone()["c"]
+    prog = db.execute(
+        "SELECT COUNT(*) AS c FROM programming_progress WHERE user_id = ? AND status = 'completed'",
+        (uid,),
+    ).fetchone()["c"]
+    omega = get_omega_overview(db, uid)
+    return render_template(
+        "profile/certificate.html",
+        stats={
+            "cases": cases,
+            "prog": prog,
+            "omega": omega["completed"],
+            "omega_total": omega["total"],
+        },
+    )

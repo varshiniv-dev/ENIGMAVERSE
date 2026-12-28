@@ -891,3 +891,13 @@ body.no-copy .CodeMirror, body.no-copy [contenteditable="true"] { -webkit-user-s
 .showcase-hero .text-gold { color: #f5b942 !important; }
 .noir-hero-banner .btn-outline-light { color: #f6f1e7 !important; border-color: rgba(246, 241, 231, 0.65) !important; }
 .noir-hero-banner .btn-outline-light:hover { background: #f6f1e7 !important; color: #141117 !important; }
+
+/* ---------- Investigator Identity Card ----------------------------------- */
+.id-card-wrap { max-width: 520px; }
+.id-card {
+  background: linear-gradient(135deg, #1b171f 0%, #2a1d24 100%);
+  color: #f6f1e7;
+  border: 2px solid #d4af37;
+  border-radius: 0.65rem;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+}

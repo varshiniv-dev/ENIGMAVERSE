@@ -51,6 +51,18 @@ _DECRYPTED_DROP = (
 )
 
 
+_INTEL_DB: Dict[str, str] = {
+    "elena": "RECORD // ELENA VOSS (38) — Chief Curator, Glasshouse Archive. Deceased 14 Nov 2026 (22:15-22:25). Audit draft flagged unauthorized restoration billing.",
+    "marcus": "RECORD // MARCUS HALE (45) — Estate Architect. Assigned Keycard #04. Claimed 21:55 dry departure contradicts South Gate sensor (22:21) & peat soil (EV-06).",
+    "nadia": "RECORD // NADIA OKAFOR (31) — Investigative Archivist. Verified via continuous West Reading Room CCTV (21:32-22:41). Status: CLEARED.",
+    "arthur": "RECORD // ARTHUR BELL (62) — Senior Groundskeeper. Heard conservatory bell strike at 22:20. Reported incident at 22:40. Status: WITNESS.",
+    "omega": "RECORD // PROJECT OMEGA — 7-chapter Bureau evaluation sequence linking Cases, Puzzles, Snowcrest Lodge, Code Lab, and Secret Vaults. See /omega.",
+    "snowcrest": "RECORD // SNOWCREST LODGE — High-altitude Himalayan relay station. Biometric anomaly logged during winter storm. See /scene/walkthrough.",
+    "ledger": "RECORD // LEDGER VOL. IV — Missing Glasshouse Manor restoration accounting binder containing £184,000 in duplicate invoices.",
+    "glasshouse": "RECORD // CASE #000 (EV-CASE-000) — Locked East Conservatory murder investigation. 8 official printable dossiers at /showcase.",
+}
+
+
 def execute_terminal_command(db, user: dict, raw_command: str) -> Tuple[str, str]:
     """Executes one safe simulated terminal command. Returns (output, tone)."""
     cmd_line = (raw_command or "").strip()[:120]
@@ -70,6 +82,8 @@ def execute_terminal_command(db, user: dict, raw_command: str) -> Tuple[str, str
             "  status            Live Bureau & Omega Project telemetry\n"
             "  ls                List files in the hidden relay archive\n"
             "  cat <filename>    Read an archive file\n"
+            "  db                List fictional Bureau intelligence records\n"
+            "  search <keyword>  Search the fictional intelligence database\n"
             "  decrypt <code>    Attempt to unlock omega_override.enc\n"
             "  omega             Show status link to The Omega Project\n"
             "  clear             Clear terminal output"
@@ -127,6 +141,19 @@ def execute_terminal_command(db, user: dict, raw_command: str) -> Tuple[str, str
 
     if cmd == "omega":
         return "Directive dossier located at: /omega", "accent"
+
+    if cmd == "db":
+        keys = ", ".join(sorted(_INTEL_DB.keys()))
+        return f"INTELLIGENCE DATABASE INDEX\n  Keywords: {keys}\n  Use: search <keyword>", "accent"
+
+    if cmd in ("search", "dossier"):
+        if not arg:
+            return "Usage: search <keyword>  (try `db` to list indexed subjects)", "warn"
+        q = arg.lower()
+        hits = [v for k, v in _INTEL_DB.items() if q in k or q in v.lower()]
+        if not hits:
+            return f"No intelligence records matched '{arg}'. Try `db`.", "warn"
+        return "\n\n".join(hits), "accent"
 
     if cmd in ("sudo", "rm", "chmod", "chown", "curl", "wget"):
         return f"SECURITY ALERT: '{cmd}' is disabled on this hardened Bureau relay.", "error"

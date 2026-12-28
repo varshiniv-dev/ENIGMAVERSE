@@ -1,0 +1,66 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Investigator ID &amp; Certificate — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 no-print">
+  <div>
+    <div class="font-mono-code small text-gold">CREDENTIALS &amp; COMMENDATIONS</div>
+    <h1 class="h2 fw-bold mb-0">Operative ID Card &amp; Certificate</h1>
+  </div>
+  <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">
+    <i class="bi bi-printer-fill me-1"></i>Download / Print PDF
+  </button>
+</div>
+
+<!-- Cinematic Investigator Identity Card -->
+<div class="id-card-wrap mb-4 mx-auto">
+  <div class="id-card p-4">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-3" style="border-color: rgba(212,175,55,0.45) !important;">
+      <div>
+        <div class="font-mono-code small text-gold" style="letter-spacing:0.14em;">ENIGMAVERSE BUREAU</div>
+        <div class="small opacity-75 font-mono-code">OFFICIAL OPERATIVE CREDENTIAL</div>
+      </div>
+      <span class="badge font-mono-code" style="background:#8b1e2f; color:#fffaf0;">CLEARANCE LVL {{ level_info.level }}</span>
+    </div>
+    <div class="row g-3 align-items-center">
+      <div class="col-auto">
+        <div class="suspect-portrait" style="width:92px; height:92px;">{{ current_user.username|portrait }}</div>
+      </div>
+      <div class="col">
+        <div class="font-mono-code small text-gold">CODENAME</div>
+        <div class="h4 fw-bold mb-1" style="font-family:'Cinzel',serif !important;">{{ current_user.username }}</div>
+        <div class="small mb-2">{{ current_user.full_name }} &middot; <strong>{{ level_info.rank }}</strong></div>
+        <div class="font-mono-code small opacity-75">
+          ID: EV-{{ "%05d"|format(current_user.user_id) }} &middot; XP: {{ current_user.total_xp }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Printable Official Certificate of Investigative Excellence -->
+<article class="official-sheet mx-auto text-center">
+  <div class="official-agency mb-1">ENIGMAVERSE BUREAU OF DEDUCTIVE INTELLIGENCE</div>
+  <div class="official-cat mb-3">CERTIFICATE OF INVESTIGATIVE MERIT</div>
+  <h2 class="official-title mb-3" style="font-size:2rem !important;">Certificate of Achievement</h2>
+  <p class="official-p mb-2">This certifies that Operative</p>
+  <div class="h2 fw-bold my-2" style="font-family:'Cinzel',serif !important; color:#7a1c2c !important;">{{ current_user.full_name }} ({{ current_user.username }})</div>
+  <p class="official-p mx-auto mb-4" style="max-width:560px;">
+    has attained the rank of <strong>{{ level_info.rank }} (Level {{ level_info.level }})</strong> inside ENIGMAVERSE,
+    completing <strong>{{ stats.cases }}</strong> investigations/puzzles, <strong>{{ stats.prog }}</strong> Code Lab trials,
+    and <strong>{{ stats.omega }}/{{ stats.omega_total }}</strong> Omega Project chapters with <strong>{{ current_user.total_xp }} XP</strong>.
+  </p>
+  <div class="d-flex flex-wrap justify-content-around align-items-end gap-4 pt-4 mt-4 border-top" style="border-color:#2a2226 !important;">
+    <div>
+      <div class="official-sig">Director Nyx</div>
+      <div class="official-meta border-top pt-1" style="border-color:#2a2226 !important;">Chief Director, ENIGMAVERSE</div>
+    </div>
+    <div>
+      <div class="official-stamp">VERIFIED</div>
+      <div class="official-meta mt-2">CERT REF: CERT-EV-{{ "%05d"|format(current_user.user_id) }}</div>
+    </div>
+  </div>
+</article>
+<p class="small text-muted-noir text-center mt-3 no-print">
+  Tip: Click <strong>Download / Print PDF</strong> above and choose &ldquo;Save as PDF&rdquo; to keep a high-resolution copy. (Automated email delivery requires SMTP credentials on Vercel.)
+</p>
+{% endblock %}
