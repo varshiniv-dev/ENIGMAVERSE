@@ -1,97 +1,84 @@
-/* Inspector Lumen: a small detective who walks along the bottom of the screen,
-   pauses to look around, and offers tips in a speech bubble. Click him for a tip. */
+/* Inspector Lumen: calm, stationary corner detective guide.
+   Zero animation loops (zero lag). Click him anytime for a context-aware clue! */
 (function () {
   var root = document.getElementById("inspectorWalker");
   if (!root) return;
   var fig = document.getElementById("inspectorFigure");
   var bubble = document.getElementById("inspectorBubble");
   var OFF_KEY = "enigma_inspector_off";
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var TIPS = {
     default: [
-      "Every clue has a secret. Every secret has a story.",
-      "Click a document and highlight the words that matter.",
-      "Pin two pieces of evidence, then connect them with a string.",
-      "A good detective writes things down. Try the Field Journal.",
-      "Solve a puzzle, then the Next puzzle key takes you on."
+      "Every clue has a secret. Click me anytime for a nudge.",
+      "Try Case #000 Showcase for printable dossiers and a locked-room murder.",
+      "Press Ctrl+Shift+K from anywhere to open the hidden Relay Terminal.",
+      "Visit The Omega Project to see how every division connects.",
+      "A good detective writes things down — use the Field Journal."
     ],
     case: [
-      "Read the alibis first, then check each one against a record.",
-      "Look for the photograph. Photos don't lie about time.",
+      "Read every alibi first, then check it against the timestamped logs.",
+      "Check the Timeline tab on the Evidence Board to spot collisions.",
       "Two records that disagree are a clue, not a mistake.",
-      "Highlight a name every time it appears. Repetition matters."
+      "Highlight key phrases inside documents and click a suspect badge to flag contradictions."
     ],
     scene: [
-      "Open every object before you ask any questions.",
-      "Stuck? The Detective's hint button unlocks a nudge.",
-      "A clue that appears twice is worth a second look."
+      "Inspect every object in the scene before questioning suspects.",
+      "Some interview questions unlock only after you collect matching evidence.",
+      "Stuck? Click the Detective's hint button for a gentle nudge."
+    ],
+    showcase: [
+      "Compare Marcus Hale's 21:55 dry-exit claim with the weather gauge (EV-03).",
+      "Check when the South Gate exit barrier actually lifted (EV-04).",
+      "Every dossier page has a Download / Print PDF button at the top."
+    ],
+    omega: [
+      "Clear each division mission to reveal the hidden keyword for that chapter.",
+      "Locked chapters stay sealed until the previous chapter is completed."
+    ],
+    redacted: [
+      "Use the surrounding sentence structure — each blank is a single clear word.",
+      "Need help? Toggle Show Hints inside any memo card."
+    ],
+    terminal: [
+      "Start with `ls` and `cat README.txt` to inspect the hidden archive.",
+      "Read both `dead_drop.log` and `cipher_note.txt` to crack the Caesar shift."
     ]
   };
 
-  var x = Math.random() * (window.innerWidth - 80);
-  var dir = Math.random() < 0.5 ? 1 : -1;
-  var speed = 46;
-  var walking = false, pauseUntil = 0, bubbleUntil = 0, lastT = performance.now();
-  var section = document.body.getAttribute("data-section") || "";
-  var pool = /investigation|challenge|case/.test(section) ? TIPS.case
-           : /scene/.test(section) ? TIPS.scene : TIPS.default;
+  var section = (document.body.getAttribute("data-section") || "").toLowerCase();
+  var pool = section.indexOf("showcase") !== -1 ? TIPS.showcase
+           : section.indexOf("omega") !== -1 ? TIPS.omega
+           : section.indexOf("redacted") !== -1 ? TIPS.redacted
+           : section.indexOf("terminal") !== -1 ? TIPS.terminal
+           : /scene|crime/.test(section) ? TIPS.scene
+           : /investigation|challenge|case/.test(section) ? TIPS.case
+           : TIPS.default;
+
+  var tipIdx = 0;
+  var hideTimer = null;
 
   function say(text, ms) {
     bubble.textContent = text;
     bubble.classList.add("show");
-    bubbleUntil = performance.now() + (ms || 5200);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () { bubble.classList.remove("show"); }, ms || 5200);
   }
 
-  function randomTip() { return pool[Math.floor(Math.random() * pool.length)]; }
-
-  function setWalking(on) {
-    walking = on;
-    root.classList.toggle("is-walking", on && !reduce);
+  function nextTip() {
+    var tip = pool[tipIdx % pool.length];
+    tipIdx += 1;
+    return tip;
   }
 
-  function pickNext(now) {
-    var maxX = window.innerWidth - 74;
-    if (Math.random() < 0.35) dir = -dir;
-    if (x <= 0) dir = 1;
-    if (x >= maxX) dir = -1;
-    setWalking(true);
-    pauseUntil = now + 1800 + Math.random() * 1200;
-  }
-
-  function frame(now) {
-    var dt = Math.min(0.05, (now - lastT) / 1000);
-    lastT = now;
-    if (root.classList.contains("off")) { requestAnimationFrame(frame); return; }
-
-    if (!reduce) {
-      if (walking) {
-        x += dir * speed * dt;
-        if (x <= 0 || x >= window.innerWidth - 74) { x = Math.max(0, Math.min(window.innerWidth - 74, x)); setWalking(false); pauseUntil = now + 2500 + Math.random() * 2500; }
-        if (now > pauseUntil + 9000) setWalking(false);
-      } else if (now > pauseUntil) {
-        pickNext(now);
-      }
-    }
-    fig.style.transform = "translateX(" + x + "px) scaleX(" + (dir === 1 ? 1 : -1) + ")";
-    bubble.style.transform = "translateX(" + (x - 20) + "px) scaleX(" + (dir === 1 ? 1 : -1) + ")";
-
-    if (bubble.classList.contains("show") && now > bubbleUntil) bubble.classList.remove("show");
-    if (!bubble.classList.contains("show") && !walking && now > pauseUntil + 800 && Math.random() < 0.0025) {
-      say(randomTip());
-    }
-    requestAnimationFrame(frame);
-  }
-
-  fig.addEventListener("click", function () { say(randomTip(), 6000); });
+  fig.addEventListener("click", function () {
+    say(nextTip(), 6200);
+  });
 
   if (localStorage.getItem(OFF_KEY) === "1") root.classList.add("off");
-  window.addEventListener("resize", function () { x = Math.min(x, window.innerWidth - 74); });
-  setTimeout(function () { say("Welcome back, Agent. Click me for a tip.", 5500); }, 1200);
-  requestAnimationFrame(frame);
 
   window.Inspector = {
     hide: function () { root.classList.add("off"); localStorage.setItem(OFF_KEY, "1"); },
-    show: function () { root.classList.remove("off"); localStorage.removeItem(OFF_KEY); }
+    show: function () { root.classList.remove("off"); localStorage.removeItem(OFF_KEY); },
+    tip: function () { say(nextTip(), 6200); }
   };
 })();
