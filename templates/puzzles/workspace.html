@@ -205,6 +205,7 @@
         </div>
       {% endif %}
 
+      {% include "components/next_puzzle.html" %}
       {% include "components/crime_invite.html" %}
       <!-- Answer Form -->
       {% if progress.status == 'completed' %}
@@ -251,6 +252,7 @@
       </div>
     </div>
 
+    {% include "components/puzzle_set.html" %}
     {% include "components/journal_panel.html" %}
   </div>
 </div>
@@ -262,6 +264,7 @@
 <script>
 const CHALLENGE_ID = {{ challenge.challenge_id }};
 const PUZZLE_TYPE = "{{ challenge.puzzle_type }}";
+const NEXT_URL = {{ (url_for('game.play_challenge', challenge_id=sequence.next.challenge_id) if sequence and sequence.next else url_for('play.puzzle_tab'))|tojson }};
 
 function openPostSolveDebrief() {
   window.EnigmaCompletion.show({
@@ -405,7 +408,7 @@ document.getElementById("puzzleSubmitForm")?.addEventListener("submit", async (e
   if (data.correct) {
     EnigmaAudio.success();
     fb.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
-    window.EnigmaCompletion.show(data, () => window.location.reload());
+    window.EnigmaCompletion.show(data, () => { window.location.href = NEXT_URL; });
   } else {
     EnigmaAudio.error();
     fb.innerHTML = `<div class="alert alert-danger">${data.message || data.error}</div>`;

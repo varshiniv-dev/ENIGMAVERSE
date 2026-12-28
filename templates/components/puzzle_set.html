@@ -1,0 +1,21 @@
+{% if sequence %}
+<div class="dossier-card p-4 mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h3 class="h6 fw-bold mb-0"><i class="bi bi-collection text-gold me-2"></i>More {{ sequence.set_name }}</h3>
+    <span class="font-mono-code small text-gold">{{ sequence.index + 1 }}/{{ sequence.total }}</span>
+  </div>
+  <p class="small text-muted-noir mb-2">Every puzzle of this type. Pick any one to play it.</p>
+  <div style="max-height: 380px; overflow: auto;">
+    {% for it in sequence.siblings %}
+      <a href="{{ url_for('game.play_challenge', challenge_id=it.challenge_id) }}"
+         class="d-flex justify-content-between align-items-center py-2 px-2 small text-decoration-none text-reset rounded {% if it.challenge_id == challenge.challenge_id %}border border-warning fw-bold{% endif %}">
+        <span>
+          {% if it.status == 'completed' %}<i class="bi bi-check-circle-fill text-success me-1"></i>{% else %}<i class="bi bi-circle text-muted-noir me-1"></i>{% endif %}
+          {{ it.title }}
+        </span>
+        <span class="font-mono-code text-muted-noir ms-2">{{ it.difficulty }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

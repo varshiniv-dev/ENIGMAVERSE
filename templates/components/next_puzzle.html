@@ -1,0 +1,14 @@
+{% if progress.status == 'completed' %}
+<div class="dossier-card p-4 mb-4" style="border-top-color: var(--ev-accent-teal) !important;">
+  {% if sequence and sequence.next %}
+    <div class="font-mono-code small text-gold mb-1">NEXT PUZZLE · SIMILAR TYPE</div>
+    <p class="mb-3">Up next: <strong>{{ sequence.next.title }}</strong> ({{ sequence.next.difficulty }}, {{ sequence.next.base_xp }} XP)</p>
+    <a href="{{ url_for('game.play_challenge', challenge_id=sequence.next.challenge_id) }}" class="btn btn-gold">Next puzzle &rarr;</a>
+    <a href="{{ url_for('play.puzzle_tab') }}" class="btn btn-outline-light ms-2">Other puzzle types</a>
+  {% else %}
+    <div class="font-mono-code small text-gold mb-1">END OF THIS SET</div>
+    <p class="mb-3">You have reached the end of {{ sequence.set_name if sequence else 'this set' }}. There is more to explore.</p>
+    <a href="{{ url_for('play.puzzle_tab') }}" class="btn btn-gold">Explore other puzzles &rarr;</a>
+  {% endif %}
+</div>
+{% endif %}

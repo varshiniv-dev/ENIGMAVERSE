@@ -130,3 +130,11 @@ Notes:
 - Documents you can highlight, and string connections between documents and photos on the case board.
 - Hints that point toward the culprit, for each generated case.
 - Hand-written silly cases with real documents (the generated ones use the same clue templates).
+
+
+## Version 15: puzzle sets and the Next puzzle key
+- Every puzzle page shows its set: all the puzzles of the same type (for example every Caesar Cipher, including the Cipher Chain trials), in order, with a tick for each one you have solved. Any of them can be opened from the list.
+- After solving a puzzle, a Next puzzle key takes you straight to the next one of the same type. The debrief's Continue button does the same.
+- At the end of a set, the page says "END OF THIS SET" and offers Explore other puzzles, which opens the Puzzle Tab.
+- Vault stages do not show a set, because they are played in order.
+- Tests: 65 passing on SQLite and on PostgreSQL.
