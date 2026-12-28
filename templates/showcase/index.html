@@ -1,0 +1,227 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}{{ showcase.meta.title }} — Showcase Case #000{% endblock %}
+{% block content %}
+<!-- Cinematic Hero Banner -->
+<div class="showcase-hero mb-4" style="background-image: linear-gradient(90deg, rgba(16,14,18,0.92) 0%, rgba(16,14,18,0.62) 60%, rgba(16,14,18,0.84) 100%), url('{{ url_for('static', filename='images/investigation-desk.jpg') }}');">
+  <div class="p-4 p-md-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+      <span class="badge font-mono-code" style="background:var(--ev-accent-burgundy); color:#fffaf0;">{{ showcase.meta.case_ref }} &middot; {{ showcase.meta.classification }}</span>
+      {% if showcase.solved %}
+      <span class="badge bg-success font-mono-code px-3 py-2">CASE CLOSED</span>
+      {% else %}
+      <span class="badge badge-medium font-mono-code px-3 py-2">ACTIVE INVESTIGATION</span>
+      {% endif %}
+    </div>
+    <h1 class="display-6 fw-bold text-light mb-1">{{ showcase.meta.title }}</h1>
+    <div class="text-gold font-mono-code small mb-3">{{ showcase.meta.subtitle }} &middot; {{ showcase.meta.incident_date }}</div>
+    <p class="text-light opacity-75 mb-0" style="max-width:740px; line-height:1.65;">{{ showcase.meta.summary }}</p>
+  </div>
+</div>
+
+<!-- Scene & Environment Gallery -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="showcase-gallery-card">
+      <img src="{{ url_for('static', filename='images/hero-bureau.jpg') }}" alt="Glasshouse Archive" loading="lazy">
+      <div class="showcase-gallery-caption font-mono-code small">EAST CONSERVATORY ARCHIVE</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="showcase-gallery-card">
+      <img src="{{ url_for('static', filename='images/forensic-lab.jpg') }}" alt="Forensic Lab" loading="lazy">
+      <div class="showcase-gallery-caption font-mono-code small">FORENSIC EXAMINATION LAB</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="showcase-gallery-card">
+      <img src="{{ url_for('static', filename='images/omega-archive.jpg') }}" alt="Locked Vault Corridor" loading="lazy">
+      <div class="showcase-gallery-caption font-mono-code small">SEALED RECORD CORRIDOR</div>
+    </div>
+  </div>
+</div>
+
+<!-- Victim & Suspect Profiles -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-3 col-sm-6">
+    <div class="dossier-card p-3 h-100" style="border-top: 3px solid var(--ev-accent-crimson) !important;">
+      <div class="showcase-portrait mb-3">
+        <img src="{{ url_for('static', filename=showcase.meta.victim.image) }}" alt="{{ showcase.meta.victim.name }}">
+      </div>
+      <div class="font-mono-code small text-crimson">VICTIM</div>
+      <h2 class="h5 fw-bold mb-0">{{ showcase.meta.victim.name }}</h2>
+      <div class="small text-muted-noir mb-2">Age {{ showcase.meta.victim.age }} &middot; {{ showcase.meta.victim.role }}</div>
+      <p class="small mb-0">{{ showcase.meta.victim.notes }}</p>
+    </div>
+  </div>
+  {% for s in showcase.meta.suspects %}
+  <div class="col-lg-3 col-sm-6">
+    <div class="dossier-card p-3 h-100">
+      <div class="showcase-portrait mb-3">
+        {% if s.image %}
+          <img src="{{ url_for('static', filename=s.image) }}" alt="{{ s.name }}">
+        {% else %}
+          {{ s.name|portrait }}
+        {% endif %}
+      </div>
+      <div class="font-mono-code small text-gold">SUSPECT</div>
+      <h2 class="h5 fw-bold mb-0">{{ s.name }}</h2>
+      <div class="small text-muted-noir mb-2">Age {{ s.age }} &middot; {{ s.role }}</div>
+      <p class="small mb-1"><strong>Motive:</strong> {{ s.motive }}</p>
+      <p class="small mb-0"><strong>Alibi:</strong> {{ s.alibi }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Official Printable/Downloadable Investigation Package (8 Documents) -->
+<div class="dossier-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <div class="font-mono-code small text-gold">OFFICIAL RECORD PACKAGE</div>
+      <h2 class="h4 fw-bold mb-0">Case Documents &amp; Printable PDFs</h2>
+    </div>
+    <span class="small text-muted-noir font-mono-code">Open any dossier &rarr; click &ldquo;Download / Print PDF&rdquo;</span>
+  </div>
+  <div class="row g-3">
+    {% for doc in showcase.documents %}
+    <div class="col-md-6 col-lg-3">
+      <div class="paper-doc-tile p-3 h-100 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center mb-2 font-mono-code small">
+          <span class="fw-bold" style="color:#7a1c2c;">{{ doc.code }}</span>
+          <span class="paper-stamp-mini">{{ 'LOCKED' if doc.is_locked else doc.stamp }}</span>
+        </div>
+        <h3 class="h6 fw-bold mb-1" style="color:#1e1a1d; font-family:'Cinzel',serif !important;">{{ doc.title }}</h3>
+        <div class="small mb-3 flex-grow-1" style="color:#554a52; font-family:'JetBrains Mono',monospace; font-size:0.72rem;">{{ doc.ref }} &middot; {{ doc.date }}</div>
+        {% if doc.is_locked %}
+          <span class="btn btn-sm btn-outline-dark w-100 disabled"><i class="bi bi-lock-fill me-1"></i>Solve to Unlock</span>
+        {% else %}
+          <a href="{{ url_for('main.showcase_document', doc_id=doc.id) }}" class="btn btn-sm btn-dark w-100">
+            <i class="bi bi-file-earmark-pdf me-1"></i>Read / Save PDF
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Evidence Gallery, Timeline & Notes -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-box-seam text-gold me-2"></i>Forensic Evidence Gallery</h2>
+      <div class="row g-2">
+        {% for ev in showcase.meta.evidence %}
+        <div class="col-sm-6">
+          <div class="p-2 h-100 rounded border" style="background:var(--ev-bg-elevated); border-color:var(--ev-border-subtle) !important;">
+            <div class="d-flex justify-content-between font-mono-code small text-gold mb-1">
+              <span>{{ ev.id }}</span><span>{{ ev.type }}</span>
+            </div>
+            <div class="small fw-semibold mb-1">{{ ev.title }}</div>
+            <div class="small text-muted-noir">{{ ev.summary }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-3"><i class="bi bi-clock-history text-gold me-2"></i>Chronological Timeline</h2>
+      <div class="case-timeline">
+        {% for row in showcase.meta.timeline %}
+        <div class="timeline-row">
+          <div class="timeline-time font-mono-code">{{ row.time }}</div>
+          <div class="timeline-body">
+            <div class="small fw-semibold">{{ row.source }}</div>
+            <div class="small text-muted-noir">{{ row.event }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Notes & Final Accusation -->
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="dossier-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-2"><i class="bi bi-journal-text text-gold me-2"></i>Detective Notes</h2>
+      <textarea id="showcaseNotes" class="form-control form-control-noir" rows="6" placeholder="Log contradictions between statements, rain onset, and gate sensors..."></textarea>
+      <div class="small text-muted-noir font-mono-code mt-2">Saved automatically in your browser.</div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="dossier-card p-4 h-100">
+      <h2 class="h5 fw-bold mb-2"><i class="bi bi-shield-check text-gold me-2"></i>Final Accusation</h2>
+      {% if showcase.solved %}
+      <div class="alert alert-success mb-3">
+        <strong>Case Closed!</strong> You proved Marcus Hale shattered his own 21:55 alibi.
+      </div>
+      <a href="{{ url_for('main.showcase_document', doc_id='final-report') }}" class="btn btn-gold">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Open Final Investigation Report (DOC-08)
+      </a>
+      {% else %}
+      <p class="small text-muted-noir mb-3">Name the killer responsible for Elena Voss's death and select supporting evidence.</p>
+      <form id="showcaseAccuseForm">
+        <div class="mb-3">
+          <label class="form-label font-mono-code small">PRIMARY SUSPECT</label>
+          <select id="showcaseSuspect" class="form-select form-select-noir" required>
+            <option value="">-- Select Suspect --</option>
+            {% for s in showcase.meta.suspects %}
+            <option value="{{ s.id }}">{{ s.name }} ({{ s.role }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label font-mono-code small">KEY SUPPORTING EVIDENCE</label>
+          <div class="d-flex flex-wrap gap-2">
+            {% for ev in showcase.meta.evidence %}
+            <label class="badge font-mono-code p-2 border" style="background:var(--ev-bg-elevated); color:var(--ev-text-primary); border-color:var(--ev-border-subtle) !important; cursor:pointer;">
+              <input type="checkbox" class="form-check-input me-1 js-sc-ev" value="{{ ev.id }}">{{ ev.id }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gold px-4">Submit Accusation</button>
+      </form>
+      <div id="showcaseFeedback" class="mt-3"></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const nKey = "enigmaverse_showcase_notes";
+  const box = document.getElementById("showcaseNotes");
+  if (box) {
+    box.value = localStorage.getItem(nKey) || "";
+    box.addEventListener("input", () => { try { localStorage.setItem(nKey, box.value); } catch (e) {} });
+  }
+  document.getElementById("showcaseAccuseForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const suspect = document.getElementById("showcaseSuspect").value;
+    const evidence = Array.from(document.querySelectorAll(".js-sc-ev:checked")).map(el => el.value);
+    const fb = document.getElementById("showcaseFeedback");
+    const res = await fetch("/api/showcase/accuse", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+      body: JSON.stringify({ suspect, evidence })
+    });
+    const data = await res.json();
+    if (data.correct) {
+      if (window.Score) Score.sting("win");
+      fb.innerHTML = `<div class="alert alert-success">${data.message} <a href="/showcase/doc/final-report" class="alert-link">Open DOC-08 &rarr;</a></div>`;
+      setTimeout(() => window.location.reload(), 1400);
+    } else {
+      if (window.Score) Score.sting("wrong");
+      fb.innerHTML = `<div class="alert alert-danger">${data.message || data.error}</div>`;
+    }
+  });
+})();
+</script>
+{% endblock %}

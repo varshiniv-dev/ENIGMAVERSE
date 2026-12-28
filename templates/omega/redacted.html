@@ -1,0 +1,114 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Redacted Files — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <div class="font-mono-code small text-gold">SPECIAL OPERATIONS // DECLASSIFICATION LAB</div>
+    <h1 class="h2 fw-bold mb-1">Redacted Files</h1>
+    <p class="small text-muted-noir mb-0">
+      Recover the censored words from each Bureau memo using context clues to restore the full transcript.
+    </p>
+  </div>
+  <div class="text-end font-mono-code">
+    <div class="small text-muted-noir">DECLASSIFIED</div>
+    <div class="h4 text-gold mb-0" id="redactedCounter">{{ data.solved }} / {{ data.total }}</div>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% for f in data.files %}
+  <div class="col-lg-6">
+    <div class="dossier-card p-4 h-100 redacted-card {% if f.solved %}is-declassified{% endif %}" data-file-id="{{ f.id }}">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 pb-2 border-bottom border-secondary">
+        <div class="font-mono-code small">
+          <span class="text-gold">{{ f.code }}</span> &middot; {{ f.date }}
+        </div>
+        <span class="badge font-mono-code {% if f.solved %}bg-success{% else %}badge-hard{% endif %} js-status-badge">
+          {% if f.solved %}DECLASSIFIED{% else %}{{ f.clearance }}{% endif %}
+        </span>
+      </div>
+
+      <h2 class="h5 fw-bold mb-3">{{ f.title }}</h2>
+
+      <p class="redacted-memo font-mono-code small mb-3 js-memo-text">{{ f.display_text }}</p>
+
+      {% if not f.solved %}
+      <form class="js-redacted-form" data-file-id="{{ f.id }}">
+        <div class="row g-2 mb-3">
+          {% for b in f.blanks %}
+          <div class="col-sm-6">
+            <label class="form-label font-mono-code small text-muted-noir mb-1">{{ b.label }}</label>
+            <input type="text" name="{{ b.key }}" class="form-control form-control-sm form-control-noir text-uppercase font-mono-code" placeholder="Enter word..." autocomplete="off" required>
+            <div class="small text-muted-noir mt-1 js-hint d-none" style="font-size: 0.74rem;">
+              <i class="bi bi-lightbulb text-gold me-1"></i>{{ b.hint }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <button type="submit" class="btn btn-sm btn-gold">Declassify</button>
+          <button type="button" class="btn btn-sm btn-outline-gold js-toggle-hints">Show Hints</button>
+        </div>
+        <div class="mt-2 small js-feedback"></div>
+      </form>
+      {% else %}
+      <div class="small font-mono-code text-success">
+        <i class="bi bi-patch-check-fill me-1"></i>Verified and restored to your archive.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll(".js-toggle-hints").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const card = btn.closest(".redacted-card");
+    const showing = card.querySelector(".js-hint").classList.contains("d-none");
+    card.querySelectorAll(".js-hint").forEach(h => h.classList.toggle("d-none", !showing));
+    btn.textContent = showing ? "Hide Hints" : "Show Hints";
+  });
+});
+
+document.querySelectorAll(".js-redacted-form").forEach(form => {
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fid = form.dataset.fileId;
+    const card = form.closest(".redacted-card");
+    const fb = form.querySelector(".js-feedback");
+    const guesses = {};
+    form.querySelectorAll("input[name]").forEach(inp => { guesses[inp.name] = inp.value; });
+
+    const res = await fetch(`/api/redacted/${fid}/submit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+      body: JSON.stringify({ guesses })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      fb.innerHTML = `<span class="text-danger">${data.error || "Could not verify."}</span>`;
+      return;
+    }
+
+    if (data.correct) {
+      card.classList.add("is-declassified");
+      card.querySelector(".js-memo-text").textContent = data.unredacted_text;
+      const badge = card.querySelector(".js-status-badge");
+      badge.textContent = "DECLASSIFIED";
+      badge.className = "badge font-mono-code bg-success js-status-badge";
+      form.outerHTML = `<div class="small font-mono-code text-success"><i class="bi bi-patch-check-fill me-1"></i>Verified and restored to your archive.</div>`;
+      const doneCount = document.querySelectorAll(".redacted-card.is-declassified").length;
+      const total = document.querySelectorAll(".redacted-card").length;
+      document.getElementById("redactedCounter").textContent = `${doneCount} / ${total}`;
+      if (window.EnigmaAudio) EnigmaAudio.success();
+    } else {
+      fb.innerHTML = `<span class="text-danger">${data.message}</span>`;
+      if (window.EnigmaAudio) EnigmaAudio.error();
+    }
+  });
+});
+</script>
+{% endblock %}

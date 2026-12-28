@@ -1,0 +1,109 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}Relay Terminal — Hidden Archive{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <div class="font-mono-code small text-gold">RESTRICTED CHANNEL // NODE 09</div>
+    <h1 class="h2 fw-bold mb-0">Bureau Relay Terminal</h1>
+  </div>
+  <a href="{{ url_for('main.omega_project') }}" class="btn btn-sm btn-outline-gold">
+    <i class="bi bi-eye-fill me-1"></i>Omega Project
+  </a>
+</div>
+
+<div class="relay-terminal mb-3">
+  <div class="relay-terminal-bar font-mono-code small">
+    <span><i class="bi bi-terminal-fill me-2"></i>enigmaverse://relay-09</span>
+    <span class="opacity-75">ENCRYPTED SIMULATION</span>
+  </div>
+  <div id="termOutput" class="relay-terminal-body font-mono-code small" role="log" aria-live="polite">
+    <div class="term-line term-accent">ENIGMAVERSE RELAY v1.7 — SAFE SIMULATED TERMINAL</div>
+    <div class="term-line">Type <strong>help</strong> to list commands, or <strong>ls</strong> to inspect the hidden archive.</div>
+  </div>
+  <form id="termForm" class="relay-terminal-input-row font-mono-code">
+    <span class="term-prompt">&gt;_</span>
+    <input id="termInput" type="text" class="relay-terminal-input" autocomplete="off" spellcheck="false" placeholder="Enter command (e.g. help, ls, cat README.txt)..." aria-label="Terminal command">
+    <button type="submit" class="btn btn-sm btn-gold">Run</button>
+  </form>
+</div>
+
+<div class="d-flex flex-wrap gap-2 align-items-center">
+  <span class="font-mono-code small text-muted-noir">Quick:</span>
+  {% for qc in ['help', 'whoami', 'status', 'ls', 'cat README.txt'] %}
+  <button type="button" class="btn btn-sm btn-outline-gold font-mono-code js-term-quick" data-cmd="{{ qc }}">{{ qc }}</button>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const out = document.getElementById("termOutput");
+  const form = document.getElementById("termForm");
+  const input = document.getElementById("termInput");
+  const history = [];
+  let hIdx = 0;
+
+  function appendLine(text, cls) {
+    const div = document.createElement("pre");
+    div.className = "term-line " + (cls ? "term-" + cls : "");
+    div.textContent = text;
+    out.appendChild(div);
+    out.scrollTop = out.scrollHeight;
+  }
+
+  async function runCommand(cmd) {
+    const trimmed = cmd.trim();
+    if (!trimmed) return;
+    history.push(trimmed);
+    hIdx = history.length;
+
+    if (trimmed.toLowerCase() === "clear") {
+      out.innerHTML = "";
+      return;
+    }
+
+    appendLine("> " + trimmed, "cmd");
+    try {
+      const res = await fetch("/api/terminal/exec", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": getCsrfToken() },
+        body: JSON.stringify({ command: trimmed })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        appendLine(data.error || "Relay error.", "error");
+        return;
+      }
+      if (data.output) appendLine(data.output, data.tone || "normal");
+      if (data.tone === "success" && window.EnigmaAudio) EnigmaAudio.success();
+    } catch (e) {
+      appendLine("Connection interrupted.", "error");
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = input.value;
+    input.value = "";
+    runCommand(val);
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp" && hIdx > 0) {
+      e.preventDefault();
+      input.value = history[--hIdx];
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      input.value = hIdx < history.length - 1 ? history[++hIdx] : (hIdx = history.length, "");
+    }
+  });
+
+  document.querySelectorAll(".js-term-quick").forEach(btn => {
+    btn.addEventListener("click", () => runCommand(btn.dataset.cmd));
+  });
+
+  input.focus();
+})();
+</script>
+{% endblock %}

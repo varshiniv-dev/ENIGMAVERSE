@@ -1,0 +1,100 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}{{ chapter.code }}: {{ chapter.title }} — The Omega Project{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('main.omega_project') }}" class="btn btn-sm btn-outline-gold">
+    <i class="bi bi-arrow-left me-1"></i>Back to Omega Project
+  </a>
+</div>
+
+<div class="dossier-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3 pb-3 border-bottom border-secondary">
+    <div>
+      <div class="font-mono-code small text-gold">{{ chapter.code }} // HANDLER: {{ chapter.handler|upper }}</div>
+      <h1 class="h2 fw-bold mb-1">{{ chapter.title }}</h1>
+      <div class="text-muted-noir fst-italic">{{ chapter.subtitle }}</div>
+    </div>
+    <span class="badge font-mono-code px-3 py-2 {% if chapter.completed %}bg-success{% elif chapter.unlocked %}badge-medium{% else %}bg-secondary{% endif %}">
+      {% if chapter.completed %}DECLASSIFIED{% elif chapter.unlocked %}ACTIVE MISSION{% else %}CLEARANCE LOCKED{% endif %}
+    </span>
+  </div>
+
+  {% if not chapter.unlocked %}
+  <div class="py-4 text-center">
+    <i class="bi bi-shield-lock-fill fs-1 text-muted-noir mb-3 d-block"></i>
+    <h2 class="h5 fw-bold mb-2">Dossier Sealed</h2>
+    <p class="small text-muted-noir mx-auto mb-3" style="max-width: 520px;">
+      This chapter remains redacted until you complete the preceding chapter in The Omega Project sequence.
+    </p>
+    <div class="omega-redacted-box mx-auto font-mono-code small mb-3" style="max-width: 520px;">
+      OBJECTIVE: {{ chapter.requirement_label }}
+    </div>
+    {% if prev_no %}
+    <a href="{{ url_for('main.omega_chapter', chapter_no=prev_no) }}" class="btn btn-gold btn-sm">
+      Go to Chapter 0{{ prev_no }}
+    </a>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="mb-4">
+    <div class="font-mono-code small text-gold mb-2">01 // FIELD BRIEFING</div>
+    <p class="mb-0" style="line-height: 1.7;">{{ chapter.briefing }}</p>
+  </div>
+
+  <div class="mb-4">
+    <div class="font-mono-code small text-gold mb-2">02 // INTERCEPTED RECORD</div>
+    <pre class="omega-intercept mb-0 font-mono-code small">{{ chapter.intercept }}</pre>
+  </div>
+
+  <div class="mb-4">
+    <div class="font-mono-code small text-gold mb-2">03 // CLEARANCE REQUIREMENT</div>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 rounded border" style="background: var(--ev-bg-elevated); border-color: var(--ev-border-subtle) !important;">
+      <div class="small font-mono-code">
+        {% if chapter.completed %}
+          <i class="bi bi-check-circle-fill text-success me-1"></i>
+        {% else %}
+          <i class="bi bi-hourglass-split text-gold me-1"></i>
+        {% endif %}
+        {{ chapter.requirement_label }}
+      </div>
+      {% if not chapter.completed %}
+        {% if chapter.target_challenge_id %}
+        <a href="{{ url_for('game.play_challenge', challenge_id=chapter.target_challenge_id) }}" class="btn btn-gold btn-sm">
+          {{ chapter.target_label }} <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+        {% else %}
+        <a href="{{ url_for(chapter.target_endpoint) }}" class="btn btn-gold btn-sm">
+          {{ chapter.target_label }} <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  {% if chapter.completed %}
+  <div class="omega-debrief p-3 p-md-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <span class="font-mono-code small text-success"><i class="bi bi-unlock-fill me-1"></i>04 // RECOVERED DEBRIEF</span>
+      <span class="omega-fragment unlocked font-mono-code">
+        <span class="omega-fragment-no">KEY</span>{{ chapter.fragment }}
+      </span>
+    </div>
+    <p class="small mb-0" style="line-height: 1.65;">{{ chapter.debrief }}</p>
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+
+<div class="d-flex justify-content-between gap-2">
+  {% if prev_no %}
+  <a href="{{ url_for('main.omega_chapter', chapter_no=prev_no) }}" class="btn btn-outline-gold btn-sm">
+    <i class="bi bi-chevron-left me-1"></i>Chapter 0{{ prev_no }}
+  </a>
+  {% else %}<span></span>{% endif %}
+  {% if next_no %}
+  <a href="{{ url_for('main.omega_chapter', chapter_no=next_no) }}" class="btn btn-outline-gold btn-sm">
+    Chapter 0{{ next_no }}<i class="bi bi-chevron-right ms-1"></i>
+  </a>
+  {% endif %}
+</div>
+{% endblock %}

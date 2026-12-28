@@ -98,41 +98,238 @@
     box.innerHTML = html;
   }
 
-  // ---------- drawing: a night scene that stays the same in both site themes ----------
-  function drawScene() {
+  // ---------- drawing: unique environment per crime scene (no more snow everywhere!) ----------
+  function detectTheme() {
+    const title = ((state.title || "") + " " + (SCENE_ID || "")).toLowerCase();
+    if (title.includes("snow") || title.includes("himalay")) return "snow";
+    if (title.includes("lighthouse") || title.includes("harbour")) return "lighthouse";
+    if (title.includes("express") || title.includes("train")) return "train";
+    if (title.includes("observatory") || title.includes("hill")) return "observatory";
+    if (title.includes("villa") || title.includes("masquerade")) return "villa";
+    if (title.includes("archive") || title.includes("library")) return "archive";
+    if (title.includes("warehouse") || title.includes("market")) return "market";
+    if (title.includes("zoo") || title.includes("fair") || title.includes("water") || title.includes("gym")) return "daypark";
+    return "noir";
+  }
+
+  // Deterministic ambient particles (snow ONLY on Snowcrest, stars/rain/lanterns elsewhere).
+  const motes = Array.from({ length: 42 }, (_, i) => ({
+    x: (i * 197) % W,
+    y: (i * 89) % H,
+    r: 1.2 + (i % 3) * 0.9,
+    s: 0.4 + (i % 5) * 0.25,
+  }));
+
+  // Load real AI-painted Snowcrest Lodge backdrop (replaces flat canvas polygons!).
+  const snowBackdrop = new Image();
+  let snowBackdropReady = false;
+  snowBackdrop.onload = () => { snowBackdropReady = true; };
+  snowBackdrop.src = "{{ url_for('static', filename='images/crime-scene-snowcrest.jpg') }}";
+
+  function drawScene(t) {
+    const theme = detectTheme();
+    if (theme === "snow" && snowBackdropReady) {
+      ctx.drawImage(snowBackdrop, 0, 0, W, H);
+      // Soft twilight tint + drifting atmospheric snow over the real artwork
+      ctx.fillStyle = "rgba(10, 12, 18, 0.18)";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,0.68)";
+      motes.forEach(m => {
+        const y = (m.y + t * 0.032 * m.s) % H;
+        const x = (m.x + Math.sin(t / 950 + m.y) * 14 + W) % W;
+        ctx.beginPath(); ctx.arc(x, y, m.r, 0, Math.PI * 2); ctx.fill();
+      });
+      return;
+    }
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    const pal = (state.palette && state.palette.sky) || ["#0d1426", "#1d2a44", "#dfe8f2"];
-    sky.addColorStop(0, pal[0]); sky.addColorStop(0.6, pal[1]); sky.addColorStop(1, pal[2]);
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    const pal = (state.palette && state.palette.sky) || ["#0d1426", "#1d2a44", "#2c3d59"];
+    sky.addColorStop(0, pal[0]);
+    sky.addColorStop(0.58, pal[1]);
+    sky.addColorStop(1, pal[2]);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
 
-    // mountains
-    ctx.fillStyle = "#2b3a5c";
-    ctx.beginPath(); ctx.moveTo(0, 220);
-    for (let x = 0; x <= W; x += 110) ctx.lineTo(x, 150 + Math.sin(x * 0.02) * 40 + (x % 220 ? 0 : -30));
-    ctx.lineTo(W, 260); ctx.lineTo(0, 260); ctx.fill();
+    // Subtle moon / sky stars on outdoor night scenes
+    if (theme === "observatory" || theme === "lighthouse" || theme === "train" || theme === "snow") {
+      ctx.fillStyle = "rgba(255,250,235,0.65)";
+      for (let i = 0; i < 28; i++) {
+        const sx = (i * 131 + 17) % W;
+        const sy = (i * 53 + 11) % 160;
+        const tw = 0.4 + 0.6 * Math.abs(Math.sin(t / 700 + i));
+        ctx.globalAlpha = tw * 0.7;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(246, 236, 205, 0.85)";
+      ctx.beginPath(); ctx.arc(140, 62, 24, 0, Math.PI * 2); ctx.fill();
+    }
 
-    // snow ground
-    ctx.fillStyle = "#dfe8f2"; ctx.fillRect(0, 250, W, H - 250);
-    ctx.fillStyle = "rgba(180,196,216,0.6)";
-    for (let i = 0; i < 40; i++) ctx.fillRect((i * 97) % W, 260 + ((i * 53) % 200), 40, 3);
+    if (theme === "snow") {
+      // Mountain ridge
+      ctx.fillStyle = "#2b3a5c";
+      ctx.beginPath(); ctx.moveTo(0, 220);
+      for (let x = 0; x <= W; x += 100) ctx.lineTo(x, 145 + Math.sin(x * 0.02) * 36 + (x % 200 ? 0 : -26));
+      ctx.lineTo(W, 260); ctx.lineTo(0, 260); ctx.fill();
+      // Snow ground
+      ctx.fillStyle = "#d9e4f0"; ctx.fillRect(0, 250, W, H - 250);
+      ctx.fillStyle = "rgba(160,180,205,0.5)";
+      for (let i = 0; i < 36; i++) ctx.fillRect((i * 97) % W, 260 + ((i * 53) % 200), 44, 3);
+      // Lodge
+      ctx.fillStyle = "#5a3b2e"; ctx.fillRect(300, 56, 260, 158);
+      ctx.fillStyle = "#332018"; ctx.beginPath(); ctx.moveTo(278, 56); ctx.lineTo(430, 8); ctx.lineTo(582, 56); ctx.fill();
+      ctx.fillStyle = "#ffcc6b";
+      [[330, 82], [390, 82], [480, 82], [330, 138], [480, 138]].forEach(([x, y]) => ctx.fillRect(x, y, 26, 22));
+      ctx.fillStyle = "#241610"; ctx.fillRect(402, 156, 36, 58);
+      // Pines
+      ctx.fillStyle = "#16324a";
+      [[70, 270], [185, 300], [650, 290], [790, 270]].forEach(([x, y]) => {
+        ctx.beginPath(); ctx.moveTo(x, y - 70); ctx.lineTo(x - 24, y); ctx.lineTo(x + 24, y); ctx.fill();
+      });
+      // Gentle falling snow ONLY here
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      motes.forEach(m => {
+        const y = (m.y + t * 0.04 * m.s) % H;
+        const x = (m.x + Math.sin(t / 900 + m.y) * 14 + W) % W;
+        ctx.beginPath(); ctx.arc(x, y, m.r, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (theme === "lighthouse") {
+      // Ocean & waves
+      ctx.fillStyle = "#0e2233"; ctx.fillRect(0, 240, W, H - 240);
+      ctx.strokeStyle = "rgba(185,211,222,0.22)"; ctx.lineWidth = 2;
+      for (let r = 0; r < 6; r++) {
+        ctx.beginPath();
+        const wy = 265 + r * 34;
+        for (let x = 0; x <= W; x += 60) {
+          ctx.lineTo(x, wy + Math.sin((x + t * 0.06) * 0.03 + r) * 5);
+        }
+        ctx.stroke();
+      }
+      // Rocky cliff + lighthouse
+      ctx.fillStyle = "#1e242b";
+      ctx.beginPath(); ctx.moveTo(220, 250); ctx.lineTo(360, 185); ctx.lineTo(540, 195); ctx.lineTo(660, 250); ctx.fill();
+      ctx.fillStyle = "#d9d1c3";
+      ctx.beginPath(); ctx.moveTo(410, 195); ctx.lineTo(426, 48); ctx.lineTo(468, 48); ctx.lineTo(484, 195); ctx.fill();
+      ctx.fillStyle = "#8b1e2f";
+      ctx.fillRect(421, 90, 52, 22); ctx.fillRect(416, 138, 62, 24);
+      ctx.fillStyle = "#1a1f24"; ctx.fillRect(420, 32, 54, 18);
+      // Rotating beam
+      const sweep = Math.sin(t / 1400) * 160;
+      const bg = ctx.createLinearGradient(447, 40, 447 + sweep * 2.8, 120);
+      bg.addColorStop(0, "rgba(255,232,163,0.45)");
+      bg.addColorStop(1, "rgba(255,232,163,0)");
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.moveTo(447, 40); ctx.lineTo(447 + sweep * 2.6 - 50, 220); ctx.lineTo(447 + sweep * 2.6 + 110, 220); ctx.fill();
+      // Wooden pier
+      ctx.fillStyle = "#3d2c20"; ctx.fillRect(0, 340, 260, 18);
+      for (let x = 20; x < 260; x += 55) ctx.fillRect(x, 358, 10, 40);
+    } else if (theme === "train") {
+      // Dark ground & tracks
+      ctx.fillStyle = "#1a1624"; ctx.fillRect(0, 245, W, H - 245);
+      ctx.strokeStyle = "#5a5368"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, 278); ctx.lineTo(W, 278); ctx.moveTo(0, 296); ctx.lineTo(W, 296); ctx.stroke();
+      for (let x = 0; x < W; x += 28) { ctx.fillStyle = "#2b2433"; ctx.fillRect(x, 276, 8, 22); }
+      // Mountain silhouette
+      ctx.fillStyle = "#1e1a2e";
+      ctx.beginPath(); ctx.moveTo(0, 246); ctx.lineTo(180, 120); ctx.lineTo(390, 200); ctx.lineTo(620, 110); ctx.lineTo(W, 230); ctx.lineTo(W, 246); ctx.fill();
+      // Express carriages
+      [120, 340, 560].forEach(cx => {
+        ctx.fillStyle = "#2b2238"; ctx.fillRect(cx, 155, 200, 74);
+        ctx.fillStyle = "#8b1e2f"; ctx.fillRect(cx, 206, 200, 10);
+        ctx.fillStyle = "#f5c96b";
+        for (let wx = 18; wx < 180; wx += 36) ctx.fillRect(cx + wx, 172, 22, 18);
+      });
+      // Steam drift
+      ctx.fillStyle = "rgba(220,210,235,0.16)";
+      motes.slice(0, 14).forEach((m, i) => {
+        const x = (740 - ((t * 0.05 * m.s + i * 70) % 600));
+        const y = 128 + Math.sin(t / 700 + i) * 14;
+        ctx.beginPath(); ctx.arc(x, y, 16 + (i % 4) * 6, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (theme === "observatory") {
+      // Hilltop ground
+      ctx.fillStyle = "#121626";
+      ctx.beginPath(); ctx.moveTo(0, 290); ctx.quadraticCurveTo(W / 2, 185, W, 290); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+      // Observatory dome
+      ctx.fillStyle = "#232a42"; ctx.fillRect(320, 145, 220, 95);
+      ctx.fillStyle = "#313b5c";
+      ctx.beginPath(); ctx.arc(430, 145, 110, Math.PI, 0); ctx.fill();
+      ctx.strokeStyle = "#0a0d17"; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(430, 42); ctx.lineTo(475, 142); ctx.stroke();
+      ctx.fillStyle = "#f5b942"; ctx.fillRect(410, 184, 40, 56);
+    } else if (theme === "villa") {
+      // Terraced garden floor
+      ctx.fillStyle = "#1d141a"; ctx.fillRect(0, 240, W, H - 240);
+      ctx.fillStyle = "#2a1b24";
+      ctx.fillRect(200, 72, 460, 175);
+      ctx.fillStyle = "#4d2130"; ctx.fillRect(190, 62, 480, 16);
+      // Warm arched windows
+      ctx.fillStyle = "#f2c17e";
+      [250, 340, 430, 520, 600].forEach(wx => {
+        ctx.fillRect(wx, 118, 34, 62);
+        ctx.beginPath(); ctx.arc(wx + 17, 118, 17, Math.PI, 0); ctx.fill();
+      });
+      // Golden ambient motes
+      ctx.fillStyle = "rgba(245,185,66,0.35)";
+      motes.slice(0, 20).forEach(m => {
+        const y = (m.y - t * 0.015 * m.s + H) % H;
+        ctx.beginPath(); ctx.arc(m.x, y, m.r, 0, Math.PI * 2); ctx.fill();
+      });
+    } else if (theme === "archive") {
+      // Flooded reflecting floor
+      ctx.fillStyle = "#142626"; ctx.fillRect(0, 245, W, H - 245);
+      // Tall bookshelves
+      ctx.fillStyle = "#1d1916";
+      [60, 660].forEach(bx => {
+        ctx.fillRect(bx, 40, 140, 210);
+        ctx.fillStyle = "#3b2c20";
+        for (let sy = 62; sy < 240; sy += 28) ctx.fillRect(bx + 12, sy, 116, 14);
+        ctx.fillStyle = "#1d1916";
+      });
+      // Arched window
+      ctx.fillStyle = "#2d5956";
+      ctx.fillRect(360, 46, 140, 175);
+      ctx.beginPath(); ctx.arc(430, 46, 70, Math.PI, 0); ctx.fill();
+      // Water shimmer lines
+      ctx.strokeStyle = "rgba(191,230,220,0.18)"; ctx.lineWidth = 2;
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(80 + i * 95, 290 + (i % 3) * 45);
+        ctx.lineTo(140 + i * 95 + Math.sin(t / 600 + i) * 10, 290 + (i % 3) * 45);
+        ctx.stroke();
+      }
+    } else if (theme === "market") {
+      ctx.fillStyle = "#1b1612"; ctx.fillRect(0, 240, W, H - 240);
+      ctx.fillStyle = "#2a2018"; ctx.fillRect(80, 96, 220, 150); ctx.fillRect(540, 84, 240, 162);
+      // String of amber lanterns
+      ctx.strokeStyle = "#3b2f24"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 92); ctx.quadraticCurveTo(W / 2, 138, W, 92); ctx.stroke();
+      for (let x = 80; x < W; x += 95) {
+        const ly = 96 + Math.sin((x / W) * Math.PI) * 28;
+        ctx.fillStyle = "rgba(245,185,66,0.22)";
+        ctx.beginPath(); ctx.arc(x, ly + 8, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f2a649";
+        ctx.beginPath(); ctx.arc(x, ly + 8, 7, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      // Warm evening park / campus / fairground ground (distinct from snow!)
+      ctx.fillStyle = "#202c22"; ctx.fillRect(0, 245, W, H - 245);
+      ctx.fillStyle = "#2a3b2c";
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath(); ctx.arc(100 + i * 145, 245, 72, Math.PI, 0); ctx.fill();
+      }
+      ctx.fillStyle = "#3a2e22"; ctx.fillRect(0, 325, W, 46);
+      ctx.fillStyle = "rgba(255,214,130,0.35)";
+      motes.slice(0, 16).forEach(m => {
+        ctx.beginPath(); ctx.arc(m.x, 80 + (m.y % 260), m.r, 0, Math.PI * 2); ctx.fill();
+      });
+    }
 
-    // lodge
-    ctx.fillStyle = "#5a3b2e"; ctx.fillRect(300, 40, 260, 170);
-    ctx.fillStyle = "#3d271e"; ctx.beginPath(); ctx.moveTo(280, 40); ctx.lineTo(430, 0); ctx.lineTo(580, 40); ctx.fill();
-    ctx.fillStyle = "#ffcc6b";
-    [[330, 70], [390, 70], [480, 70], [330, 130], [480, 130]].forEach(([x, y]) => ctx.fillRect(x, y, 26, 22));
-    ctx.fillStyle = "#2e1d16"; ctx.fillRect(400, 150, 36, 60);
-
-    // radio tower
-    ctx.strokeStyle = "#8ea3c2"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(785, 90); ctx.lineTo(760, 240); ctx.moveTo(785, 90); ctx.lineTo(810, 240); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(772, 150); ctx.lineTo(798, 150); ctx.moveTo(766, 200); ctx.lineTo(804, 200); ctx.stroke();
-
-    // trees
-    ctx.fillStyle = "#16324a";
-    [[60, 260], [180, 300], [560, 300], [700, 270], [40, 420]].forEach(([x, y]) => {
-      ctx.beginPath(); ctx.moveTo(x, y - 60); ctx.lineTo(x - 22, y); ctx.lineTo(x + 22, y); ctx.fill();
-    });
+    // Subtle cinematic edge vignette
+    const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.65);
+    vg.addColorStop(0, "rgba(0,0,0,0)");
+    vg.addColorStop(1, "rgba(0,0,0,0.38)");
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
   }
 
   function drawHotspots(t) {
@@ -204,7 +401,7 @@
   function frame(t) {
     step();
     ctx.clearRect(0, 0, W, H);
-    drawScene(); drawHotspots(t); drawCharacters(); drawPlayer();
+    drawScene(t); drawHotspots(t); drawCharacters(); drawPlayer();
     updatePrompt();
     requestAnimationFrame(frame);
   }

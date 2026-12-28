@@ -1,31 +1,27 @@
-# ENIGMAVERSE — Gamified Investigation, Cryptography & Python Forensics Platform
+# ENIGMAVERSE — Gamified Mystery Investigation, Cryptography & Python Forensics Platform
 
-**ENIGMAVERSE** is a full-stack, narrative-driven educational gaming platform built with **Flask**, **SQLite**, **Bootstrap 5**, **CodeMirror 5**, **Chart.js**, and the **Web Audio API**. Designed as an interactive Bureau of Investigation simulation, it transforms analytical reasoning, cryptography, and Python programming into sequential detective cases, escape vaults, and sandboxed coding trials.
+**ENIGMAVERSE** is a full-stack, narrative-driven mystery and detective platform built with **Flask**, **SQLite / PostgreSQL**, **Bootstrap 5**, **CodeMirror 5**, **Chart.js**, and the **Web Audio API**. Designed as an interactive Bureau of Investigation experience, it combines detective case archives, walk-through crime scenes, escape vaults, cryptographic puzzles, redacted memos, a hidden relay terminal, and sandboxed Python forensics trials.
 
 ---
 
 ## Key Features
 
-- **Four Interactive Gameplay Dimensions:**
-  - **Crime Investigation Division:** Multi-suspect forensic case files requiring timeline reconstruction, alibi cross-checking, and physical evidence deduction.
-  - **Puzzle Dimension:** Cryptographic ciphers, logic grids, sequences, and riddles filterable by difficulty (`Easy`, `Medium`, `Hard`) and puzzle category with server-enforced timers.
-  - **Secret Vault (Escape Chambers):** Sequential multi-stage rooms where solving each stage reveals one cipher digit needed to unseal the master vault lock.
-  - **Programming Dimension (The Code Lab):** 12 structured Python modules spanning *Variables & Data Types*, *Conditionals*, *Loops*, *Functions*, *Strings*, *Lists & Tuples*, *Dictionaries & Sets*, *Number Problems*, *Searching & Sorting*, *Pattern Programming*, *Logical Problem Solving*, and *Basic Algorithms*.
-- **Dual-Layer Sandboxed Python 3 Code Evaluator:**
-  - **Static AST Security Gate:** Parses user code via Python's `ast` module prior to execution to block `import` statements, dunder attribute access (`__*`), and restricted builtins (`open`, `eval`, `exec`, `__import__`, `getattr`, `globals`).
-  - **Isolated Subprocess Execution:** Runs candidate solutions using `python -I` inside a minimal `SAFE_BUILTINS` namespace with a 3-second timeout guard against infinite loops.
-- **Narrative World-Building & Progression:**
-  - **5-Character Story Cast:** Context-sensitive briefings from *Detective Nyx*, *Agent Raven*, *Professor Cipher*, *Byte*, and *The Archivist*.
-  - **7-Sector Tactical World Map (`/world-map`):** Interactive mission atlas displaying live completion progress across all Bureau divisions.
-  - **7-Tier Investigator Rank Ladder:** Progression from *Recruit* (Level 1) through *Trainee Detective*, *Field Investigator*, *Cipher Specialist*, *Senior Detective*, and *Master Investigator* to *Grand Archivist* (Level 7+).
-- **Metacognitive Reflections & Telemetry:**
-  - Post-solve reflection modals and an editable **Investigator Archive** capturing key takeaways, problem-solving strategies, and 1–5 difficulty/enjoyment ratings.
-  - **My Learning Journey (`/learning-journey`):** Real-data **Chart.js** visualizations tracking 7-day solve velocity, dimension mastery, attempt precision, and completed Python topics.
-- **Dual-Theme Engine & Procedural Web Audio:**
-  - Zero-flash (`FOUC`-free) switching between **Midnight Noir** and **Light Archive**, dynamically synchronizing Bootstrap surfaces and CodeMirror syntax themes.
-  - Zero-dependency **Web Audio API** engine (`EnigmaAudio`) delivering synthesized tactile SFX and a toggleable noir ambient drone.
-- **Role-Based Admin Command Center (`/admin`):**
-  - Manage challenges, publish/toggle Python Code Lab trials, and inspect anonymized pedagogical reflection analytics.
+- **The Omega Project (`/omega`):** A 7-chapter interconnected storyline (*The Missing File* → *The Omega Protocol*) whose unlock state and keyword fragments are computed live from player progress across every division.
+- **Crime Investigation Division (`/investigations`):**
+  - 7 hand-written multi-suspect case files with procedural noir SVG portraits and atmospheric photo scenes (overridable via `static/evidence/<EVIDENCE-ID>.jpg`).
+  - **Interactive Evidence Board:** Drag-and-drop pinning, curved red-string connections with one-click unlink chips, **Timeline** tab (auto-extracted chronological events), embedded **Case Notes** (Field Journal backed), **document text highlighting**, and suspect contradiction flags.
+- **Walk-Through & Generated Crime Scenes (`/crime`, `/scene/walkthrough`):**
+  - Hand-built *Himalayan Snowfall Case* plus procedurally generated cases (with serious and comedy variants), interviews, evidence-gated deductions, and 3-tier culprit hints.
+  - **Unique illustrated environments** per location (Snowcrest Lodge, Harbourside Lighthouse, Midnight Mountain Express, Observatory, Masquerade Villa, Flooded Archive, Night Market Warehouse, and park/fairground venues).
+- **Puzzle Dimension & Series (`/puzzle-tab`, `/series`):**
+  - 15 puzzle types, daily puzzle (UTC), and 6 progressive families (*Cipher Chain*, *Pattern Run*, *Scramble Vault*, *Riddle Run*, *Binary Wire*, *Telegraph Run*).
+- **Special Investigation Modes:**
+  - **Redacted Files (`/redacted`):** 5 classified Bureau memos where players deduce censored words with server-side validation and progressive hints.
+  - **Bureau Relay Terminal (`/terminal`, shortcut `Ctrl+Shift+K`):** Safe simulated intelligence console with archive exploration and a Caesar-cipher hidden dead drop.
+  - **Secret Vaults (`/vault`):** Multi-stage sequential escape chambers (*The Lost Pirate Vault*, *The Captain's Ledger*) with server-side lock validation.
+- **Code Lab (`/programming`):** 12 structured Python modules with a dual-layer static AST security gate and isolated subprocess runner (`python -I`, 3-second timeout).
+- **Dual-Theme Engine & Procedural Web Audio:** `FOUC`-free switching between **Midnight Noir** and **Light Archive**, plus looping Web Audio soundtrack, tense layer, SFX, and *Inspector Lumen* walking guide.
+- **Operative Progression & Admin Console (`/admin`):** 7-tier rank ladder, streaks, achievements, Field Journal, Learning Journey analytics, leaderboard, and role-based admin management.
 
 ---
 
@@ -33,28 +29,28 @@
 
 ```text
 ENIGMAVERSE/
-├── app.py                      # Application factory, CSRF setup & blueprint registration
-├── config.py                   # Environment and database configuration
-├── database.py                 # SQLite connection lifecycle & schema initialization
-├── seed_programming.py         # Idempotent seeder for 12 Python trials & Code Lab badges
-├── blueprints/
-│   ├── decorators.py           # @login_required and @admin_required access guards
-│   ├── auth/routes.py          # Registration, login, logout & session management
-│   ├── main/routes.py          # Landing, Dashboard, World Map, Learning Journey, Profile & Leaderboard
-│   ├── game/routes.py          # Investigations, Puzzles, Secret Vault, Code Lab & Reflections API
-│   └── admin/routes.py         # Admin dashboard, Code Lab manager & Reflection analytics
-├── services/
-│   ├── auth_service.py         # Password hashing & investigator activity logging
-│   ├── challenge_service.py    # Safe payload filtering, sequential unlock & answer validation
-│   ├── code_runner_service.py  # AST security validator & isolated subprocess Python runner
-│   ├── hint_service.py         # Progressive hint unlocking with XP penalty logic
-│   ├── reflection_service.py   # Reflection validation, CRUD & admin aggregation queries
-│   ├── scoring_service.py      # XP award formulas, level calculation & 7-tier rank titles
-│   └── story_service.py        # 5-character briefings, 7-sector map metrics & Chart.js data
-├── templates/                  # Jinja2 HTML views (Landing, Dashboard, Game, Admin, Components)
-├── static/
-│   ├── css/theme.css           # Midnight Noir & Light Archive CSS variables
-│   ├── js/theme.js             # Anti-flash theme loader & CodeMirror theme sync
-│   └── js/audio.js             # Procedural Web Audio SFX & ambient drone engine
-├── scripts/seed_data.py        # Master database seeding CLI script
-└── tests/                      # 12 automated pytest integration & unit tests
+├── app.py                        # Application factory, CSRF setup & blueprint registration
+├── config.py                     # Environment, security & DB configuration
+├── database.py                   # Dual SQLite / PostgreSQL connection wrapper & schema
+├── seed_programming.py           # Idempotent seeder for 12 Python trials
+├── blueprints/                   # main, auth, game, play, board, journal, scene, admin
+├── services/                     # Game logic, art, Omega arc, terminal, redacted files, AST runner
+├── templates/                    # Jinja2 views (landing, dashboard, omega, investigation, scene, etc.)
+├── static/                       # CSS themes, JS engines, icons & optional real evidence images
+├── scripts/seed_data.py          # Master database seeding script
+└── tests/                        # 22 pytest modules covering auth, cases, puzzles, Omega, terminal & redacted files
+```
+
+---
+
+## Running Locally & Testing
+
+```bash
+pip install -r requirements.txt
+pytest
+python app.py
+```
+
+### Production / Vercel Environment Variables
+- `SECRET_KEY` — Required in production (`VERCEL` or `FLASK_ENV=production`).
+- `DATABASE_URL` — PostgreSQL connection string for persistent production accounts and progress (falls back to ephemeral `/tmp/enigmaverse.db` on Vercel if unset).

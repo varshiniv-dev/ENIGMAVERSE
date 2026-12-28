@@ -166,3 +166,12 @@ Notes:
 
 ## Notes
 - The suspect portraits and photo scenes are drawn by the site. They are not AI-generated images. To use AI-generated pictures, generate them with an image tool and save them as described above.
+
+## Version 18: Omega Project, Evidence Board upgrade, Relay Terminal, Redacted Files & visual overhaul
+- **Layout & navigation cleanup:** Deduplicated Google Fonts requests in `base.html` and `dashboard/_layout.html`, eliminated duplicate theme toggle DOM on HQ pages, fixed the stray landing page ransom tag placement, and reorganized the sidebar into `Command`, `Investigations`, `Labs & Vaults`, and `Dossier` (exposing World Map, Puzzle Series, Code Lab, and Learning Journey).
+- **The Omega Project (`/omega`):** Added a 7-chapter interconnected storyline hub (`services/omega_service.py`, `templates/omega/`) linked live to existing cases, puzzles, Snowcrest scene, Code Lab, and Secret Vaults. No DB migrations required; locked chapter fragments are never sent to the client.
+- **Interactive Evidence Board upgrade:** Added `Board` / `Timeline` / `Notes` tabs on `templates/investigation/workspace.html`, one-click unlink chips for red-string connections, automatic chronological timeline extraction, embedded DB-backed Field Journal notes and bookmark button, and suspect contradiction status flagging (`UNVERIFIED` → `ALIBI HOLDS` → `CONTRADICTION`).
+- **Bureau Relay Terminal (`/terminal`, `Ctrl+Shift+K`):** Added a safe simulated intelligence console (`services/terminal_service.py`) with archive files, live Omega status, and a Caesar-shift hidden dead drop (`OBSIDIAN`) logged to `activity_logs`.
+- **Visual & scene overhaul:** Upgraded `services/art.py` portraits (6 hair/hat styles incl. fedora, shading, collars, glasses/beards, archival corner frame) and photo scenes (6 distinct atmospheric compositions). Replaced the uniform snow/lodge canvas in `templates/scene/walkthrough.html` with unique illustrated environments and matching ambient effects per location (snow ONLY on Snowcrest).
+- **Redacted Files mode (`/redacted`):** Added 5 classified Bureau memos (`services/redacted_service.py`) with server-side validation, progressive hints, and `activity_logs` persistence.
+- **Tests & docs:** Added `tests/test_omega.py`, `tests/test_terminal.py`, and `tests/test_redacted.py`; refreshed `README.md` to reflect v18 and PostgreSQL support.

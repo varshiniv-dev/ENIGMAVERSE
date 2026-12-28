@@ -38,34 +38,36 @@
 </nav>
 
 <!-- A. HERO SECTION -->
- <span class="ransom-tag mb-3">CASE FILE #000 &bull; CLASSIFIED BUREAU ACCESS</span>
-<header class="py-5 border-bottom border-secondary" style="background: radial-gradient(circle at 50% 20%, rgba(89,30,50,0.28), transparent 70%);">
+<header class="py-5 border-bottom border-secondary noir-hero-banner" style="background-image: linear-gradient(180deg, rgba(16,14,18,0.72) 0%, rgba(16,14,18,0.86) 100%), url('{{ url_for('static', filename='images/hero-bureau.jpg') }}'); background-size: cover; background-position: center;">
   <div class="container py-5 text-center">
+    <div class="mb-3">
+      <span class="ransom-tag">CASE FILE #000 &bull; CLASSIFIED BUREAU ACCESS</span>
+    </div>
     <span class="badge badge-medium font-mono-code mb-3 px-3 py-2">CLASSIFIED INTELLIGENCE ARCHIVE</span>
-    <h1 class="display-4 fw-bold mb-3">THE TRUTH IS HIDDEN. THE INVESTIGATION BEGINS.</h1>
-    <p class="lead text-muted-noir mx-auto mb-4" style="max-width:680px;">
+    <h1 class="display-4 fw-bold mb-3 text-light">THE TRUTH IS HIDDEN. THE INVESTIGATION BEGINS.</h1>
+    <p class="lead mx-auto mb-4 text-light opacity-75" style="max-width:680px;">
       Enter a world of secrets, evidence, encrypted messages and unsolved mysteries.
     </p>
     <div class="d-flex justify-content-center gap-3 flex-wrap">
-      <a href="{{ url_for('auth.register') if not current_user else url_for('main.dashboard') }}" class="btn btn-gold btn-lg px-4">
-        Start Investigating
+      <a href="{{ url_for('auth.register') if not current_user else url_for('main.showcase_case') }}" class="btn btn-gold btn-lg px-4">
+        {{ 'Start Investigating' if not current_user else 'Open Case #000 Showcase' }}
       </a>
-      <a href="#universe-story" class="btn btn-outline-gold btn-lg px-4">
+      <a href="#universe-story" class="btn btn-outline-light btn-lg px-4">
         Explore the Universe
       </a>
     </div>
     <div class="row justify-content-center mt-5 g-3 font-mono-code">
       <div class="col-4 col-md-2">
         <div class="h3 text-gold mb-0">{{ stats.cases }}</div>
-        <div class="small text-muted-noir">ACTIVE FILES</div>
+        <div class="small text-light opacity-75">ACTIVE FILES</div>
       </div>
       <div class="col-4 col-md-2">
         <div class="h3 text-gold mb-0">{{ stats.agents }}</div>
-        <div class="small text-muted-noir">OPERATIVES</div>
+        <div class="small text-light opacity-75">OPERATIVES</div>
       </div>
       <div class="col-4 col-md-2">
         <div class="h3 text-gold mb-0">{{ stats.solved }}</div>
-        <div class="small text-muted-noir">CASES SOLVED</div>
+        <div class="small text-light opacity-75">CASES SOLVED</div>
       </div>
     </div>
   </div>
@@ -86,11 +88,13 @@
         </p>
       </div>
       <div class="col-lg-6">
-        <div class="dossier-card p-4 font-mono-code small">
-          <div class="text-gold mb-2">> SYSTEM_STATUS: OPERATIONAL</div>
-          <div class="text-muted-noir mb-1">> PROTOCOL: ZERO-EXPOSURE SERVER VALIDATION</div>
-          <div class="text-muted-noir mb-1">> ACTIVE DIVISIONS: DETECTIVE CASES | 16 CIPHER ENGINES | ESCAPE VAULTS</div>
-          <div class="text-crimson">> CLEARANCE: OPEN FOR RECRUITMENT</div>
+        <div class="showcase-gallery-card mb-3" style="height:240px;">
+          <img src="{{ url_for('static', filename='images/omega-archive.jpg') }}" alt="EnigmaVerse Secret Archive" loading="lazy">
+          <div class="showcase-gallery-caption font-mono-code small">PROJECT OMEGA // SUB-BASEMENT ARCHIVE</div>
+        </div>
+        <div class="dossier-card p-3 font-mono-code small">
+          <div class="text-gold mb-1">&gt; SYSTEM_STATUS: OPERATIONAL &middot; CASE #000 ONLINE</div>
+          <div class="text-muted-noir">&gt; PRINTABLE DOSSIERS | AI NOIR VISUALS | DARK JAZZ SCORE</div>
         </div>
       </div>
     </div>
@@ -173,12 +177,12 @@
     </div>
     <div class="row g-4">
       {% set feats = [
-        ("bi-folder-check", "Detective Investigations", "Multi-document crime reconstruction with draggable evidence boards."),
-        ("bi-key", "Hidden-Message Decoding", "Caesar shifts, acrostics, binary dumps, Morse signals, and symbol tablets."),
-        ("bi-eye", "Interactive Image Mysteries", "Forensic brightness, contrast, invert, and zoom inspection tools."),
-        ("bi-safe2", "Secret Vaults", "4-stage sequential escape rooms culminating in master vault codes."),
-        ("bi-lightbulb", "Progressive Hints", "Three-tier server-metered intelligence hints with transparent XP trade-offs."),
-        ("bi-award", "Achievements & Ranks", "Automated badge unlocks and live database-driven investigator leaderboards.")
+        ("bi-eye-fill", "The Omega Project", "A 7-chapter interconnected directive weaving every Bureau division into one mystery."),
+        ("bi-folder-check", "Interactive Evidence Board", "Pin files, connect red strings, inspect timelines, flag contradictions, and save case notes."),
+        ("bi-compass", "Walk-Through Crime Scenes", "Explore unique locations — lighthouse, express train, observatory, villa, lodge, and archive."),
+        ("bi-key", "Puzzle Dimension & Series", "15 cipher and logic types plus progressive series chains and a daily puzzle."),
+        ("bi-safe2", "Secret Vaults", "Multi-stage escape chambers unlocking sequentially with master combination codes."),
+        ("bi-code-slash", "Code Lab & Relay Terminal", "12 sandboxed Python forensics trials and a hidden simulated intelligence terminal.")
       ] %}
       {% for icon, title, desc in feats %}
       <div class="col-md-6 col-lg-4">
@@ -208,7 +212,7 @@
 <footer class="py-4 border-top border-secondary text-muted-noir small" style="background:var(--bg-secondary);">
   <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
     <div><strong class="text-gold font-serif-noir">ENIGMAVERSE</strong> — Interactive Mystery Investigation & Puzzle Platform</div>
-    <div>Built with Flask, SQLite3 & Bootstrap 5 · CSE Mini-Project © 2026</div>
+    <div>Built with Flask, SQLite / PostgreSQL &amp; Bootstrap 5 &middot; ENIGMAVERSE &copy; 2026</div>
   </div>
 </footer>
 {% endblock %}

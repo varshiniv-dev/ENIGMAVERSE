@@ -1,0 +1,96 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}The Omega Project — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+      <div class="font-mono-code small text-gold">CLASSIFIED DIRECTIVE // OMEGA ARCHIVE</div>
+      <h1 class="h2 fw-bold mb-1">THE OMEGA PROJECT</h1>
+      <p class="small text-muted-noir mb-0">
+        Seven interconnected dossiers linking every division of the Bureau. Complete each chapter to recover its encrypted keyword.
+      </p>
+    </div>
+    <div class="text-end font-mono-code">
+      <div class="small text-muted-noir">DECRYPTION PROGRESS</div>
+      <div class="h4 text-gold mb-0">{{ omega.completed }} / {{ omega.total }} ({{ omega.percent }}%)</div>
+    </div>
+  </div>
+  <div class="progress mt-3" style="height: 7px; background: var(--ev-bg-elevated);">
+    <div class="progress-bar" role="progressbar" style="width: {{ omega.percent }}%; background: linear-gradient(90deg, var(--ev-accent-burgundy), var(--ev-accent-gold));"></div>
+  </div>
+</div>
+
+{% include "components/character_guide.html" %}
+
+<!-- Assembled Omega Cipher Phrase -->
+<div class="dossier-card p-3 p-md-4 mb-4 omega-cipher-bar">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <span class="font-mono-code small text-gold"><i class="bi bi-key-fill me-1"></i>ASSEMBLED PROTOCOL PHRASE</span>
+    <span class="badge {% if omega.all_complete %}bg-success{% else %}badge-medium{% endif %} font-mono-code">
+      {% if omega.all_complete %}DECRYPTED{% else %}{{ omega.total - omega.completed }} LOCKED{% endif %}
+    </span>
+  </div>
+  <div class="d-flex flex-wrap gap-2 font-mono-code">
+    {% for ch in omega.chapters %}
+    <span class="omega-fragment {% if ch.completed %}unlocked{% endif %}">
+      <span class="omega-fragment-no">0{{ ch.no }}</span>
+      {% if ch.completed %}{{ ch.fragment }}{% else %}&#9608;&#9608;&#9608;&#9608;{% endif %}
+    </span>
+    {% endfor %}
+  </div>
+  {% if omega.all_complete %}
+  <div class="mt-3 pt-3 border-top border-secondary small text-muted-noir">
+    <strong class="text-gold">DIRECTOR'S CLEARANCE GRANTED:</strong> You uncovered every fragment across the Bureau.
+    The missing file was never a breach — it was a seven-stage trial identifying the next keeper of ENIGMAVERSE.
+  </div>
+  {% endif %}
+</div>
+
+<!-- 7-Chapter Timeline -->
+<div class="omega-timeline">
+  {% for ch in omega.chapters %}
+  <div class="omega-step omega-{{ ch.status }}">
+    <div class="omega-marker font-mono-code">
+      {% if ch.completed %}<i class="bi bi-check-lg"></i>
+      {% elif ch.unlocked %}{{ ch.no }}
+      {% else %}<i class="bi bi-lock-fill"></i>{% endif %}
+    </div>
+    <div class="dossier-card p-3 p-md-4 flex-grow-1">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+        <div>
+          <div class="font-mono-code small {% if ch.completed %}text-success{% elif ch.unlocked %}text-gold{% else %}text-muted-noir{% endif %}">
+            {{ ch.code }} &middot; {{ ch.handler }}
+          </div>
+          <h2 class="h5 fw-bold mb-0">{{ ch.title }}</h2>
+          <div class="small text-muted-noir fst-italic">{{ ch.subtitle }}</div>
+        </div>
+        <span class="badge font-mono-code {% if ch.completed %}bg-success{% elif ch.unlocked %}badge-medium{% else %}bg-secondary{% endif %}">
+          {% if ch.completed %}CLEARED{% elif ch.unlocked %}ACTIVE{% else %}CLASSIFIED{% endif %}
+        </span>
+      </div>
+
+      <div class="small text-muted-noir mb-3 font-mono-code">
+        <i class="bi bi-crosshair me-1"></i>{{ ch.requirement_label }}
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('main.omega_chapter', chapter_no=ch.no) }}" class="btn btn-sm {% if ch.unlocked %}btn-gold{% else %}btn-outline-secondary{% endif %}">
+          {% if ch.completed %}Review Dossier{% elif ch.unlocked %}Open Chapter File{% else %}View Redacted Preview{% endif %}
+        </a>
+        {% if ch.unlocked and not ch.completed %}
+          {% if ch.target_challenge_id %}
+          <a href="{{ url_for('game.play_challenge', challenge_id=ch.target_challenge_id) }}" class="btn btn-sm btn-outline-gold">
+            <i class="bi bi-arrow-right-circle me-1"></i>{{ ch.target_label }}
+          </a>
+          {% else %}
+          <a href="{{ url_for(ch.target_endpoint) }}" class="btn btn-sm btn-outline-gold">
+            <i class="bi bi-arrow-right-circle me-1"></i>{{ ch.target_label }}
+          </a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

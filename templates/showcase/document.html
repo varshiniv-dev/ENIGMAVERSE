@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block floating_theme_toggle %}{% endblock %}
+{% block title %}{{ doc.code }}: {{ doc.title }} — {{ meta.case_ref }}{% endblock %}
+{% block body %}
+<div class="doc-print-toolbar no-print py-3 border-bottom" style="background:var(--ev-nav-bg); border-color:var(--ev-border-subtle) !important;">
+  <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <a href="{{ url_for('main.showcase_case') }}" class="btn btn-sm btn-outline-gold">
+      <i class="bi bi-arrow-left me-1"></i>Back to Case #000
+    </a>
+    <div class="font-mono-code small text-muted-noir d-none d-md-block">{{ doc.code }} &middot; {{ doc.ref }}</div>
+    <button type="button" class="btn btn-sm btn-gold" onclick="window.print()">
+      <i class="bi bi-printer-fill me-1"></i>Download / Print PDF
+    </button>
+  </div>
+</div>
+
+<div class="container py-4 py-md-5">
+  <article class="official-sheet mx-auto">
+    <!-- Header Band -->
+    <div class="official-header d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-4">
+      <div>
+        <div class="official-agency">ENIGMAVERSE BUREAU OF DEDUCTIVE INTELLIGENCE</div>
+        <div class="official-cat">{{ doc.category }}</div>
+        <h1 class="official-title mt-1 mb-0">{{ doc.title }}</h1>
+      </div>
+      <div class="text-end">
+        <div class="official-stamp">{{ doc.stamp }}</div>
+        <div class="official-meta mt-2">
+          CASE: {{ meta.case_ref }}<br>
+          REF: {{ doc.ref }}<br>
+          DATE: {{ doc.date }}
+        </div>
+      </div>
+    </div>
+
+    {% if doc.is_locked %}
+    <div class="py-5 text-center">
+      <p class="fw-bold mb-2">THIS FINAL REPORT IS SEALED.</p>
+      <p class="small">Submit the verified accusation on Case #000 to declassify DOC-08.</p>
+    </div>
+    {% else %}
+    {% for heading, body in doc.sections %}
+    <section class="official-section mb-4">
+      <h2 class="official-h2">{{ "%02d"|format(loop.index) }}. {{ heading }}</h2>
+      <p class="official-p mb-0">{{ body }}</p>
+    </section>
+    {% endfor %}
+
+    {% if doc.id == 'victim-profile' %}
+    <div class="my-3 text-center">
+      <img src="{{ url_for('static', filename='images/victim-elena.jpg') }}" alt="Elena Voss" style="width:140px; height:140px; object-fit:cover; border:2px solid #2a2226; padding:3px; background:#fff;">
+      <div class="official-meta mt-1">ATTACHED FILE PHOTO — VICTIM: ELENA VOSS</div>
+    </div>
+    {% elif doc.id == 'forensic-report' %}
+    <div class="my-3 text-center">
+      <img src="{{ url_for('static', filename='images/forensic-lab.jpg') }}" alt="Forensic Lab" style="max-width:420px; width:100%; border:2px solid #2a2226; padding:3px; background:#fff;">
+      <div class="official-meta mt-1">EXHIBIT LAB-2026-088 — LABORATORY BENCH RECORD</div>
+    </div>
+    {% endif %}
+
+    <!-- Handwritten Investigator Margin Note -->
+    <div class="official-annotation my-4">
+      <span class="official-anno-label">Investigator Note:</span> {{ doc.annotation }}
+    </div>
+
+    <!-- Signature & Footer -->
+    <div class="official-footer pt-3 mt-5 d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <div class="official-sig">{{ doc.signoff.split('·')[0].strip() }}</div>
+        <div class="official-meta border-top pt-1" style="border-color:#2a2226 !important;">Authorized Sign-Off &mdash; {{ doc.signoff }}</div>
+      </div>
+      <div class="official-meta text-end">
+        {{ doc.pages }}<br>
+        {{ meta.case_ref }} // OFFICIAL COPY
+      </div>
+    </div>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

@@ -21,14 +21,15 @@
     <div class="dossier-card p-4 h-100">
       <h3 class="h5 fw-bold mb-3"><i class="bi bi-people text-gold me-2"></i>Suspect Dossiers</h3>
       {% for s in challenge.payload.suspects %}
-      <div class="p-3 mb-2 rounded" style="background:var(--bg-secondary); border:1px solid var(--border-subtle);">
+      <div class="p-3 mb-2 rounded suspect-card" data-suspect-card="{{ s.id }}" style="background:var(--ev-bg-elevated); border:1px solid var(--ev-border-subtle);">
         <div class="d-flex gap-3 align-items-start">
           <div class="suspect-portrait flex-shrink-0">{{ s.name|portrait }}</div>
           <div class="flex-grow-1">
-            <div class="d-flex justify-content-between">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-1">
               <strong class="text-gold">{{ s.name }}</strong>
-              <span class="small font-mono-code text-muted-noir">{{ s.role }}</span>
+              <button type="button" class="btn btn-sm suspect-status-btn font-mono-code" data-suspect-id="{{ s.id }}" title="Click to cycle suspicion status">UNVERIFIED</button>
             </div>
+            <div class="small font-mono-code text-muted-noir">{{ s.role }}</div>
             <div class="small mt-1"><strong>Alibi:</strong> {{ s.alibi }}</div>
           </div>
         </div>
@@ -70,14 +71,67 @@
     </div>
 
     <div class="dossier-card p-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-        <div class="font-mono-code small text-gold"><i class="bi bi-pin-angle"></i> EVIDENCE BOARD</div>
-        <button type="button" id="clearBoardBtn" class="btn btn-sm btn-outline-light">Clear board</button>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav nav-pills board-tabs gap-1" id="boardModeTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active btn-sm font-mono-code" id="tab-board" data-bs-toggle="pill" data-bs-target="#pane-board" type="button" role="tab">
+              <i class="bi bi-pin-angle me-1"></i>Board
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link btn-sm font-mono-code" id="tab-timeline" data-bs-toggle="pill" data-bs-target="#pane-timeline" type="button" role="tab">
+              <i class="bi bi-clock-history me-1"></i>Timeline
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link btn-sm font-mono-code" id="tab-notes" data-bs-toggle="pill" data-bs-target="#pane-notes" type="button" role="tab">
+              <i class="bi bi-journal-text me-1"></i>Notes
+            </button>
+          </li>
+        </ul>
+        <div class="d-flex gap-2">
+          <form method="post" action="{{ url_for('journal.bookmark', challenge_id=challenge.challenge_id) }}" class="m-0">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-sm {% if bookmarked %}btn-gold{% else %}btn-outline-gold{% endif %}" title="Save case to Field Journal">
+              <i class="bi {% if bookmarked %}bi-bookmark-fill{% else %}bi-bookmark{% endif %}"></i>
+            </button>
+          </form>
+          <button type="button" id="clearBoardBtn" class="btn btn-sm btn-outline-light">Clear board</button>
+        </div>
       </div>
-      <p class="small text-muted-noir mb-2" id="boardHelp">Drop evidence here. Click one pin, then another, to connect them. Double-click a pin to remove it.</p>
-      <div id="pinBoard" class="pin-dropzone">
-        <svg id="boardStrings" class="board-strings" aria-hidden="true"></svg>
-        <div id="pinPlaceholder" class="small text-muted-noir text-center py-4">Drag evidence files here to cross-examine them side by side</div>
+
+      <div class="tab-content">
+        <!-- Tab 1: Pins & Red Strings -->
+        <div class="tab-pane fade show active" id="pane-board" role="tabpanel">
+          <p class="small text-muted-noir mb-2" id="boardHelp">Drop evidence here. Click one pin, then another, to connect them. Double-click a pin to remove it.</p>
+          <div id="pinBoard" class="pin-dropzone">
+            <svg id="boardStrings" class="board-strings" aria-hidden="true"></svg>
+            <div id="pinPlaceholder" class="small text-muted-noir text-center py-4">Drag evidence files here to cross-examine them side by side</div>
+          </div>
+          <div id="activeLinksBar" class="mt-3 d-none">
+            <div class="font-mono-code small text-muted-noir mb-1">ACTIVE CONNECTIONS (click &times; to unlink)</div>
+            <div id="activeLinksList" class="d-flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Chronological Forensic Timeline -->
+        <div class="tab-pane fade" id="pane-timeline" role="tabpanel">
+          <p class="small text-muted-noir mb-3">Timestamps extracted automatically from evidence files and suspect alibis to help spot collisions.</p>
+          <div id="caseTimeline" class="case-timeline"></div>
+        </div>
+
+        <!-- Tab 3: Private Case Investigation Notes -->
+        <div class="tab-pane fade" id="pane-notes" role="tabpanel">
+          <form method="post" action="{{ url_for('journal.note', challenge_id=challenge.challenge_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="caseNoteInput" class="form-label font-mono-code small text-gold">PRIVATE FIELD NOTES (SAVED TO JOURNAL)</label>
+            <textarea id="caseNoteInput" name="note" rows="5" maxlength="2000" class="form-control form-control-noir mb-2" placeholder="Track contradictions, timestamps, and suspects here...">{{ note or '' }}</textarea>
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small font-mono-code text-muted-noir">Max 2,000 characters</span>
+              <button type="submit" class="btn btn-sm btn-gold"><i class="bi bi-save me-1"></i>Save Notes</button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -95,7 +149,7 @@
       </div>
       <div id="hintsList">
         {% for h in unlocked_hints %}
-          <div class="p-2 mb-2 rounded bg-dark small border border-secondary">
+          <div class="p-2 mb-2 rounded small border" style="background:var(--ev-bg-elevated); border-color:var(--ev-border-subtle) !important;">
             <strong class="text-gold font-mono-code">Hint #{{ h.hint_order }}:</strong> {{ h.hint_text }}
           </div>
         {% endfor %}
@@ -133,7 +187,7 @@
             <div class="row g-2">
               {% for ev in challenge.payload.evidence %}
               <div class="col-sm-6">
-                <label class="d-flex align-items-center gap-2 p-2 rounded bg-dark border border-secondary small">
+                <label class="d-flex align-items-center gap-2 p-2 rounded border small" style="background:var(--ev-bg-elevated); border-color:var(--ev-border-subtle) !important;">
                   <input type="checkbox" class="form-check-input ev-checkbox" value="{{ ev.id }}">
                   <span><strong>{{ ev.id }}</strong>: {{ ev.title }}</span>
                 </label>
@@ -156,6 +210,8 @@
 <script>
 const CHALLENGE_ID = {{ challenge.challenge_id }};
 const EVIDENCE_TITLES = [{% for ev in challenge.payload.evidence %}[{{ ev.id|tojson }}, {{ ev.title|tojson }}]{% if not loop.last %}, {% endif %}{% endfor %}];
+const EVIDENCE_ITEMS = {{ challenge.payload.evidence|tojson }};
+const SUSPECT_ITEMS = {{ challenge.payload.suspects|tojson }};
 let BOARD = {{ board_state|tojson }};
 let selectedPin = null;
 
@@ -213,8 +269,132 @@ function renderBoard() {
     });
     pinBoard.appendChild(pin);
   });
+  renderLinksBar();
   drawStrings();
 }
+
+function renderLinksBar() {
+  const bar = document.getElementById("activeLinksBar");
+  const list = document.getElementById("activeLinksList");
+  if (!bar || !list) return;
+  if (!BOARD.links.length) {
+    bar.classList.add("d-none");
+    list.innerHTML = "";
+    return;
+  }
+  bar.classList.remove("d-none");
+  list.innerHTML = "";
+  BOARD.links.forEach(([a, b]) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "btn btn-sm board-link-chip font-mono-code";
+    chip.title = "Remove this connection";
+    chip.innerHTML = `${a} &harr; ${b} <span class="ms-1 text-danger">&times;</span>`;
+    chip.addEventListener("click", async () => {
+      const data = await boardApi("/unlink", { a, b });
+      if (data) { BOARD = data; renderBoard(); }
+    });
+    list.appendChild(chip);
+  });
+}
+
+// ---------- Contradiction flagging on suspect cards ----------
+const SUSPECT_STATES = ["unverified", "verified", "contradiction"];
+const SUSPECT_LABELS = { unverified: "UNVERIFIED", verified: "ALIBI HOLDS", contradiction: "CONTRADICTION" };
+const SUSPECT_KEY = `enigmaverse_suspects_${CHALLENGE_ID}`;
+
+function loadSuspectStates() {
+  try { return JSON.parse(localStorage.getItem(SUSPECT_KEY) || "{}"); }
+  catch (e) { return {}; }
+}
+
+function applySuspectState(btn, state) {
+  const card = btn.closest(".suspect-card");
+  btn.textContent = SUSPECT_LABELS[state] || "UNVERIFIED";
+  btn.dataset.state = state;
+  btn.classList.remove("state-verified", "state-contradiction");
+  if (card) card.classList.remove("suspect-verified", "suspect-contradiction");
+  if (state === "verified") {
+    btn.classList.add("state-verified");
+    if (card) card.classList.add("suspect-verified");
+  } else if (state === "contradiction") {
+    btn.classList.add("state-contradiction");
+    if (card) card.classList.add("suspect-contradiction");
+  }
+}
+
+(function initSuspectFlags() {
+  const saved = loadSuspectStates();
+  document.querySelectorAll(".suspect-status-btn").forEach(btn => {
+    const sid = btn.dataset.suspectId;
+    applySuspectState(btn, saved[sid] || "unverified");
+    btn.addEventListener("click", () => {
+      const cur = btn.dataset.state || "unverified";
+      const next = SUSPECT_STATES[(SUSPECT_STATES.indexOf(cur) + 1) % SUSPECT_STATES.length];
+      applySuspectState(btn, next);
+      const map = loadSuspectStates();
+      map[sid] = next;
+      try { localStorage.setItem(SUSPECT_KEY, JSON.stringify(map)); } catch (e) {}
+      if (window.EnigmaAudio) EnigmaAudio.click();
+    });
+  });
+})();
+
+// ---------- Automatic chronological timeline ----------
+(function buildTimeline() {
+  const container = document.getElementById("caseTimeline");
+  if (!container) return;
+  const timeRe = /\b(\d{1,2}:\d{2})(?::(\d{2}))?\s*(AM|PM)?\b/gi;
+  const events = [];
+
+  function toMinutes(hhmm, ampm) {
+    let [h, m] = hhmm.split(":").map(Number);
+    if (ampm) {
+      const up = ampm.toUpperCase();
+      if (up === "PM" && h < 12) h += 12;
+      if (up === "AM" && h === 12) h = 0;
+    }
+    return h * 60 + m;
+  }
+
+  function scan(source, kind, text) {
+    if (!text) return;
+    let m;
+    timeRe.lastIndex = 0;
+    while ((m = timeRe.exec(text)) !== null) {
+      const mins = toMinutes(m[1], m[3]);
+      if (mins >= 0 && mins < 1440) {
+        const start = Math.max(0, m.index - 28);
+        const end = Math.min(text.length, m.index + m[0].length + 52);
+        const snippet = text.slice(start, end).trim();
+        events.push({ mins, label: m[0].trim(), source, kind, snippet });
+      }
+    }
+  }
+
+  EVIDENCE_ITEMS.forEach(ev => scan(`${ev.id}: ${ev.title}`, "evidence", ev.content));
+  SUSPECT_ITEMS.forEach(s => scan(s.name, "alibi", s.alibi));
+  events.sort((a, b) => a.mins - b.mins);
+
+  if (!events.length) {
+    container.innerHTML = `<div class="small text-muted-noir py-3 text-center">No explicit timestamps found in this case file.</div>`;
+    return;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  }
+
+  container.innerHTML = events.map(ev => `
+    <div class="timeline-row timeline-${ev.kind}">
+      <div class="timeline-time font-mono-code">${esc(ev.label)}</div>
+      <div class="timeline-body">
+        <div class="small fw-semibold">${esc(ev.source)} <span class="badge font-mono-code ms-1">${ev.kind.toUpperCase()}</span></div>
+        <div class="small text-muted-noir">${esc(ev.snippet)}</div>
+      </div>
+    </div>
+  `).join("");
+})();
 
 function drawStrings() {
   const box = pinBoard.getBoundingClientRect();
@@ -319,6 +499,7 @@ document.getElementById("clearBoardBtn")?.addEventListener("click", async () => 
 });
 
 window.addEventListener("resize", drawStrings);
+document.getElementById("tab-board")?.addEventListener("shown.bs.tab", drawStrings);
 renderBoard();
 
 // ---------- Hints ----------
@@ -330,7 +511,7 @@ document.getElementById("requestHintBtn")?.addEventListener("click", async () =>
   const data = await res.json();
   if (data.hints) {
     document.getElementById("hintsList").innerHTML = data.hints.map(h =>
-      `<div class="p-2 mb-2 rounded bg-dark small border border-secondary"><strong class="text-gold font-mono-code">Hint #${h.hint_order}:</strong> ${h.hint_text}</div>`
+      `<div class="p-2 mb-2 rounded small border" style="background:var(--ev-bg-elevated); border-color:var(--ev-border-subtle) !important;"><strong class="text-gold font-mono-code">Hint #${h.hint_order}:</strong> ${h.hint_text}</div>`
     ).join("");
   }
   showNoirToast(data.ok ? `Hint #${data.hints_used} decrypted.` : data.error);

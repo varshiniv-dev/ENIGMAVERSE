@@ -16,7 +16,11 @@ from services.story_service import (
 )
 
 from services.feature_service import get_daily_puzzle
+from services.omega_service import get_omega_chapter, get_omega_overview
+from services.redacted_service import check_redacted_submission, get_redacted_overview
 from services.scene_service import get_unresolved_leads
+from services.showcase_service import get_showcase_data, get_showcase_document, submit_showcase_accusation
+from services.terminal_service import execute_terminal_command
 
 main_bp = Blueprint("main", __name__)
 
@@ -125,6 +129,110 @@ def world_map():
     locations = get_world_map_locations(db, uid)
     guide = get_character_briefing("nyx")
     return render_template("dashboard/world_map.html", locations=locations, guide=guide)
+
+
+@main_bp.route("/omega")
+@login_required
+def omega_project():
+    db = get_db()
+    uid = session["user_id"]
+    omega = get_omega_overview(db, uid)
+    guide = get_character_briefing(
+        "nyx",
+        "Seven sealed files trace one buried truth. Clear each division trial to recover the next keyword in The Omega Project.",
+    )
+    return render_template("omega/index.html", omega=omega, guide=guide)
+
+
+@main_bp.route("/omega/chapter/<int:chapter_no>")
+@login_required
+def omega_chapter(chapter_no: int):
+    db = get_db()
+    uid = session["user_id"]
+    data = get_omega_chapter(db, uid, chapter_no)
+    if not data:
+        flash("That Omega chapter file does not exist.", "warning")
+        return redirect(url_for("main.omega_project"))
+    return render_template(
+        "omega/chapter.html",
+        chapter=data["chapter"],
+        prev_no=data["prev_no"],
+        next_no=data["next_no"],
+        omega=data["overview"],
+    )
+
+
+@main_bp.route("/terminal")
+@login_required
+def secret_terminal():
+    return render_template("omega/terminal.html")
+
+
+@main_bp.route("/api/terminal/exec", methods=["POST"])
+@login_required
+def secret_terminal_exec():
+    db = get_db()
+    uid = session["user_id"]
+    user = db.execute(
+        "SELECT user_id, username, role, total_xp FROM users WHERE user_id = ?",
+        (uid,),
+    ).fetchone()
+    if not user:
+        return jsonify({"error": "Session invalid."}), 401
+    body = request.get_json(silent=True) or {}
+    output, tone = execute_terminal_command(db, dict(user), str(body.get("command", "")))
+    return jsonify({"output": output, "tone": tone})
+
+
+@main_bp.route("/redacted")
+@login_required
+def redacted_files():
+    db = get_db()
+    data = get_redacted_overview(db, session["user_id"])
+    return render_template("omega/redacted.html", data=data)
+
+
+@main_bp.route("/api/redacted/<file_id>/submit", methods=["POST"])
+@login_required
+def redacted_submit(file_id: str):
+    db = get_db()
+    body = request.get_json(silent=True) or {}
+    ok, data = check_redacted_submission(db, session["user_id"], file_id, body.get("guesses") or {})
+    return jsonify(data), (200 if ok else 404)
+
+
+@main_bp.route("/showcase")
+@login_required
+def showcase_case():
+    db = get_db()
+    data = get_showcase_data(db, session["user_id"])
+    return render_template("showcase/index.html", showcase=data)
+
+
+@main_bp.route("/showcase/doc/<doc_id>")
+@login_required
+def showcase_document(doc_id: str):
+    db = get_db()
+    doc = get_showcase_document(db, session["user_id"], doc_id)
+    if not doc:
+        flash("That document reference was not found.", "warning")
+        return redirect(url_for("main.showcase_case"))
+    data = get_showcase_data(db, session["user_id"])
+    return render_template("showcase/document.html", doc=doc, meta=data["meta"])
+
+
+@main_bp.route("/api/showcase/accuse", methods=["POST"])
+@login_required
+def showcase_accuse():
+    db = get_db()
+    body = request.get_json(silent=True) or {}
+    ok, data = submit_showcase_accusation(
+        db,
+        session["user_id"],
+        str(body.get("suspect", "")),
+        list(body.get("evidence") or []),
+    )
+    return jsonify(data), (200 if ok else 400)
 
 
 @main_bp.route("/learning-journey")
