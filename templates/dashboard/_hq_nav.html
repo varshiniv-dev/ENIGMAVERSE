@@ -1,0 +1,74 @@
+<nav class="flex-grow-1 hq-nav-tree" aria-label="Headquarters navigation">
+  <div class="hq-nav-group">Command</div>
+  <a class="hq-nav-link {% if request.endpoint == 'play.choose' %}active{% endif %}" href="{{ url_for('play.choose') }}">
+    <i class="bi bi-signpost-split"></i> Choose Your Path
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+    <i class="bi bi-grid-1x2"></i> Headquarters
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'main.world_map' %}active{% endif %}" href="{{ url_for('main.world_map') }}">
+    <i class="bi bi-map"></i> World Map
+  </a>
+  <a class="hq-nav-link {% if request.endpoint in ('main.omega_project', 'main.omega_chapter') %}active{% endif %}" href="{{ url_for('main.omega_project') }}">
+    <i class="bi bi-eye-fill"></i> Omega Project
+  </a>
+
+  <div class="hq-nav-group">Investigations</div>
+  <a class="hq-nav-link {% if request.endpoint in ('main.showcase_case', 'main.showcase_document') %}active{% endif %}" href="{{ url_for('main.showcase_case') }}">
+    <i class="bi bi-file-earmark-richtext"></i> Case #000 Showcase
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'game.investigations' or (request.endpoint == 'game.play_challenge' and challenge is defined and challenge.puzzle_type == 'detective_case') %}active{% endif %}" href="{{ url_for('game.investigations') }}">
+    <i class="bi bi-search"></i> Investigation Mode
+  </a>
+  <a class="hq-nav-link {% if request.endpoint in ('scene.walkthrough', 'play.crime_list', 'play.crime_scene') %}active{% endif %}" href="{{ url_for('scene.walkthrough') }}">
+    <i class="bi bi-compass"></i> Snowfall Scene
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'main.case_files' %}active{% endif %}" href="{{ url_for('main.case_files') }}">
+    <i class="bi bi-folder2-open"></i> My Case Files
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'main.redacted_files' %}active{% endif %}" href="{{ url_for('main.redacted_files') }}">
+    <i class="bi bi-file-earmark-lock2"></i> Redacted Files
+  </a>
+
+  <div class="hq-nav-group">Labs &amp; Vaults</div>
+  <a class="hq-nav-link {% if request.endpoint in ('play.puzzle_tab', 'play.puzzle_type_list', 'game.puzzles') %}active{% endif %}" href="{{ url_for('play.puzzle_tab') }}">
+    <i class="bi bi-cpu"></i> Puzzle Dimension
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'play.series_index' %}active{% endif %}" href="{{ url_for('play.series_index') }}">
+    <i class="bi bi-layers"></i> Puzzle Series
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'game.vault' %}active{% endif %}" href="{{ url_for('game.vault') }}">
+    <i class="bi bi-safe2"></i> Secret Vaults
+  </a>
+  <a class="hq-nav-link {% if request.endpoint in ('game.programming_list', 'game.programming_workspace') %}active{% endif %}" href="{{ url_for('game.programming_list') }}">
+    <i class="bi bi-code-slash"></i> Code Lab
+  </a>
+
+  <div class="hq-nav-group">Dossier</div>
+  <a class="hq-nav-link {% if request.endpoint == 'journal.index' %}active{% endif %}" href="{{ url_for('journal.index') }}">
+    <i class="bi bi-journal-bookmark"></i> Field Journal
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'main.learning_journey' %}active{% endif %}" href="{{ url_for('main.learning_journey') }}">
+    <i class="bi bi-graph-up-arrow"></i> Learning Journey
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'main.achievements' %}active{% endif %}" href="{{ url_for('main.achievements') }}">
+    <i class="bi bi-award"></i> Achievements
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'main.leaderboard' %}active{% endif %}" href="{{ url_for('main.leaderboard') }}">
+    <i class="bi bi-trophy"></i> Leaderboard
+  </a>
+  <a class="hq-nav-link {% if request.endpoint in ('main.profile', 'main.reflections_archive') %}active{% endif %}" href="{{ url_for('main.profile') }}">
+    <i class="bi bi-person-badge"></i> Investigator Dossier
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'main.certificate' %}active{% endif %}" href="{{ url_for('main.certificate') }}">
+    <i class="bi bi-patch-check"></i> Certificate &amp; ID
+  </a>
+  <a class="hq-nav-link {% if request.endpoint == 'main.settings' %}active{% endif %}" href="{{ url_for('main.settings') }}">
+    <i class="bi bi-sliders"></i> Settings
+  </a>
+  {% if current_user and current_user.role == 'admin' %}
+  <a class="hq-nav-link text-crimson mt-2" href="{{ url_for('admin.overview') }}">
+    <i class="bi bi-shield-lock"></i> Director Console
+  </a>
+  {% endif %}
+</nav>

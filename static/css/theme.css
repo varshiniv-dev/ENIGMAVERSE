@@ -901,3 +901,26 @@ body.no-copy .CodeMirror, body.no-copy [contenteditable="true"] { -webkit-user-s
   border-radius: 0.65rem;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
 }
+
+/* ==========================================================================
+   Bureau key and menu: every section, on phone and laptop
+   ========================================================================== */
+.bureau-key { display: inline-flex; align-items: center; gap: 0.45rem; border: 2px solid var(--ev-accent-gold); background: var(--ev-paper-card); color: var(--ev-accent-gold); font-weight: 700; border-radius: 0.5rem; padding: 0.45rem 0.9rem; box-shadow: 3px 3px 0 var(--ev-ink-border); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.bureau-key:hover, .bureau-key:focus-visible { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ev-accent-gold); outline: none; }
+.bureau-key i { font-size: 1.1rem; transform: rotate(-30deg); display: inline-block; }
+.bureau-menu { position: fixed; inset: 0; z-index: 4000; display: flex; align-items: flex-start; justify-content: center; padding: 1rem; background: rgba(8, 8, 12, 0.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity 0.25s ease; overflow-y: auto; }
+.bureau-menu[hidden] { display: none !important; }
+.bureau-menu.open { opacity: 1; }
+.bureau-menu-panel { width: min(1120px, 100%); margin: 1.5rem auto; background: var(--ev-paper-card); color: var(--ev-text-primary); border: 2px solid var(--ev-border); border-radius: 0.8rem; box-shadow: 8px 8px 0 var(--ev-ink-border); padding: 1.25rem 1.25rem 1.5rem; transform: translateY(12px) scale(0.98); transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.bureau-menu.open .bureau-menu-panel { transform: none; }
+.bureau-group h3 { font-family: 'Cinzel', Georgia, serif; font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ev-accent-gold); margin: 1.1rem 0 0.5rem; }
+.bureau-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+@media (min-width: 768px) { .bureau-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .bureau-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.bureau-tile { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.85rem; border: 1.5px solid var(--ev-border-subtle); border-radius: 0.55rem; background: var(--ev-bg-secondary); color: var(--ev-text-primary) !important; text-decoration: none; opacity: 0; transform: translateY(8px); transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.3s ease; }
+.bureau-menu.open .bureau-tile { opacity: 1; transform: none; transition-delay: var(--d, 0s); }
+.bureau-tile:hover, .bureau-tile:focus-visible { border-color: var(--ev-accent-gold); box-shadow: 3px 3px 0 var(--ev-ink-border); transform: translate(-1px, -1px); outline: none; }
+.bureau-tile i { font-size: 1.35rem; color: var(--ev-accent-gold); }
+.bureau-tile span { font-weight: 700; }
+.bureau-tile small { color: var(--ev-text-muted); font-size: 0.78rem; line-height: 1.25; }
+body.bureau-locked { overflow: hidden; }

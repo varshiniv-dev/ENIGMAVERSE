@@ -1,0 +1,11 @@
+{% if current_user and level_info %}
+<div class="p-2 mb-3 rounded border small hq-identity" style="background: var(--ev-bg-elevated); border-color: var(--ev-border-subtle) !important;">
+  <div class="fw-semibold">{{ current_user.username }}</div>
+  <div class="font-mono-code text-gold" style="font-size: 0.78rem;">
+    LVL {{ level_info.level }} · {{ level_info.rank }}
+  </div>
+  <div class="progress mt-1" style="height: 5px; background: var(--ev-bg-primary);">
+    <div class="progress-bar bg-warning" style="width: {{ level_info.percent }}%;"></div>
+  </div>
+</div>
+{% endif %}

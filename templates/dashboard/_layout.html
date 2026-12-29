@@ -105,14 +105,74 @@
 
   <!-- Main Content -->
   <div class="hq-main">
-    <!-- Mobile Navigation Bar -->
-    <div class="d-lg-none d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary">
+    <!-- Top bar: the Bureau key opens every section, on phone and laptop -->
+    <div class="bureau-topbar d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary">
       <a href="{{ url_for('main.dashboard') }}" class="font-serif-noir fw-bold text-gold text-decoration-none">ENIGMAVERSE</a>
-      <div class="d-flex gap-2 flex-wrap justify-content-end">
-        <a href="{{ url_for('game.investigations') }}" class="btn btn-sm btn-outline-gold">Cases</a>
-        <a href="{{ url_for('play.puzzle_tab') }}" class="btn btn-sm btn-outline-gold">Puzzles</a>
-        <a href="{{ url_for('game.vault') }}" class="btn btn-sm btn-outline-gold">Vault</a>
-        <a href="{{ url_for('game.programming_list') }}" class="btn btn-sm btn-outline-gold">Code</a>
+      <button type="button" id="bureauKey" class="bureau-key" aria-haspopup="dialog" aria-controls="bureauMenu" aria-expanded="false" aria-label="Open the Bureau menu (Ctrl+K)" title="Bureau menu (Ctrl+K)">
+        <i class="bi bi-key-fill" aria-hidden="true"></i><span>Bureau</span>
+      </button>
+    </div>
+
+    <div id="bureauMenu" class="bureau-menu" role="dialog" aria-modal="true" aria-label="Bureau menu" hidden>
+      <div class="bureau-menu-panel">
+        <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+          <div>
+            <div class="font-mono-code small text-gold">BUREAU ACCESS // ALL SECTIONS</div>
+            <h2 class="h3 fw-bold mb-0">Where to, Agent?</h2>
+            <p class="small text-muted-noir mb-0">Every section of ENIGMAVERSE, in one place. Press Esc to close.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-light" data-bureau-close aria-label="Close menu"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        <section class="bureau-group">
+          <h3>Cases</h3>
+          <div class="bureau-grid">
+            <a class="bureau-tile" href="{{ url_for('game.investigations') }}"><i class="bi bi-search"></i><span>Investigation Mode</span><small>Case files, evidence and suspects</small></a>
+            <a class="bureau-tile" href="{{ url_for('play.crime_list') }}"><i class="bi bi-binoculars"></i><span>Crime Scenes</span><small>Walk the scene and question suspects</small></a>
+            <a class="bureau-tile" href="{{ url_for('scene.walkthrough') }}"><i class="bi bi-compass"></i><span>Snowfall Scene</span><small>The Himalayan case</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.omega_project') }}"><i class="bi bi-diagram-3"></i><span>Omega Project</span><small>The central storyline</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.redacted_files') }}"><i class="bi bi-file-lock2"></i><span>Redacted Files</span><small>Classified documents</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.showcase_case') }}"><i class="bi bi-stars"></i><span>Showcase Case</span><small>Case #000</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.secret_terminal') }}"><i class="bi bi-terminal"></i><span>Terminal</span><small>The hidden console</small></a>
+          </div>
+        </section>
+
+        <section class="bureau-group">
+          <h3>Puzzles</h3>
+          <div class="bureau-grid">
+            <a class="bureau-tile" href="{{ url_for('play.puzzle_tab') }}"><i class="bi bi-cpu"></i><span>Puzzle Tab</span><small>Every puzzle type</small></a>
+            <a class="bureau-tile" href="{{ url_for('play.series_index') }}"><i class="bi bi-collection"></i><span>Puzzle Series</span><small>Climb a series, one trial at a time</small></a>
+            <a class="bureau-tile" href="{{ url_for('game.vault') }}"><i class="bi bi-safe2"></i><span>Secret Vaults</span><small>Escape rooms and master codes</small></a>
+            <a class="bureau-tile" href="{{ url_for('game.programming_list') }}"><i class="bi bi-code-slash"></i><span>Code Lab</span><small>Python trials</small></a>
+          </div>
+        </section>
+
+        <section class="bureau-group">
+          <h3>Progress</h3>
+          <div class="bureau-grid">
+            <a class="bureau-tile" href="{{ url_for('main.achievements') }}"><i class="bi bi-award"></i><span>Achievements</span><small>Badges you have earned</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.leaderboard') }}"><i class="bi bi-trophy"></i><span>Leaderboard</span><small>Top investigators</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.learning_journey') }}"><i class="bi bi-graph-up-arrow"></i><span>Learning Journey</span><small>Your statistics</small></a>
+            <a class="bureau-tile" href="{{ url_for('journal.index') }}"><i class="bi bi-journal-bookmark"></i><span>Field Journal</span><small>Notes and saved puzzles</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.case_files') }}"><i class="bi bi-folder2-open"></i><span>My Case Files</span><small>Your files so far</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.certificate') }}"><i class="bi bi-patch-check"></i><span>Certificate</span><small>Your certificate</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.world_map') }}"><i class="bi bi-map"></i><span>World Map</span><small>All seven sectors</small></a>
+          </div>
+        </section>
+
+        <section class="bureau-group">
+          <h3>Bureau</h3>
+          <div class="bureau-grid">
+            <a class="bureau-tile" href="{{ url_for('main.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Headquarters</span><small>Your command centre</small></a>
+            <a class="bureau-tile" href="{{ url_for('play.choose') }}"><i class="bi bi-signpost-split"></i><span>Choose Your Path</span><small>Cases or puzzles</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.profile') }}"><i class="bi bi-person-badge"></i><span>Investigator Dossier</span><small>Your profile</small></a>
+            <a class="bureau-tile" href="{{ url_for('main.settings') }}"><i class="bi bi-sliders"></i><span>Settings</span><small>Sound and preferences</small></a>
+            {% if current_user and current_user.role == 'admin' %}
+            <a class="bureau-tile" href="{{ url_for('admin.overview') }}"><i class="bi bi-shield-lock"></i><span>Director Console</span><small>Admin only</small></a>
+            {% endif %}
+            <a class="bureau-tile" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i><span>Logout</span><small>End this session</small></a>
+          </div>
+        </section>
       </div>
     </div>
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 no-print">
@@ -142,4 +202,39 @@
   {% block content %}{% endblock %}
   </div>
 </div>
+<script>
+(function () {
+  var btn = document.getElementById("bureauKey");
+  var menu = document.getElementById("bureauMenu");
+  if (!btn || !menu) return;
+  // Stagger the tiles so the menu feels like it opens in order.
+  menu.querySelectorAll(".bureau-tile").forEach(function (t, i) { t.style.setProperty("--d", (i * 0.025) + "s"); });
+
+  function open() {
+    menu.hidden = false;
+    requestAnimationFrame(function () { menu.classList.add("open"); });
+    btn.setAttribute("aria-expanded", "true");
+    document.body.classList.add("bureau-locked");
+    var first = menu.querySelector(".bureau-tile");
+    if (first) first.focus();
+  }
+  function close() {
+    menu.classList.remove("open");
+    btn.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("bureau-locked");
+    setTimeout(function () { menu.hidden = true; }, 260);
+    btn.focus();
+  }
+  btn.addEventListener("click", open);
+  menu.querySelectorAll("[data-bureau-close]").forEach(function (b) { b.addEventListener("click", close); });
+  menu.addEventListener("click", function (e) { if (e.target === menu) close(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !menu.hidden) close();
+    if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) {
+      e.preventDefault();
+      if (menu.hidden) open(); else close();
+    }
+  });
+})();
+</script>
 {% endblock %}
