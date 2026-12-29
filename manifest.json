@@ -1,7 +1,7 @@
 {
   "name": "ENIGMAVERSE: Mystery Investigation",
   "short_name": "ENIGMAVERSE",
-  "description": "Detective cases, cipher puzzles, escape vaults and Python trials.",
+  "description": "Detective cases, cipher puzzles, escape vaults and Python trials. Work the case, follow the clues.",
   "id": "/",
   "start_url": "/dashboard",
   "scope": "/",
@@ -10,9 +10,137 @@
   "background_color": "#08090D",
   "theme_color": "#08090D",
   "icons": [
-    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/static/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/static/icons/enigmaverse-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/icons/enigmaverse-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "education",
+    "games",
+    "entertainment"
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "screenshots": [
+    {
+      "src": "/static/screenshots/dashboard-wide.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Investigator headquarters"
+    },
+    {
+      "src": "/static/screenshots/investigations-wide.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Crime investigation division"
+    },
+    {
+      "src": "/static/screenshots/puzzle-tab-wide.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Puzzle Tab"
+    },
+    {
+      "src": "/static/screenshots/vault-wide.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Secret vaults"
+    },
+    {
+      "src": "/static/screenshots/dashboard-narrow.jpg",
+      "sizes": "390x844",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Headquarters on phone"
+    },
+    {
+      "src": "/static/screenshots/investigations-narrow.jpg",
+      "sizes": "390x844",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Case files on phone"
+    },
+    {
+      "src": "/static/screenshots/puzzle-tab-narrow.jpg",
+      "sizes": "390x844",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Puzzle Tab on phone"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Investigations",
+      "short_name": "Cases",
+      "url": "/investigations",
+      "icons": [
+        {
+          "src": "/static/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Puzzle Tab",
+      "short_name": "Puzzles",
+      "url": "/puzzle-tab",
+      "icons": [
+        {
+          "src": "/static/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Secret Vaults",
+      "short_name": "Vaults",
+      "url": "/vault",
+      "icons": [
+        {
+          "src": "/static/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Code Lab",
+      "short_name": "Code",
+      "url": "/programming",
+      "icons": [
+        {
+          "src": "/static/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

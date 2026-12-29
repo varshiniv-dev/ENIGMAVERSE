@@ -3,8 +3,8 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "app.vercel.enigmaverse_eight.twa",
-        "sha256_cert_fingerprints": ["70:5D:15:01:33:70:EE:B9:D6:15:C7:87:64:24:0F:38:B4:8D:0D:AC:0E:4D:55:39:DC:95:01:8A:CC:D1:13:B5"]
+      "package_name": "REPLACE_WITH_PACKAGE_NAME_FROM_PWABUILDER",
+      "sha256_cert_fingerprints": ["REPLACE_WITH_SHA256_FINGERPRINT"]
     }
   }
 ]

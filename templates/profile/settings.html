@@ -15,4 +15,14 @@
     Motion preferences automatically adapt to your system's <code>prefers-reduced-motion</code> setting.
   </div>
 </div>
+  <div class="dossier-card p-4 mt-4" style="max-width:600px;">
+    <div class="d-flex justify-content-between align-items-center gap-3">
+      <div>
+        <div class="fw-semibold">Notifications</div>
+        <div class="small text-muted-noir" id="pushNote">Checking notification support...</div>
+      </div>
+      <button type="button" id="pushToggle" class="btn btn-outline-gold" disabled>Turn notifications on</button>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/push.js') }}"></script>
 {% endblock %}

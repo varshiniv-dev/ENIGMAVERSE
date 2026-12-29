@@ -48,6 +48,7 @@ def create_app(config_class=Config) -> Flask:
     from blueprints.scene.routes import scene_bp
     from blueprints.play.routes import play_bp
     from blueprints.board.routes import board_bp
+    from blueprints.pwa.routes import pwa_bp
     from blueprints.main.routes import main_bp
 
     app.register_blueprint(main_bp)
@@ -57,6 +58,7 @@ def create_app(config_class=Config) -> Flask:
     app.register_blueprint(scene_bp)
     app.register_blueprint(play_bp)
     app.register_blueprint(board_bp)
+    app.register_blueprint(pwa_bp)
     app.register_blueprint(admin_bp)
 
     @app.context_processor
@@ -81,7 +83,7 @@ def create_app(config_class=Config) -> Flask:
     @app.route("/version")
     def version():
         """Shows which build is running, so a deployment can be checked in one click."""
-        return {"app": "ENIGMAVERSE", "version": "v18", "features": [
+        return {"app": "ENIGMAVERSE", "version": "v19", "features": [
             "choose-your-path", "generated-crime-scenes", "field-journal",
             "walkthrough-scene", "daily-puzzle"]}
 
@@ -100,9 +102,12 @@ def create_app(config_class=Config) -> Flask:
 
     @app.route("/service-worker.js")
     def service_worker():
-        return send_from_directory(
+        resp = send_from_directory(
             app.root_path, "service-worker.js", mimetype="application/javascript"
         )
+        resp.headers["Service-Worker-Allowed"] = "/"
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
 
     @app.errorhandler(400)
     def bad_request(e):

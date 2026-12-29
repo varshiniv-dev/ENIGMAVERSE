@@ -62,8 +62,16 @@
   </div>
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register("/service-worker.js");
+          if (reg.periodicSync && navigator.permissions) {
+            const perm = await navigator.permissions.query({ name: "periodic-background-sync" }).catch(() => null);
+            if (perm && perm.state === "granted") {
+              await reg.periodicSync.register("enigma-refresh", { minInterval: 24 * 60 * 60 * 1000 });
+            }
+          }
+        } catch (e) { /* offline support still works without these */ }
       });
     }
   </script>
