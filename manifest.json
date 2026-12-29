@@ -1,17 +1,18 @@
 {
-  "name": "ENIGMAVERSE — Mystery Investigation Platform",
+  "name": "ENIGMAVERSE: Mystery Investigation",
   "short_name": "ENIGMAVERSE",
-  "description": "An Interactive Gamified Platform for Logical Reasoning, Hidden Information Decoding and Mystery Solving.",
-  "start_url": "/",
+  "description": "Detective cases, cipher puzzles, escape vaults and Python trials.",
+  "id": "/",
+  "start_url": "/dashboard",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#08090D",
   "theme_color": "#08090D",
   "icons": [
-    {
-      "src": "/static/icons/enigmaverse-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
+    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/static/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/static/icons/enigmaverse-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

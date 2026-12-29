@@ -91,6 +91,13 @@ def create_app(config_class=Config) -> Flask:
             app.root_path, "manifest.json", mimetype="application/manifest+json"
         )
 
+    @app.route("/.well-known/assetlinks.json")
+    def asset_links():
+        """Android app verification. The browser bar is hidden only when this file matches the app."""
+        return send_from_directory(
+            os.path.join(app.static_folder, ".well-known"), "assetlinks.json", mimetype="application/json"
+        )
+
     @app.route("/service-worker.js")
     def service_worker():
         return send_from_directory(

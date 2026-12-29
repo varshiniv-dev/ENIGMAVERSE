@@ -49,3 +49,15 @@ def test_version_endpoint_reports_current_build(client):
     resp = client.get("/version")
     assert resp.status_code == 200
     assert resp.get_json()["version"] == "v18"
+
+
+def test_manifest_and_android_files_are_served(client):
+    m = client.get("/manifest.json")
+    assert m.status_code == 200
+    data = m.get_json(force=True)
+    assert data["display"] == "standalone"
+    assert any(i["sizes"] == "512x512" and i["type"] == "image/png" for i in data["icons"])
+    a = client.get("/.well-known/assetlinks.json")
+    assert a.status_code == 200
+    assert a.get_json()[0]["target"]["namespace"] == "android_app"
+    assert client.get("/static/icons/icon-512.png").status_code == 200
