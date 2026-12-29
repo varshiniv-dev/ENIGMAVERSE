@@ -15,6 +15,17 @@
   <p class="mb-0" data-typing-text="{{ challenge.payload.incident_summary }}">{{ challenge.payload.incident_summary }}</p>
 </div>
 
+{% if challenge.payload.victim %}
+<div class="dossier-card p-3 mb-4 d-flex gap-3 align-items-center">
+  <div class="suspect-portrait flex-shrink-0">{{ challenge.payload.victim.name|portrait }}</div>
+  <div>
+    <div class="font-mono-code small text-gold">VICTIM</div>
+    <strong>{{ challenge.payload.victim.name }}</strong>
+    <div class="small text-muted-noir">{{ challenge.payload.victim.role }}</div>
+  </div>
+</div>
+{% endif %}
+
 <div class="row g-4 mb-4">
   <!-- Suspect Profiles -->
   <div class="col-lg-5">
@@ -55,7 +66,7 @@
             {% if ev.photo %}
             <div class="ev-photo mb-2 p-2 rounded text-center">
               {% if evidence_image_url(ev.id) %}
-                <img src="{{ url_for('static', filename='evidence/' ~ evidence_image_url(ev.id)) }}" alt="{{ ev.photo.caption }}" class="w-100 rounded" style="max-height:200px; object-fit:cover;">
+                <img src="{{ url_for('static', filename=evidence_image_url(ev.id)) }}" alt="{{ ev.photo.caption }}" class="w-100 rounded" style="max-height:200px; object-fit:cover;">
               {% else %}
                 {{ ev.id|photo_art(ev.photo.caption) }}
               {% endif %}

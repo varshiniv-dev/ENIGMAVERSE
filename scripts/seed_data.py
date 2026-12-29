@@ -1031,6 +1031,89 @@ NEW_CASES = [
             "Select Nora Pike with the Pen Gate Access Log (EV-701) and the Gate 3 photo (EV-705).",
         ],
     },
+    {
+        "category": "Investigation Mode",
+        "title": "Case #08: The Glasshouse Archive",
+        "description": "Chief Curator Elena Voss was found at her desk in the East Conservatory Archive. The lamp was still on.",
+        "difficulty": "Hard",
+        "puzzle_type": "detective_case",
+        "base_xp": 240,
+        "payload": {
+            "case_code": "CASE-INV-008",
+            "incident_summary": "At 22:05 the Glasshouse estate's night watch found Chief Curator Elena Voss at her desk in the East Conservatory Archive. She had been reading late. The reading lamp was still on. The archive's master key was used that evening and not returned.",
+            "victim": {
+                "name": "Elena Voss",
+                "role": "Chief Curator, Glasshouse Archive"
+            },
+            "suspects": [
+                {
+                    "id": "hale",
+                    "name": "Marcus Hale",
+                    "role": "Estate Architect",
+                    "alibi": "Says he was surveying the east wing and never went inside the archive."
+                },
+                {
+                    "id": "okafor",
+                    "name": "Nadia Okafor",
+                    "role": "Investigative Archivist",
+                    "alibi": "Says she was cataloguing in the Sealed Record Corridor until 23:00."
+                },
+                {
+                    "id": "bell",
+                    "name": "Arthur Bell",
+                    "role": "Senior Groundskeeper",
+                    "alibi": "Says he was on the north lawn checking the lamps all evening."
+                }
+            ],
+            "evidence": [
+                {
+                    "id": "EV-801",
+                    "title": "Master Key Register",
+                    "category": "Access Control",
+                    "content": "21:40 - Master key to the East Conservatory signed out by M. Hale, 'estate survey'. No return signature was ever recorded."
+                },
+                {
+                    "id": "EV-802",
+                    "title": "Conservatory Photograph",
+                    "category": "Photograph",
+                    "photo": {
+                        "label": "EAST CONSERVATORY - 22:05",
+                        "caption": "The archive desk, lamp on. A man's shadow falls across the bookshelves, carrying a folded estate survey map."
+                    },
+                    "content": "Photograph taken at 22:05. The desk lamp is on and Elena's reading glasses rest on the blotter. A shadow carrying a folded survey map falls across the shelves."
+                },
+                {
+                    "id": "EV-803",
+                    "title": "Forensic Swab Log",
+                    "category": "Laboratory",
+                    "content": "Brass polish residue found on the archive door handle. The lab note says the polish is used only by the groundskeeping team."
+                },
+                {
+                    "id": "EV-804",
+                    "title": "Corridor Access Log",
+                    "category": "Access Control",
+                    "photo": {
+                        "label": "SEALED RECORD CORRIDOR - 21:58",
+                        "caption": "Staff card 12 opened the corridor door at 21:58. Card 12 belongs to Nadia Okafor."
+                    },
+                    "content": "Staff card 12 opened the Sealed Record Corridor at 21:58. The door was closed again at 22:20."
+                },
+                {
+                    "id": "EV-805",
+                    "title": "Groundskeeper Shift Sheet",
+                    "category": "Staff Record",
+                    "content": "A. Bell logged on the north lawn 21:00 to 23:00. The garden lamp sensors confirm his position."
+                }
+            ],
+            "question": "Identify who was in the archive that night, and select the TWO records that prove it."
+        },
+        "answer": "{\"suspect\": \"hale\", \"evidence\": [\"EV-801\", \"EV-802\"]}",
+        "hints": [
+            "Who had a way into the archive that did not depend on a door being open?",
+            "The photograph shows a shadow, a lamp and a map. Look at what the shadow is carrying.",
+            "Select Marcus Hale with the Master Key Register (EV-801) and the Conservatory Photograph (EV-802)."
+        ]
+    },
 ]
 
 

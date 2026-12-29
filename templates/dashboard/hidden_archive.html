@@ -1,0 +1,47 @@
+{% extends "dashboard/_layout.html" %}
+{% block title %}The Hidden Archive — ENIGMAVERSE{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <div class="font-mono-code small text-gold">BENEATH THE BUREAU // RESTRICTED WORLD</div>
+    <h1 class="h2 fw-bold mb-0">The Hidden Archive</h1>
+    <p class="small text-muted-noir mb-0">{{ unlocked }} of {{ areas|length }} areas open. Every area opens from the progress you have made.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% for a in areas %}
+  <div class="col-md-6 col-xl-4">
+    <div class="dossier-card h-100 overflow-hidden d-flex flex-column">
+      <div class="position-relative" style="height: 180px; background: #111;">
+        <img src="{{ url_for('static', filename=a.image) }}" alt="{{ a.name }}"
+             class="w-100 h-100" style="object-fit: cover; {{ '' if a.unlocked else 'filter: grayscale(1) blur(3px) brightness(0.55);' }}">
+        {% if not a.unlocked %}
+        <div class="position-absolute top-50 start-50 translate-middle text-center">
+          <i class="bi bi-lock-fill fs-1 text-gold"></i>
+        </div>
+        {% endif %}
+      </div>
+      <div class="p-4 d-flex flex-column flex-grow-1">
+        <div class="font-mono-code small {{ 'text-gold' if a.unlocked else 'text-muted-noir' }} mb-1">
+          {{ 'OPEN' if a.unlocked else 'SEALED' }}
+        </div>
+        <h2 class="h5 fw-bold">{{ a.name }}</h2>
+        <p class="small text-muted-noir flex-grow-1">{{ a.story if a.unlocked else a.hint }}</p>
+        {% if a.unlocked %}
+          {% if a.link_target == 'investigations' %}
+            <a href="{{ url_for('game.investigations') }}" class="btn btn-gold btn-sm">{{ a.link_label }}</a>
+          {% elif a.link_target == 'vault' %}
+            <a href="{{ url_for('game.vault') }}" class="btn btn-gold btn-sm">{{ a.link_label }}</a>
+          {% else %}
+            <a href="{{ url_for('main.omega_project') }}" class="btn btn-gold btn-sm">{{ a.link_label }}</a>
+          {% endif %}
+        {% else %}
+          <span class="btn btn-outline-light btn-sm disabled">Locked</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

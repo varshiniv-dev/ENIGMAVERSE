@@ -21,7 +21,8 @@ def create_app(config_class=Config) -> Flask:
     from services.doc_highlights import highlight_html
     app.jinja_env.filters["highlight"] = highlight_html
     from services.art import evidence_image_url, photo_art, portrait_svg
-    app.jinja_env.filters["portrait"] = portrait_svg
+    from services.art import portrait_for
+    app.jinja_env.filters["portrait"] = portrait_for
     app.jinja_env.filters["photo_art"] = photo_art
     app.jinja_env.globals["evidence_image_url"] = evidence_image_url
     app.teardown_appcontext(close_db)
@@ -83,7 +84,7 @@ def create_app(config_class=Config) -> Flask:
     @app.route("/version")
     def version():
         """Shows which build is running, so a deployment can be checked in one click."""
-        return {"app": "ENIGMAVERSE", "version": "v19", "features": [
+        return {"app": "ENIGMAVERSE", "version": "v20", "features": [
             "choose-your-path", "generated-crime-scenes", "field-journal",
             "walkthrough-scene", "daily-puzzle"]}
 

@@ -252,6 +252,20 @@ def photo_art(seed: str, label: str):
     return Markup(svg)
 
 
+def _static_root():
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static")
+
+
+def portrait_for(name: str):
+    """A real portrait if one is in static/portraits/<name-slug>.jpg, otherwise the drawn one."""
+    slug = "-".join(str(name).lower().split())
+    for ext in ("jpg", "jpeg", "png", "webp"):
+        if os.path.exists(os.path.join(_static_root(), "portraits", f"{slug}.{ext}")):
+            return Markup(f'<img src="/static/portraits/{escape(slug)}.{ext}" alt="Portrait of {escape(name)}" '
+                          f'style="width:100%;height:100%;object-fit:cover;display:block;">')
+    return portrait_svg(name)
+
+
 def evidence_image_url(evidence_id: str):
     """Returns the static path of a real picture for this evidence, if one has been added."""
     for ext in ("jpg", "jpeg", "png", "webp"):

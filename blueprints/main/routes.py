@@ -475,3 +475,26 @@ def certificate():
             "omega_total": omega["total"],
         },
     )
+
+
+@main_bp.route("/hidden-archive")
+@login_required
+def hidden_archive():
+    """The second world. Each area opens from saved progress, not from anything the browser sends."""
+    from services.hidden_world import world_status
+    links = {
+        "archive": ("Open the Glasshouse case", "investigations"),
+        "lab": ("Open The Captain's Ledger", "vault"),
+        "corridor": ("Open the Omega Project", "omega"),
+    }
+    hints = {
+        "archive": "Unseal The Lost Pirate Vault to open this area.",
+        "lab": "Unseal The Captain's Ledger to open this area.",
+        "corridor": "Solve Case #08, The Glasshouse Archive, to open this area.",
+    }
+    areas = []
+    for area in world_status(get_db(), session["user_id"]):
+        label, target = links[area["key"]]
+        areas.append({**area, "link_label": label, "link_target": target, "hint": hints[area["key"]]})
+    unlocked = sum(1 for a in areas if a["unlocked"])
+    return render_template("dashboard/hidden_archive.html", areas=areas, unlocked=unlocked)
