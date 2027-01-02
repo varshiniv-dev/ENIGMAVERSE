@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Open a clue file — ENIGMAVERSE{% endblock %}
+{% block body %}
+<div class="container py-5" style="max-width:760px;">
+  <div class="font-mono-code small text-gold">BUREAU INTAKE // CLUE FILE</div>
+  <h1 class="h2 fw-bold mb-3">Open a clue file</h1>
+  <p class="text-muted-noir">Choose a <strong>.enigma</strong> or <strong>.txt</strong> clue file. It is read in your browser and is never uploaded.</p>
+  <input type="file" id="clueInput" accept=".enigma,.txt,application/json,text/plain" class="form-control form-control-noir mb-3">
+  <div id="clueOutput" aria-live="polite"></div>
+</div>
+<script>
+(function () {
+  var out = document.getElementById("clueOutput");
+  function show(name, text) {
+    var box = document.createElement("div");
+    box.className = "dossier-card p-4 mt-3";
+    var title = document.createElement("div");
+    title.className = "font-mono-code small text-gold mb-1";
+    title.textContent = "CLUE: " + name;
+    var body = document.createElement("pre");
+    body.className = "small mb-0";
+    body.style.whiteSpace = "pre-wrap";
+    try {
+      var parsed = JSON.parse(text);
+      body.textContent = JSON.stringify(parsed, null, 2);
+    } catch (e) {
+      body.textContent = text;
+    }
+    box.appendChild(title); box.appendChild(body);
+    out.innerHTML = "";
+    out.appendChild(box);
+  }
+  document.getElementById("clueInput").addEventListener("change", function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    if (f.size > 200 * 1024) { out.textContent = "That file is too large to be a clue."; return; }
+    var reader = new FileReader();
+    reader.onload = function () { show(f.name, String(reader.result)); };
+    reader.readAsText(f);
+  });
+  // Opened from the operating system: the launch handler gives us the file.
+  if ("launchQueue" in window) {
+    window.launchQueue.setConsumer(function (params) {
+      if (!params.files || !params.files.length) return;
+      params.files[0].getFile().then(function (f) {
+        f.text().then(function (text) { show(f.name, text); });
+      });
+    });
+  }
+})();
+</script>
+{% endblock %}

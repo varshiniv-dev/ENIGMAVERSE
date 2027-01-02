@@ -1,0 +1,33 @@
+{
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "ENIGMAVERSE",
+      "weight": "Bolder",
+      "size": "Small",
+      "color": "Accent"
+    },
+    {
+      "type": "TextBlock",
+      "text": "${title}",
+      "weight": "Bolder",
+      "wrap": true,
+      "size": "Medium"
+    },
+    {
+      "type": "TextBlock",
+      "text": "${detail}",
+      "wrap": true,
+      "isSubtle": true
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "Open the Bureau",
+      "url": "https://enigmaverse-eight.vercel.app/puzzle-tab"
+    }
+  ]
+}

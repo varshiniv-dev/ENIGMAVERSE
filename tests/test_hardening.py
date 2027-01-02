@@ -48,7 +48,7 @@ def test_production_requires_secret_key(monkeypatch):
 def test_version_endpoint_reports_current_build(client):
     resp = client.get("/version")
     assert resp.status_code == 200
-    assert resp.get_json()["version"] == "v20"
+    assert resp.get_json()["version"] == "v21"
 
 
 def test_manifest_and_android_files_are_served(client):

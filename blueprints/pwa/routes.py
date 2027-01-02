@@ -1,6 +1,6 @@
 import os
 
-from flask import Blueprint, jsonify, request, session
+from flask import Blueprint, jsonify, redirect, render_template, request, session, url_for
 from flask_wtf.csrf import generate_csrf
 
 from blueprints.decorators import login_required
@@ -57,3 +57,53 @@ def push_unsubscribe():
     db.execute("DELETE FROM push_subscriptions WHERE endpoint = ? AND user_id = ?", (endpoint, session["user_id"]))
     db.commit()
     return jsonify({"ok": True, "message": "Notifications are off for this device."})
+
+
+# ---- protocol handler: web+enigma:vault, web+enigma:case/12 ----
+_PROTOCOL_TARGETS = {"vault": "/vault", "puzzles": "/puzzle-tab", "cases": "/investigations",
+                     "archive": "/hidden-archive", "code": "/programming", "omega": "/omega"}
+
+
+@pwa_bp.route("/open")
+def open_link():
+    """Turns a web+enigma: link into a page. Only known destinations are allowed."""
+    raw = (request.args.get("link") or "").strip()
+    name = raw.split(":", 1)[1] if raw.lower().startswith("web+enigma:") else raw
+    name = name.strip("/").lower()
+    if name.startswith("case/") and name[5:].isdigit():
+        return redirect(url_for("game.play_challenge", challenge_id=int(name[5:])))
+    target = _PROTOCOL_TARGETS.get(name, "/dashboard")
+    return redirect(target)
+
+
+# ---- share target: text shared from another app into the Bureau ----
+@pwa_bp.route("/share-target")
+def share_target():
+    """Shows text shared from another app. Nothing is saved automatically."""
+    shared = {
+        "title": (request.args.get("title") or "")[:200],
+        "text": (request.args.get("text") or "")[:2000],
+        "url": (request.args.get("url") or "")[:500],
+    }
+    return render_template("pwa/shared.html", shared=shared)
+
+
+# ---- launch handler / file handler: a clue file (.enigma or .txt) is read in the browser ----
+@pwa_bp.route("/clue-file")
+def clue_file():
+    """The page that opens a clue file. The file is read on the device and never uploaded."""
+    return render_template("pwa/clue_file.html")
+
+
+# ---- widget data: a public daily summary, no personal data ----
+@pwa_bp.route("/api/widget/daily")
+def widget_daily():
+    from database import get_db
+    row = get_db().execute(
+        """SELECT title, description FROM challenges
+           WHERE is_active = 1 AND room_id IS NULL AND payload_json NOT LIKE '%"series"%'
+           ORDER BY challenge_id LIMIT 1"""
+    ).fetchone()
+    title = row["title"] if row else "The Bureau is open"
+    detail = (row["description"] if row else "Open a case to begin.")[:180]
+    return jsonify({"title": title, "detail": detail})

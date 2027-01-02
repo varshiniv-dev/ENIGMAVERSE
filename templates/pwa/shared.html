@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Shared with the Bureau — ENIGMAVERSE{% endblock %}
+{% block body %}
+<div class="container py-5" style="max-width:720px;">
+  <div class="font-mono-code small text-gold">INCOMING MESSAGE // SHARED WITH THE BUREAU</div>
+  <h1 class="h2 fw-bold mb-3">{{ shared.title or "A shared clue" }}</h1>
+  <div class="dossier-card p-4 mb-3">
+    {% if shared.text %}<p class="mb-2" style="white-space: pre-wrap;">{{ shared.text }}</p>{% endif %}
+    {% if shared.url %}<p class="small mb-0"><a href="{{ shared.url }}" rel="noopener noreferrer">{{ shared.url }}</a></p>{% endif %}
+    {% if not shared.text and not shared.url %}<p class="text-muted-noir mb-0">Nothing was shared.</p>{% endif %}
+  </div>
+  <p class="small text-muted-noir">Nothing is saved yet. Copy anything you want to keep into your Field Journal.</p>
+  <a href="{{ url_for('journal.index') }}" class="btn btn-gold">Open the Field Journal</a>
+  <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-light ms-2">Headquarters</a>
+</div>
+{% endblock %}

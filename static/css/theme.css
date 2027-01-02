@@ -924,3 +924,15 @@ body.no-copy .CodeMirror, body.no-copy [contenteditable="true"] { -webkit-user-s
 .bureau-tile span { font-weight: 700; }
 .bureau-tile small { color: var(--ev-text-muted); font-size: 0.78rem; line-height: 1.25; }
 body.bureau-locked { overflow: hidden; }
+
+/* Window Controls Overlay (desktop app windows only) */
+@media (display-mode: window-controls-overlay) {
+  .bureau-topbar { position: fixed; top: 0; left: 0; width: var(--wco-width, 100%); height: var(--wco-height, 44px); padding: 0 0.75rem; z-index: 1500; background: var(--ev-bg-secondary); -webkit-app-region: drag; }
+  .bureau-topbar .bureau-key, .bureau-topbar a { -webkit-app-region: no-drag; }
+  .hq-main { padding-top: calc(var(--wco-height, 44px) + 1rem); }
+}
+/* Side panel (Edge) and narrow windows: a tighter layout */
+@media (max-width: 480px), (max-height: 520px) {
+  .hq-main { padding: 0.75rem; }
+  .bureau-grid { grid-template-columns: 1fr 1fr; }
+}
